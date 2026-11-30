@@ -15,6 +15,7 @@ use App\Http\Controllers\AdminPemeriksaanKehamilanController;
 use App\Http\Controllers\DashboardPenggunaController;
 use App\Http\Controllers\PasanganController;
 use App\Http\Controllers\KehamilanController;
+use App\Http\Controllers\PemeriksaanKehamilanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminPengukuranAnakController;
 use App\Http\Controllers\TumbuhKembangAnakController;
@@ -140,6 +141,11 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         Route::put('/{id}', [PasanganController::class, 'update'])->name('update');
         Route::delete('/{id}', [PasanganController::class, 'destroy'])->name('destroy');
     });
+
+    // Rekam Medis: Riwayat Pemeriksaan Kehamilan (Mode Pengguna: Akses Baca)
+    Route::get('/pemeriksaan-kehamilan', [PemeriksaanKehamilanController::class, 'index'])->name('pemeriksaan-kehamilan.index');
+    Route::get('/riwayat-pemeriksaan-kehamilan', [PemeriksaanKehamilanController::class, 'index'])->name('riwayat-pemeriksaan-kehamilan');
+    Route::get('/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'show'])->name('pemeriksaan-kehamilan.show');
 
     // Rekam Medis: Riwayat Tumbuh Kembang Anak (PBI-016 / F-06)
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');
@@ -316,9 +322,6 @@ Route::get('/admin/lupa-password', function () {
 Route::get('/dashboard-admin', function () {
     return redirect()->route('admin.dashboard');
 })->name('dashboard.admin');
-Route::get('/pemeriksaan-kehamilan', function () {
-    return redirect()->route('admin.pemeriksaan.index');
-});
 
 // Rute Data Kehamilan (PBI-004, PBI-005, PBI-006: Pencatatan, Usia Kehamilan, Trimester, Perbarui & Hapus)
 Route::prefix('data-kehamilan')->name('kehamilan.')->group(function () {
