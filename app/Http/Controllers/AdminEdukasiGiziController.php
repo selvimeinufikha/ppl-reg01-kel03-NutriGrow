@@ -348,6 +348,27 @@ class AdminEdukasiGiziController extends Controller
         array_unshift($articles, $newArticle);
         session()->put('admin_articles', $articles);
 
+        // Sinkronkan ke database artikels jika tabel tersedia
+        try {
+            \App\Models\Artikel::create([
+                'title' => $validated['title'],
+                'full_title' => $validated['title'],
+                'read_time' => $validated['read_time'],
+                'author' => $validated['author'],
+                'phase' => $phase,
+                'category' => $phase === 'anak' ? 'anak' : ($phase === 'hamil' ? 'ibu-hamil' : 'pra-hamil'),
+                'publish_date' => $isPublished ? Carbon::now()->translatedFormat('d M Y') : '-',
+                'publish_time' => $isPublished ? Carbon::now()->format('H:i') . ' WIB' : 'Belum Terbit',
+                'status' => $validated['status'],
+                'image' => $imageUrl,
+                'views' => $isPublished ? 1 : 0,
+                'summary' => $validated['summary'],
+                'content' => $validated['summary'],
+            ]);
+        } catch (\Throwable $e) {
+            // Abaikan jika database belum siap
+        }
+
         return redirect()->route('admin.edukasi.index')->with('success', 'Artikel edukasi gizi baru berhasil ditambahkan.');
     }
 

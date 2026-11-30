@@ -127,7 +127,7 @@
                 </a>
 
                 <!-- Edukasi Gizi -->
-                <a href="{{ route('dashboard.pengguna') }}#edukasi-gizi" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'edukasi-gizi' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
+                <a href="{{ Route::has('edukasi-gizi.index') ? route('edukasi-gizi.index') : route('dashboard.pengguna') . '#edukasi-gizi' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'edukasi-gizi' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
                     <svg class="w-4 h-4 transition-colors {{ ($active ?? '') === 'edukasi-gizi' ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                     </svg>

@@ -143,6 +143,9 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');
     Route::get('/riwayat-tumbuh-kembang', [TumbuhKembangAnakController::class, 'index'])->name('riwayat-tumbuh-kembang');
     Route::get('/dashboard-pengguna/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('dashboard.tumbuh-kembang');
+
+    // Edukasi Gizi Pengguna (PBI-049 / F-17)
+    Route::get('/edukasi-gizi', [\App\Http\Controllers\UserEdukasiGiziController::class, 'index'])->name('edukasi-gizi.index');
 });
 
 // =========================================================================
