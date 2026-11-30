@@ -217,42 +217,51 @@
                         >
                     </div>
 
-                    <!-- Filter Periode -->
+                    <!-- Filter Periode, Jenis Pemeriksaan & Urutan -->
                     <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
-                        <select
+                        @php
+                            $periodeDropdownOpts = array_merge(
+                                [['val' => 'all', 'label' => 'Semua Periode']],
+                                $bulanOptions->toArray()
+                            );
+                            $trimesterDropdownOpts = [
+                                ['val' => 'all', 'label' => 'Semua Jenis Pemeriksaan'],
+                                ['val' => '1', 'label' => 'ANC Trimester 1'],
+                                ['val' => '2', 'label' => 'ANC Trimester 2'],
+                                ['val' => '3', 'label' => 'ANC Trimester 3'],
+                            ];
+                            $sortDropdownOpts = [
+                                ['val' => 'desc', 'label' => 'Terbaru Dulu'],
+                                ['val' => 'asc', 'label' => 'Terlama Dulu'],
+                            ];
+                        @endphp
+
+                        <x-pink-dropdown
+                            id="filterPeriodeAnc"
                             name="periode"
-                            onchange="this.form.submit()"
-                            class="px-4 py-2.5 rounded-full bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-hidden focus:border-brand-500 cursor-pointer"
-                        >
-                            <option value="all" {{ $periodeFilter === 'all' ? 'selected' : '' }}>Semua Periode</option>
-                            @foreach($bulanOptions as $bOpt)
-                                <option value="{{ $bOpt['val'] }}" {{ $periodeFilter === $bOpt['val'] ? 'selected' : '' }}>
-                                    {{ $bOpt['label'] }}
-                                </option>
-                            @endforeach
-                        </select>
+                            :value="$periodeFilter"
+                            :options="$periodeDropdownOpts"
+                            :autoSubmit="true"
+                            menuClass="min-w-full w-48"
+                        />
 
-                        <!-- Filter Trimester -->
-                        <select
+                        <x-pink-dropdown
+                            id="filterTrimesterAnc"
                             name="trimester"
-                            onchange="this.form.submit()"
-                            class="px-4 py-2.5 rounded-full bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-hidden focus:border-brand-500 cursor-pointer"
-                        >
-                            <option value="all" {{ $trimesterFilter === 'all' ? 'selected' : '' }}>Semua Jenis Pemeriksaan</option>
-                            <option value="1" {{ $trimesterFilter === '1' ? 'selected' : '' }}>ANC Trimester 1</option>
-                            <option value="2" {{ $trimesterFilter === '2' ? 'selected' : '' }}>ANC Trimester 2</option>
-                            <option value="3" {{ $trimesterFilter === '3' ? 'selected' : '' }}>ANC Trimester 3</option>
-                        </select>
+                            :value="$trimesterFilter"
+                            :options="$trimesterDropdownOpts"
+                            :autoSubmit="true"
+                            menuClass="min-w-full w-56"
+                        />
 
-                        <!-- Sort Tanggal -->
-                        <select
+                        <x-pink-dropdown
+                            id="filterSortAnc"
                             name="sort"
-                            onchange="this.form.submit()"
-                            class="px-4 py-2.5 rounded-full bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-hidden focus:border-brand-500 cursor-pointer"
-                        >
-                            <option value="desc" {{ $sortOrder === 'desc' ? 'selected' : '' }}>Terbaru Dulu</option>
-                            <option value="asc" {{ $sortOrder === 'asc' ? 'selected' : '' }}>Terlama Dulu</option>
-                        </select>
+                            :value="$sortOrder"
+                            :options="$sortDropdownOpts"
+                            :autoSubmit="true"
+                            menuClass="min-w-full w-44"
+                        />
 
                         <!-- Reset Button -->
                         <a
@@ -281,119 +290,121 @@
                 </div>
             </div>
 
-            <!-- 5. DAFTAR RIWAYAT PEMERIKSAAN KEHAMILAN -->
-            <div class="space-y-4 pb-6">
-                @forelse($riwayats as $item)
-                    @php
-                        $lilaRisk = $item->lila_risk;
-                        $hbRisk = $item->hb_risk;
-                        $hasRisk = $lilaRisk['is_kek'] || $hbRisk['is_anemia'] || $item->status_tekanan_darah === 'hipertensi';
-                    @endphp
-                    <article class="relative bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden hover:shadow-md transition flex">
-                        <!-- Garis Aksen Pink/Maroon Kiri -->
-                        <div class="w-1.5 shrink-0 bg-gradient-to-b from-[#9f1239] to-[#e11d48]"></div>
+            <!-- 5. TABEL RIWAYAT PEMERIKSAAN KEHAMILAN -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden mb-6">
+                @if($riwayats->count() > 0)
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[10.5px] font-black uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-5">TANGGAL &amp; POSYANDU</th>
+                                    <th class="py-3.5 px-3">USIA KEHAMILAN</th>
+                                    <th class="py-3.5 px-3">BB</th>
+                                    <th class="py-3.5 px-3">TD</th>
+                                    <th class="py-3.5 px-3">LILA</th>
+                                    <th class="py-3.5 px-3">HB</th>
+                                    <th class="py-3.5 px-3">STATUS</th>
+                                    <th class="py-3.5 px-3">KONTROL</th>
+                                    <th class="py-3.5 px-5 text-center">AKSI</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach($riwayats as $item)
+                                    @php
+                                        $lilaRisk = $item->lila_risk;
+                                        $hbRisk = $item->hb_risk;
+                                        $isHipertensi = $item->status_tekanan_darah === 'hipertensi';
+                                        $isPraHipertensi = $item->status_tekanan_darah === 'pra_hipertensi';
+                                        $hasRisk = $lilaRisk['is_kek'] || $hbRisk['is_anemia'] || $isHipertensi;
+                                    @endphp
+                                    <tr class="hover:bg-pink-50/30 transition">
+                                        <td class="py-4 px-5 whitespace-nowrap">
+                                            <div class="font-extrabold text-slate-900">{{ $item->tgl_periksa_formatted }}</div>
+                                            <div class="text-[11px] font-semibold text-brand-700 mt-0.5">{{ $item->faskes_label }}</div>
+                                            <div class="text-[10.5px] text-slate-400">Pemeriksa: {{ $item->pemeriksa_label }}</div>
+                                        </td>
 
-                        <div class="flex-1 p-5 sm:p-6 space-y-4">
-                            <!-- Header Baris Kartu -->
-                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <!-- Tanggal Pemeriksaan -->
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-100 text-xs font-extrabold">
-                                        <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                        <span>{{ $item->tgl_periksa_formatted }}</span>
-                                    </span>
+                                        <td class="py-4 px-3 whitespace-nowrap">
+                                            <div class="font-bold text-slate-800">{{ $item->usia_gestasi_minggu }} Minggu</div>
+                                            <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-pink-50 text-brand-800 border border-pink-100 text-[10px] font-bold">
+                                                Trimester {{ $item->trimester }}
+                                            </span>
+                                        </td>
 
-                                    <!-- Jenis Pemeriksaan / Trimester -->
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-pink-50 text-brand-800 border border-pink-100 text-xs font-bold">
-                                        Pemeriksaan ANC (Trimester {{ $item->trimester }})
-                                    </span>
+                                        <td class="py-4 px-3 whitespace-nowrap">
+                                            <span class="font-bold text-slate-900">{{ $item->berat_badan !== null ? number_format((float) $item->berat_badan, 1) . ' kg' : '-' }}</span>
+                                            @if($item->perubahan_bb_formatted)
+                                                <span class="block text-[10px] font-semibold mt-0.5 {{ str_contains($item->perubahan_bb_formatted, '↓') ? 'text-rose-600' : 'text-emerald-600' }}">
+                                                    {{ $item->perubahan_bb_formatted }}
+                                                </span>
+                                            @endif
+                                        </td>
 
-                                    <!-- Badge Terverifikasi Faskes -->
-                                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-xs font-bold">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                        </svg>
-                                        <span>Terverifikasi Faskes</span>
-                                    </span>
+                                        <td class="py-4 px-3 whitespace-nowrap font-semibold text-slate-800">
+                                            {{ $item->tekanan_darah ? $item->tekanan_darah . ' mmHg' : '-' }}
+                                        </td>
 
-                                    @if($hasRisk)
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
-                                            ⚠️ {{ $item->kesimpulan_risiko }}
-                                        </span>
-                                    @endif
-                                </div>
+                                        <td class="py-4 px-3 whitespace-nowrap {{ !empty($lilaRisk['is_kek']) ? 'text-rose-700 font-bold' : 'font-semibold text-slate-700' }}">
+                                            {{ $item->lila !== null ? number_format((float) $item->lila, 1) . ' cm' : '-' }}
+                                        </td>
 
-                                <div class="text-xs text-slate-500 font-medium">
-                                    Usia Kehamilan: <strong class="text-slate-900 font-extrabold">{{ $item->usia_gestasi_minggu }} Minggu</strong>
-                                </div>
-                            </div>
+                                        <td class="py-4 px-3 whitespace-nowrap {{ !empty($hbRisk['is_anemia']) ? 'text-red-700 font-bold' : 'font-semibold text-slate-700' }}">
+                                            {{ $item->hb !== null ? number_format((float) $item->hb, 1) . ' g/dL' : '-' }}
+                                        </td>
 
-                            <!-- Box Ringkasan Pemeriksa & Hasil Klinis -->
-                            <div class="rounded-2xl bg-slate-50/75 border border-slate-100 p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4">
-                                <div class="md:col-span-4 space-y-3 border-b md:border-b-0 md:border-r border-slate-200/70 pb-3 md:pb-0 md:pr-4">
-                                    <div>
-                                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">PEMERIKSA</span>
-                                        <div class="flex items-center gap-2 mt-1 text-xs font-bold text-slate-900">
-                                            <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                            </svg>
-                                            <span>{{ $item->pemeriksa_label }}</span>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">FASILITAS MEDIS</span>
-                                        <div class="flex items-center gap-2 mt-1 text-xs font-semibold text-slate-700">
-                                            <svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/>
-                                            </svg>
-                                            <span>{{ $item->faskes_label }}</span>
-                                        </div>
-                                    </div>
-                                </div>
+                                        <td class="py-4 px-3 whitespace-nowrap">
+                                            @if($hasRisk)
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10.5px] font-bold">
+                                                    ⚠️ {{ $item->kesimpulan_risiko ?: 'Risiko' }}
+                                                </span>
+                                            @elseif($isPraHipertensi)
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10.5px] font-bold">
+                                                    Pra-Hipertensi
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10.5px] font-bold">
+                                                    ✓ Normal
+                                                </span>
+                                            @endif
+                                        </td>
 
-                                <div class="md:col-span-8 space-y-3">
-                                    <div>
-                                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">RINGKASAN TEMUAN KLINIS</span>
-                                        <p class="text-xs font-semibold text-slate-800 mt-1 leading-relaxed">
-                                            {{ $item->ringkasan_klinis }}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span class="text-[10px] font-black uppercase tracking-wider text-rose-500 block">CATATAN &amp; EDUKASI DOKTER / BIDAN</span>
-                                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                                            {{ $item->catatan_klinis ?: 'Tidak ada catatan khusus dari pemeriksa.' }}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+                                        <td class="py-4 px-3 whitespace-nowrap text-sky-700 font-semibold">
+                                            {{ $item->tgl_kontrol_formatted ?? '-' }}
+                                        </td>
 
-                            <!-- Footer Baris Kartu -->
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                                <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
-                                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                    </svg>
-                                    <span>Kontrol Berikutnya:</span>
-                                    <strong class="text-sky-700 font-bold">{{ $item->tgl_kontrol_formatted ?? 'Belum dijadwalkan' }}</strong>
-                                </div>
+                                        <td class="py-4 px-5 text-center whitespace-nowrap">
+                                            <a
+                                                href="{{ route('pemeriksaan-kehamilan.show', $item->id) }}"
+                                                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-[#9f1239] to-[#be185d] hover:from-[#881337] hover:to-[#9f1239] text-white text-[11px] font-bold shadow-2xs transition cursor-pointer"
+                                            >
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                                </svg>
+                                                <span>Lihat Detail</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
 
-                                <a
-                                    href="{{ route('pemeriksaan-kehamilan.show', $item->id) }}"
-                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#9f1239] to-[#be185d] hover:from-[#881337] hover:to-[#9f1239] text-white text-xs font-bold shadow-sm transition cursor-pointer self-start sm:self-auto"
-                                >
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                    </svg>
-                                    <span>Lihat Detail</span>
-                                </a>
-                            </div>
+                    <!-- Footer Paginasi -->
+                    <div class="py-3.5 px-5 bg-slate-50/70 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                        <div class="text-slate-500 font-medium">
+                            Menampilkan <span class="font-bold text-slate-800">{{ $riwayats->firstItem() ?? 0 }}-{{ $riwayats->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-800">{{ $riwayats->total() }}</span> pemeriksaan
                         </div>
-                    </article>
-                @empty
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs p-10 text-center space-y-3">
+                        <div class="flex items-center gap-1">
+                            @if($riwayats->hasPages())
+                                {{ $riwayats->links() }}
+                            @else
+                                <span class="px-3 py-1 rounded-lg bg-brand-700 text-white font-bold text-xs">1</span>
+                            @endif
+                        </div>
+                    </div>
+                @else
+                    <div class="p-10 text-center space-y-3">
                         <div class="w-14 h-14 rounded-2xl bg-pink-50 text-brand-600 mx-auto flex items-center justify-center">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -416,7 +427,7 @@
                             </div>
                         @endif
                     </div>
-                @endforelse
+                @endif
             </div>
 
         </main>

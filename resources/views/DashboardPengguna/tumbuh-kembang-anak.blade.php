@@ -429,21 +429,35 @@
 
                 <!-- Filter Periode -->
                 <div class="w-full md:w-48">
-                    <select id="filterPeriode" onchange="applyFilter()" class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 cursor-pointer">
-                        <option value="semua">Semua Periode</option>
-                        <option value="2024">Tahun 2024</option>
-                        <option value="2023">Tahun 2023</option>
-                        <option value="6bulan">6 Bulan Terakhir</option>
-                    </select>
+                    <x-pink-dropdown
+                        id="filterPeriode"
+                        value="semua"
+                        :options="[
+                            ['val' => 'semua', 'label' => 'Semua Periode'],
+                            ['val' => '2024', 'label' => 'Tahun 2024'],
+                            ['val' => '2023', 'label' => 'Tahun 2023'],
+                            ['val' => '6bulan', 'label' => '6 Bulan Terakhir'],
+                        ]"
+                        onChange="applyFilter"
+                        triggerClass="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold"
+                        menuClass="w-full min-w-[180px]"
+                    />
                 </div>
 
                 <!-- Filter Status -->
-                <div class="w-full md:w-48">
-                    <select id="filterStatus" onchange="applyFilter()" class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 cursor-pointer">
-                        <option value="semua">Semua Status</option>
-                        <option value="normal">Pertumbuhan Baik &amp; Normal</option>
-                        <option value="warning">Perlu Pantauan Berat (Kuning)</option>
-                    </select>
+                <div class="w-full md:w-56">
+                    <x-pink-dropdown
+                        id="filterStatus"
+                        value="semua"
+                        :options="[
+                            ['val' => 'semua', 'label' => 'Semua Status'],
+                            ['val' => 'normal', 'label' => 'Pertumbuhan Baik & Normal'],
+                            ['val' => 'warning', 'label' => 'Perlu Pantauan Berat (Kuning)'],
+                        ]"
+                        onChange="applyFilter"
+                        triggerClass="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold"
+                        menuClass="w-full min-w-[210px]"
+                    />
                 </div>
 
                 <!-- Tombol Reset Filter -->
@@ -1000,8 +1014,8 @@
 
         function resetFilter() {
             document.getElementById('filterSearch').value = '';
-            document.getElementById('filterPeriode').value = 'semua';
-            document.getElementById('filterStatus').value = 'semua';
+            selectPinkDropdownOption('filterPeriode', 'semua', 'Semua Periode', false, null);
+            selectPinkDropdownOption('filterStatus', 'semua', 'Semua Status', false, null);
             applyFilter();
         }
 

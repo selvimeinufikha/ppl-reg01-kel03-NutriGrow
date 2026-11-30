@@ -93,8 +93,9 @@ class PemeriksaanKehamilanController extends Controller
         $riwayats = $filteredQuery
             ->orderBy('tgl_periksa', $sortOrder)
             ->orderBy('id', $sortOrder)
-            ->get()
-            ->map(function (PemeriksaanKehamilan $item) {
+            ->paginate(10)
+            ->withQueryString()
+            ->through(function (PemeriksaanKehamilan $item) {
                 $tglPeriksa = $item->tgl_periksa ? Carbon::parse($item->tgl_periksa) : null;
                 $tglKontrol = $item->tgl_kontrol_berikutnya ? Carbon::parse($item->tgl_kontrol_berikutnya) : null;
 
@@ -107,7 +108,7 @@ class PemeriksaanKehamilanController extends Controller
                 return $item;
             });
 
-        $totalDitampilkan = $riwayats->count();
+        $totalDitampilkan = $riwayats->total();
 
         // 4. Susun 4 Kartu Ringkasan Metrik
         $usiaKehamilanNilai = '-';
@@ -269,6 +270,24 @@ class PemeriksaanKehamilanController extends Controller
             'faskesLabel',
             'pemeriksaLabel'
         ));
+    }
+
+    /**
+     * Tolak seluruh percobaan penambahan, pengubahan, atau penghapusan data pemeriksaan oleh pengguna biasa.
+     * Hanya tenaga kesehatan yang berwenang yang dapat mengubah data pemeriksaan.
+     */
+    public function denyModification(Request $request): JsonResponse
+    {
+        $message = 'Akses ditolak. Akun pengguna hanya memiliki akses baca dan tidak berwenang mengubah data pemeriksaan kehamilan.';
+
+        if ($request->wantsJson() || $request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+            ], 403);
+        }
+
+        abort(403, $message);
     }
 
     /**

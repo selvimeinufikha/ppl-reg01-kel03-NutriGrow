@@ -33,6 +33,12 @@ class CheckRole
 
         // Pastikan pengguna sudah login
         if (! $user) {
+            if ($request->expectsJson() || $request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Autentikasi diperlukan. Silakan masuk terlebih dahulu.',
+                ], 401);
+            }
             // Tentukan halaman login yang tepat sesuai URL yang diakses
             if ($request->is('admin/*') || $request->is('admin') || $request->is('superadmin/*') || $request->is('superadmin')) {
                 return redirect()->route('admin.login')
@@ -53,6 +59,17 @@ class CheckRole
 
         // Periksa apakah role user termasuk dalam daftar $roles yang diizinkan
         if (! in_array($user->role, $roles)) {
+            if ($request->expectsJson() || $request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akses ditolak. Hanya tenaga kesehatan yang berwenang mengakses atau mengubah data ini.',
+                ], 403);
+            }
+
+            if (! $request->isMethod('GET')) {
+                abort(403, 'Akses ditolak. Hanya tenaga kesehatan yang berwenang mengubah data pemeriksaan.');
+            }
+
             // Jika pengguna biasa (role: user) mencoba akses portal admin
             if (in_array($user->role, ['user']) && ($request->is('admin/*') || $request->is('admin') || $request->is('superadmin/*') || $request->is('superadmin'))) {
                 Auth::logout();

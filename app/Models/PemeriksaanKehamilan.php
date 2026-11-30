@@ -112,7 +112,13 @@ class PemeriksaanKehamilan extends Model
         if (!$user) {
             return false;
         }
+        if ($user->role === 'user') {
+            return false;
+        }
         if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
+            return false;
+        }
+        if (!in_array($user->role, ['nakes', 'bidan', 'dokter', 'petugas', 'admin', 'ahli_gizi'], true)) {
             return false;
         }
 

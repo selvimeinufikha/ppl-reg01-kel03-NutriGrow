@@ -142,10 +142,20 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         Route::delete('/{id}', [PasanganController::class, 'destroy'])->name('destroy');
     });
 
-    // Rekam Medis: Riwayat Pemeriksaan Kehamilan (Mode Pengguna: Akses Baca)
+    // Rekam Medis: Riwayat Pemeriksaan Kehamilan (Mode Pengguna: Akses Baca Saja)
     Route::get('/pemeriksaan-kehamilan', [PemeriksaanKehamilanController::class, 'index'])->name('pemeriksaan-kehamilan.index');
     Route::get('/riwayat-pemeriksaan-kehamilan', [PemeriksaanKehamilanController::class, 'index'])->name('riwayat-pemeriksaan-kehamilan');
-    Route::get('/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'show'])->name('pemeriksaan-kehamilan.show');
+    Route::get('/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'show'])
+        ->whereNumber('id')
+        ->name('pemeriksaan-kehamilan.show');
+
+    // Batasi akses perubahan riwayat pemeriksaan untuk pengguna (hanya tenaga kesehatan berwenang)
+    Route::get('/pemeriksaan-kehamilan/create', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-create');
+    Route::get('/pemeriksaan-kehamilan/{id}/edit', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-edit');
+    Route::post('/pemeriksaan-kehamilan', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-store');
+    Route::match(['PUT', 'PATCH'], '/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-update');
+    Route::delete('/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-destroy');
+    Route::post('/pemeriksaan-kehamilan/{id}/delete', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-delete-post');
 
     // Rekam Medis: Riwayat Tumbuh Kembang Anak (PBI-016 / F-06)
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');
