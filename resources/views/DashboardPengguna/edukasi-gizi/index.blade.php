@@ -250,7 +250,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- Kategori 1: Gizi Seimbang -->
-                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-pink-300 hover:shadow-md transition group flex flex-col justify-between">
+                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'pra-hamil']) }}" class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-pink-300 hover:shadow-md transition group flex flex-col justify-between">
                         <div>
                             <div class="w-9 h-9 rounded-xl bg-pink-50 text-brand-600 flex items-center justify-center mb-3">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -266,10 +266,10 @@
                             <span class="font-bold text-brand-600 group-hover:underline">Lihat Materi →</span>
                             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $giziSeimbangCount }}</span>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Kategori 2: Zat Gizi Penting -->
-                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-sky-300 hover:shadow-md transition group flex flex-col justify-between">
+                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'anak']) }}" class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-sky-300 hover:shadow-md transition group flex flex-col justify-between">
                         <div>
                             <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -285,10 +285,10 @@
                             <span class="font-bold text-sky-600 group-hover:underline">Lihat Materi →</span>
                             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $zatGiziCount }}</span>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Kategori 3: Gizi Ibu & Kehamilan -->
-                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-rose-300 hover:shadow-md transition group flex flex-col justify-between">
+                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'hamil']) }}" class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-rose-300 hover:shadow-md transition group flex flex-col justify-between">
                         <div>
                             <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -304,10 +304,10 @@
                             <span class="font-bold text-rose-600 group-hover:underline">Lihat Materi →</span>
                             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $ibuHamilCount }}</span>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Kategori 4: Gizi Anak & Stunting -->
-                    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-amber-300 hover:shadow-md transition group flex flex-col justify-between">
+                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'anak']) }}" class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-amber-300 hover:shadow-md transition group flex flex-col justify-between">
                         <div>
                             <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -323,7 +323,7 @@
                             <span class="font-bold text-amber-600 group-hover:underline">Lihat Materi →</span>
                             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $anakCount }}</span>
                         </div>
-                    </div>
+                    </a>
                 </div>
             </div>
 
@@ -381,20 +381,48 @@
                 </div>
 
                 @if ($artikels->isEmpty())
-                    <!-- EMPTY STATE: KOSONGAN (Sesuai Permintaan User: No Dummy Data) -->
-                    <div class="bg-white rounded-3xl border border-dashed border-slate-200 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-2xs">
-                        <div class="w-16 h-16 rounded-full bg-pink-50 text-brand-600 flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                            </svg>
+                    @if (!empty($isFiltered))
+                        <!-- EMPTY STATE: DATA TIDAK DITEMUKAN (Pencarian / Filter Kosong) -->
+                        <div class="bg-white rounded-3xl border border-rose-100 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-2xs">
+                            <div class="w-16 h-16 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                            </div>
+                            <h4 class="text-base sm:text-lg font-extrabold text-slate-800">
+                                Data Tidak Ditemukan
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed max-w-md mx-auto">
+                                Tidak ada artikel edukasi gizi yang sesuai dengan kata kunci 
+                                @if(!empty($searchQuery)) <span class="font-bold text-slate-700">"{{ $searchQuery }}"</span> @endif
+                                @if(!empty($filterPhase)) pada kategori <span class="font-bold text-slate-700">"{{ ucfirst($filterPhase) }}"</span> @endif. 
+                                Silakan coba kata kunci lain atau reset filter.
+                            </p>
+                            <div class="mt-5">
+                                <a href="{{ route('edukasi-gizi.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-sm transition">
+                                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                    <span>Reset Pencarian &amp; Filter</span>
+                                </a>
+                            </div>
                         </div>
-                        <h4 class="text-base sm:text-lg font-extrabold text-slate-800">
-                            Belum Ada Artikel Edukasi Gizi yang Diterbitkan
-                        </h4>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed max-w-md mx-auto">
-                            Daftar artikel hanya memuat publikasi yang telah berstatus terbit dari tim nakes dan puskesmas. Silakan input artikel baru melalui portal tenaga kesehatan.
-                        </p>
-                    </div>
+                    @else
+                        <!-- EMPTY STATE: KOSONGAN (Sesuai Permintaan User: No Dummy Data) -->
+                        <div class="bg-white rounded-3xl border border-dashed border-slate-200 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-2xs">
+                            <div class="w-16 h-16 rounded-full bg-pink-50 text-brand-600 flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                            </div>
+                            <h4 class="text-base sm:text-lg font-extrabold text-slate-800">
+                                Belum Ada Artikel Edukasi Gizi yang Diterbitkan
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed max-w-md mx-auto">
+                                Daftar artikel hanya memuat publikasi yang telah berstatus terbit dari tim nakes dan puskesmas. Silakan input artikel baru melalui portal tenaga kesehatan.
+                            </p>
+                        </div>
+                    @endif
                 @else
                     <!-- GRID KARTU ARTIKEL -->
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
