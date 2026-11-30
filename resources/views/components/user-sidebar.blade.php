@@ -95,7 +95,7 @@
                 </a>
 
                 <!-- Layanan Kesehatan -->
-                <a href="{{ route('dashboard.pengguna') }}#layanan-kesehatan" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'layanan-kesehatan' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
+                <a href="{{ Route::has('layanan-kesehatan.index') ? route('layanan-kesehatan.index') : route('dashboard.pengguna') . '#layanan-kesehatan' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'layanan-kesehatan' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
                     <svg class="w-4 h-4 transition-colors {{ ($active ?? '') === 'layanan-kesehatan' ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
