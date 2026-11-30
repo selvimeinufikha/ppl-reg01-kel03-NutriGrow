@@ -175,19 +175,100 @@ class PemeriksaanKehamilanController extends Controller
     }
 
     /**
-     * Detail JSON untuk satu catatan pemeriksaan milik pengguna sendiri.
+     * Menampilkan halaman Detail Hasil Pemeriksaan Kehamilan milik pengguna sendiri.
+     * URL: GET /pemeriksaan-kehamilan/{id}
      */
-    public function show(int $id): JsonResponse
+    public function show(int $id): View|JsonResponse
     {
         $user = Auth::user();
-        $pemeriksaan = PemeriksaanKehamilan::with(['kehamilan', 'nakes'])
+        Carbon::setLocale('id');
+        $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
+        $userName = $user ? $user->name : 'Pengguna';
+
+        // Query detail pemeriksaan berdasarkan ID dan milik akun pengguna sendiri
+        $pemeriksaan = PemeriksaanKehamilan::with(['kehamilan', 'ibu', 'nakes'])
             ->where('user_id', $user->id)
             ->findOrFail($id);
 
-        return response()->json([
-            'success' => true,
-            'data' => $pemeriksaan,
-        ]);
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'data' => $pemeriksaan,
+            ]);
+        }
+
+        $lilaRisk = $pemeriksaan->lila_risk;
+        $hbRisk = $pemeriksaan->hb_risk;
+        $statusTd = $pemeriksaan->status_tekanan_darah;
+
+        $isHipertensi = $statusTd === 'hipertensi';
+        $isPraHipertensi = $statusTd === 'pra_hipertensi';
+
+        // Kumpulkan penanda risiko klinis yang terdeteksi
+        $penandaRisiko = [];
+        if (!empty($lilaRisk['is_kek'])) {
+            $penandaRisiko[] = [
+                'kode' => 'kek',
+                'judul' => $lilaRisk['kategori'] ?? 'Risiko KEK',
+                'parameter' => 'LiLA ' . number_format((float) $pemeriksaan->lila, 1) . ' cm (< 23.5 cm)',
+                'tingkat' => ($lilaRisk['status'] ?? '') === 'kek_berat' ? 'tinggi' : 'sedang',
+                'rekomendasi' => $lilaRisk['rekomendasi'] ?? 'Perlu intervensi gizi & PMT pemulihan.',
+            ];
+        }
+        if (!empty($hbRisk['is_anemia'])) {
+            $threshold = number_format((float) ($hbRisk['threshold'] ?? 11.0), 1);
+            $penandaRisiko[] = [
+                'kode' => 'anemia',
+                'judul' => $hbRisk['kategori'] ?? 'Anemia',
+                'parameter' => 'Hemoglobin (Hb) ' . number_format((float) $pemeriksaan->hb, 1) . " g/dL (< {$threshold} g/dL)",
+                'tingkat' => ($hbRisk['status'] ?? '') === 'anemia_berat' ? 'tinggi' : 'sedang',
+                'rekomendasi' => $hbRisk['rekomendasi'] ?? 'Konsumsi rutin Tablet Tambah Darah (TTD).',
+            ];
+        }
+        if ($isHipertensi) {
+            $penandaRisiko[] = [
+                'kode' => 'hipertensi',
+                'judul' => 'Hipertensi Gestasional',
+                'parameter' => 'Tekanan Darah ' . ($pemeriksaan->tekanan_darah ?: '-') . ' mmHg (≥ 140/90 mmHg)',
+                'tingkat' => 'tinggi',
+                'rekomendasi' => 'Segera konsultasikan dengan dokter Sp.OG / bidan untuk evaluasi tekanan darah dan proteinuria.',
+            ];
+        } elseif ($isPraHipertensi) {
+            $penandaRisiko[] = [
+                'kode' => 'pra_hipertensi',
+                'judul' => 'Waspada Pra-Hipertensi',
+                'parameter' => 'Tekanan Darah ' . ($pemeriksaan->tekanan_darah ?: '-') . ' mmHg',
+                'tingkat' => 'peringatan',
+                'rekomendasi' => 'Istirahat cukup, batasi makanan tinggi garam, dan pantau tekanan darah secara berkala.',
+            ];
+        }
+
+        $tglPeriksaFormatted = $pemeriksaan->tgl_periksa
+            ? Carbon::parse($pemeriksaan->tgl_periksa)->translatedFormat('d F Y')
+            : '-';
+        $tglKontrolFormatted = $pemeriksaan->tgl_kontrol_berikutnya
+            ? Carbon::parse($pemeriksaan->tgl_kontrol_berikutnya)->translatedFormat('d F Y')
+            : null;
+
+        $faskesLabel = $pemeriksaan->faskes_label;
+        $pemeriksaLabel = $pemeriksaan->nakes?->name ?? 'Tenaga Kesehatan';
+
+        return view('DashboardPengguna.pemeriksaan-kehamilan.detail', compact(
+            'user',
+            'userName',
+            'tanggalHariIni',
+            'pemeriksaan',
+            'lilaRisk',
+            'hbRisk',
+            'statusTd',
+            'isHipertensi',
+            'isPraHipertensi',
+            'penandaRisiko',
+            'tglPeriksaFormatted',
+            'tglKontrolFormatted',
+            'faskesLabel',
+            'pemeriksaLabel'
+        ));
     }
 
     /**

@@ -379,9 +379,8 @@
                                     <strong class="text-sky-700 font-bold">{{ $item->tgl_kontrol_formatted ?? 'Belum dijadwalkan' }}</strong>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    onclick='openDetailPemeriksaanModal(@json($item))'
+                                <a
+                                    href="{{ route('pemeriksaan-kehamilan.show', $item->id) }}"
                                     class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#9f1239] to-[#be185d] hover:from-[#881337] hover:to-[#9f1239] text-white text-xs font-bold shadow-sm transition cursor-pointer self-start sm:self-auto"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -389,7 +388,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                     </svg>
                                     <span>Lihat Detail</span>
-                                </button>
+                                </a>
                             </div>
                         </div>
                     </article>
@@ -423,98 +422,5 @@
         </main>
     </div>
 
-    <!-- MODAL DETAIL HASIL PEMERIKSAAN (MODE BACA / READ-ONLY) -->
-    <div id="modalDetailPemeriksaan" class="fixed inset-0 z-50 hidden overflow-y-auto">
-        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeDetailPemeriksaanModal()"></div>
-        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
-            <div class="relative bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-100 p-6 sm:p-7 z-10 space-y-5">
-                <div class="flex items-start justify-between pb-4 border-b border-slate-100">
-                    <div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-pink-50 text-brand-700 border border-pink-200 text-[10.5px] font-bold">
-                            Detail Hasil Pemeriksaan Kehamilan
-                        </span>
-                        <h3 class="text-lg font-black text-slate-900 mt-1.5" id="modalDetailTanggal">-</h3>
-                        <p class="text-xs text-slate-500 mt-0.5" id="modalDetailMeta">-</p>
-                    </div>
-                    <button type="button" onclick="closeDetailPemeriksaanModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold cursor-pointer">&times;</button>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Berat Badan</span>
-                        <span class="text-sm font-black text-slate-900 mt-0.5 block" id="modalDetailBb">-</span>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Tekanan Darah</span>
-                        <span class="text-sm font-black text-slate-900 mt-0.5 block" id="modalDetailTd">-</span>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase block">LiLA</span>
-                        <span class="text-sm font-black text-slate-900 mt-0.5 block" id="modalDetailLila">-</span>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Hemoglobin (Hb)</span>
-                        <span class="text-sm font-black text-slate-900 mt-0.5 block" id="modalDetailHb">-</span>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Tinggi Fundus (TFU)</span>
-                        <span class="text-sm font-black text-slate-900 mt-0.5 block" id="modalDetailTfu">-</span>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Denyut Janin (DJJ)</span>
-                        <span class="text-sm font-black text-slate-900 mt-0.5 block" id="modalDetailDjj">-</span>
-                    </div>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-slate-700">Kesimpulan Klinis:</span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold" id="modalDetailStatus">-</span>
-                    </div>
-                    <div>
-                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Catatan &amp; Edukasi Pemeriksa</span>
-                        <p class="text-slate-700 mt-1 leading-relaxed" id="modalDetailCatatan">-</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-sky-50 border border-sky-100 text-xs">
-                    <span class="font-bold text-sky-900">Jadwal Kontrol Berikutnya</span>
-                    <span class="font-extrabold text-sky-700" id="modalDetailKontrol">-</span>
-                </div>
-
-                <div class="pt-2 flex justify-end">
-                    <button type="button" onclick="closeDetailPemeriksaanModal()" class="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-                        Tutup
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function openDetailPemeriksaanModal(data) {
-            document.getElementById('modalDetailTanggal').innerText = data.tgl_periksa_formatted || '-';
-            document.getElementById('modalDetailMeta').innerText =
-                `Pemeriksa: ${data.pemeriksa_label || 'Tenaga Kesehatan'} • ${data.faskes_label || '-'} • Gestasi ${data.usia_gestasi_minggu || '-'} Minggu (Trimester ${data.trimester || '-'})`;
-
-            document.getElementById('modalDetailBb').innerText = data.berat_badan ? `${parseFloat(data.berat_badan).toFixed(1)} kg` : '-';
-            document.getElementById('modalDetailTd').innerText = data.tekanan_darah ? `${data.tekanan_darah} mmHg` : '-';
-            document.getElementById('modalDetailLila').innerText = data.lila ? `${parseFloat(data.lila).toFixed(1)} cm` : '-';
-            document.getElementById('modalDetailHb').innerText = data.hb ? `${parseFloat(data.hb).toFixed(1)} g/dL` : '-';
-            document.getElementById('modalDetailTfu').innerText = data.tfu ? `${parseFloat(data.tfu).toFixed(1)} cm` : '-';
-            document.getElementById('modalDetailDjj').innerText = data.djj ? `${data.djj} bpm` : '-';
-            document.getElementById('modalDetailStatus').innerText = data.kesimpulan_risiko || 'Normal';
-            document.getElementById('modalDetailCatatan').innerText = data.catatan_klinis || 'Tidak ada catatan khusus dari pemeriksa.';
-            document.getElementById('modalDetailKontrol').innerText = data.tgl_kontrol_formatted || 'Belum dijadwalkan';
-
-            document.getElementById('modalDetailPemeriksaan').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeDetailPemeriksaanModal() {
-            document.getElementById('modalDetailPemeriksaan').classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        }
-    </script>
 </body>
 </html>
