@@ -357,20 +357,7 @@
                     </div>
                 </div>
 
-                <!-- Helper Pill: Akun Demo Praktikum (Dapat diklik langsung untuk autofill) -->
-                <div class="mt-4 p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/70 text-[11px] text-slate-600 flex items-center justify-between">
-                    <div class="flex items-center gap-1.5 font-medium">
-                        <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                        <span>Akun Demo: <b>admin@nutrigrow.id</b> (admin123)</span>
-                    </div>
-                    <button
-                        type="button"
-                        onclick="fillDemoCredentials('admin@nutrigrow.id', 'admin123')"
-                        class="text-[10px] font-bold text-sky-700 bg-white hover:bg-sky-100 px-2.5 py-1 rounded-lg border border-sky-300 transition cursor-pointer"
-                    >
-                        Auto-Fill
-                    </button>
-                </div>
+               
 
             </div>
 

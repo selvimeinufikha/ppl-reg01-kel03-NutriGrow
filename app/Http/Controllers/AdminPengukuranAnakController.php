@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Anak;
+use App\Models\FasilitasKesehatan;
 use App\Models\RiwayatTumbuhKembang;
 use App\Models\User;
 use App\Services\StatusGiziCalculator;
@@ -20,17 +21,16 @@ class AdminPengukuranAnakController extends Controller
     {
         // Data Tenaga Kesehatan / Admin yang login
         $user = Auth::user();
+        $isSuperAdmin = $user && method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
         $adminName = $user ? $user->name : 'dr. Siti Nurhaliza, Sp.A';
         $adminEmail = $user ? $user->email : 'admin@nutrigrow.id';
-        $adminRole = ($user && $user->role === 'nakes') ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes';
+        $adminRole = $isSuperAdmin ? 'Super Administrator' : (($user && $user->role === 'nakes') ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes');
         $faskesName = ($user && $user->faskes_name) ? $user->faskes_name : 'Posyandu Mawar 1 & Puskesmas Sejahtera';
         $nipStr = ($user && $user->nip_str) ? $user->nip_str : 'STR-19880412-2023-019';
 
         Carbon::setLocale('id');
-        $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
-
-        // Pastikan ketersediaan data anak & riwayat demo jika kosong
-        $this->ensureDemoAnakData();
+        $now = Carbon::now();
+        $tanggalHariIni = $now->translatedFormat('l, j F Y');
 
         // 1. Ambil seluruh data pengguna (orang tua / wali) dan anak-anaknya
         $usersWithChildren = User::where('role', 'user')
@@ -40,10 +40,34 @@ class AdminPengukuranAnakController extends Controller
         // 2. Ambil seluruh daftar anak untuk dropdown modal
         $allAnaks = Anak::with('user')->orderBy('nama', 'asc')->get();
 
+        // Opsi Periode & Posyandu Riil
+        $bulanOptions = [
+            ['val' => 'all', 'label' => 'Semua Periode'],
+            ['val' => $now->format('Y-m'), 'label' => 'Bulan Ini: ' . $now->translatedFormat('F Y')],
+            ['val' => $now->copy()->subMonth()->format('Y-m'), 'label' => 'Bulan Lalu: ' . $now->copy()->subMonth()->translatedFormat('F Y')],
+            ['val' => $now->copy()->subMonths(2)->format('Y-m'), 'label' => $now->copy()->subMonths(2)->translatedFormat('F Y')],
+        ];
+        $bulanFilter = $request->input('bulan', 'all');
+
+        $posyanduList = FasilitasKesehatan::where('jenis', 'posyandu')
+            ->orderBy('nama_fasilitas', 'asc')
+            ->get();
+        $posyanduFilter = $request->input('posyandu', 'all');
+
         // 3. Query daftar riwayat pengukuran dengan Filter & Search
-        $query = RiwayatTumbuhKembang::with('anak.user')
+        $query = RiwayatTumbuhKembang::with(['anak.user', 'nakes'])
             ->orderBy('tanggal_pemeriksaan', 'desc')
             ->orderBy('id', 'desc');
+
+        if ($bulanFilter && $bulanFilter !== 'all' && preg_match('/^\d{4}-\d{2}$/', $bulanFilter)) {
+            [$yr, $mo] = explode('-', $bulanFilter);
+            $query->whereYear('tanggal_pemeriksaan', (int) $yr)
+                  ->whereMonth('tanggal_pemeriksaan', (int) $mo);
+        }
+
+        if ($posyanduFilter && $posyanduFilter !== 'all') {
+            $query->where('faskes_pemeriksa', 'like', "%{$posyanduFilter}%");
+        }
 
         // Filter Pencarian
         if ($search = $request->input('search')) {
@@ -99,26 +123,118 @@ class AdminPengukuranAnakController extends Controller
             $query->where('anak_id', $filterAnakId);
         }
 
-        $riwayats = $query->get();
+        $riwayats = $query->get()->map(function ($row) use ($user) {
+            $row->setAttribute('can_modify', $row->canBeModifiedBy($user));
+            $row->setAttribute('faskes_label', $row->faskes_label);
+            return $row;
+        });
 
-        // Hitung statistik untuk metric cards & badges
+        // Kelompokkan per Anak dan muat seluruh riwayat pemeriksaan sebelumnya untuk setiap Anak
+        $anakIds = $riwayats->pluck('anak_id')->unique()->values();
+        $allHistoryByAnak = RiwayatTumbuhKembang::with(['anak.user', 'nakes'])
+            ->whereIn('anak_id', $anakIds)
+            ->orderBy('tanggal_pemeriksaan', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(fn ($row) => $this->enrichRiwayatRow($row, $user, $adminName))
+            ->groupBy('anak_id');
+
+        $anakGroups = $riwayats->groupBy('anak_id')->map(function ($filteredRows, $anakId) use ($allHistoryByAnak) {
+            $allVisits = $allHistoryByAnak->get($anakId, $filteredRows);
+            $latest = $allVisits->first() ?: $filteredRows->first();
+            $faskesNames = $allVisits->pluck('faskes_label')->filter(fn ($v) => $v && $v !== '-')->unique()->values();
+
+            return [
+                'anak_id' => $anakId,
+                'anak' => $latest->anak,
+                'latest' => $latest,
+                'total_ukur' => $allVisits->count(),
+                'posyandu_list' => $faskesNames,
+                'visits_payload' => $allVisits->pluck('payload_json')->values(),
+            ];
+        })->values();
+
+        // Hitung statistik riil dari basis data untuk metric cards & badges
         $totalPengukuran = RiwayatTumbuhKembang::count();
         $totalAnakDipantau = $allAnaks->count();
         $statusNormalCount = RiwayatTumbuhKembang::where('status_type', 'normal')->count();
         $statusPerluPantauanCount = RiwayatTumbuhKembang::where('status_type', '!=', 'normal')->count();
 
-        // Metrik Sesuai Mockup UI
+        $bulanIniCount = RiwayatTumbuhKembang::whereMonth('tanggal_pemeriksaan', $now->month)
+            ->whereYear('tanggal_pemeriksaan', $now->year)
+            ->count();
+        $prevMonth = $now->copy()->subMonth();
+        $prevBulanCount = RiwayatTumbuhKembang::whereMonth('tanggal_pemeriksaan', $prevMonth->month)
+            ->whereYear('tanggal_pemeriksaan', $prevMonth->year)
+            ->count();
+
+        if ($prevBulanCount > 0) {
+            $diffPct = round((($bulanIniCount - $prevBulanCount) / $prevBulanCount) * 100, 1);
+            $growthText = ($diffPct >= 0 ? '+' : '') . $diffPct . '%';
+        } else {
+            $growthText = $bulanIniCount > 0 ? "+{$bulanIniCount} pengukuran" : '0 pengukuran';
+        }
+
+        $countNormal = RiwayatTumbuhKembang::where(function ($q) {
+            $q->where('status_pertumbuhan', 'like', '%Normal%')
+              ->orWhere('status_pertumbuhan', 'like', '%Baik%')
+              ->orWhere('status_type', 'normal');
+        })->count();
+
+        $countStunting = RiwayatTumbuhKembang::where(function ($q) {
+            $q->where('status_pertumbuhan', 'like', '%Stunting%')
+              ->orWhere('status_pertumbuhan', 'like', '%Stunted%')
+              ->orWhere('status_pertumbuhan', 'like', '%Pendek%')
+              ->orWhere('status_type', 'danger');
+        })->count();
+
+        $countFaltering = RiwayatTumbuhKembang::where(function ($q) {
+            $q->where('status_pertumbuhan', 'like', '%Faltering%')
+              ->orWhere('status_pertumbuhan', 'like', '%Tidak Naik%')
+              ->orWhere('status_pertumbuhan', 'like', '%Tetap%');
+        })->count();
+
+        $countKurang = RiwayatTumbuhKembang::where(function ($q) {
+            $q->where('status_pertumbuhan', 'like', '%Kurang%')
+              ->orWhere('status_pertumbuhan', 'like', '%Wasting%');
+        })->count();
+
+        $countLebih = RiwayatTumbuhKembang::where(function ($q) {
+            $q->where('status_pertumbuhan', 'like', '%Lebih%')
+              ->orWhere('status_pertumbuhan', 'like', '%Gemuk%')
+              ->orWhere('status_pertumbuhan', 'like', '%Obesitas%');
+        })->count();
+
+        $posyanduAktifCount = FasilitasKesehatan::where('jenis', 'posyandu')
+            ->where('status', 'aktif')
+            ->count();
+
+        $prevalensiStunting = $totalPengukuran > 0
+            ? round(($countStunting / $totalPengukuran) * 100, 1) . '%'
+            : '0%';
+
+        // Anak yang sudah terdaftar dan belum diukur bulan ini
+        $anakSudahUkurBulanIni = RiwayatTumbuhKembang::whereMonth('tanggal_pemeriksaan', $now->month)
+            ->whereYear('tanggal_pemeriksaan', $now->year)
+            ->distinct('anak_id')
+            ->count('anak_id');
+        $jadwalTimbangCount = max(0, $totalAnakDipantau - $anakSudahUkurBulanIni);
+
         $metrics = [
-            'total_bulan_ini' => '1.116',
-            'jadwal_posyandu' => '42',
-            'perhatian_stunting' => '48',
-            'gizi_kurang_faltering' => '34',
-            'count_semua' => '1.116',
-            'count_normal' => '988',
-            'count_stunting' => '48',
-            'count_faltering' => '34',
-            'count_kurang' => '29',
-            'count_lebih' => '17',
+            'total_bulan_ini' => (string) $bulanIniCount,
+            'growth_text' => $growthText,
+            'growth_note' => 'dari bulan ' . $prevMonth->translatedFormat('F Y') . " (Total: {$totalPengukuran})",
+            'jadwal_posyandu' => (string) $jadwalTimbangCount,
+            'posyandu_count' => (string) $posyanduAktifCount,
+            'perhatian_stunting' => (string) $countStunting,
+            'stunting_prevalensi' => $prevalensiStunting,
+            'gizi_kurang_faltering' => (string) ($countFaltering + $countKurang),
+            'count_semua' => (string) $totalPengukuran,
+            'count_normal' => (string) $countNormal,
+            'count_stunting' => (string) $countStunting,
+            'count_faltering' => (string) $countFaltering,
+            'count_kurang' => (string) $countKurang,
+            'count_lebih' => (string) $countLebih,
         ];
 
         return view('DashboardAdmin.pengukuran-anak', compact(
@@ -131,31 +247,116 @@ class AdminPengukuranAnakController extends Controller
             'usersWithChildren',
             'allAnaks',
             'riwayats',
+            'anakGroups',
             'totalPengukuran',
             'totalAnakDipantau',
             'statusNormalCount',
             'statusPerluPantauanCount',
             'filterAnakId',
             'tab',
-            'metrics'
+            'metrics',
+            'bulanOptions',
+            'bulanFilter',
+            'posyanduList',
+            'posyanduFilter'
         ));
     }
 
     /**
-     * Memastikan data demo anak & pengukuran selalu tersedia jika tabel masih sedikit / kosong.
+     * Halaman Khusus Riwayat Pengukuran Tumbuh Kembang per Anak (Halaman Terpisah).
+     * URL: /admin/pengukuran-anak/riwayat/{anakId}
+     */
+    public function riwayat(int $anakId)
+    {
+        $user = Auth::user();
+        $isSuperAdmin = $user && method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
+        $adminName = $user ? $user->name : 'Tenaga Kesehatan';
+        $adminEmail = $user ? $user->email : 'admin@nutrigrow.id';
+        $adminRole = $isSuperAdmin ? 'Super Administrator' : (($user && $user->role === 'nakes') ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes');
+        $faskesName = ($user && $user->faskes_name) ? $user->faskes_name : 'Posyandu';
+        $nipStr = ($user && $user->nip_str) ? $user->nip_str : '-';
+
+        Carbon::setLocale('id');
+        $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
+
+        $anak = Anak::with('user')->findOrFail($anakId);
+        $ibu = $anak->user;
+
+        $visits = RiwayatTumbuhKembang::with(['anak.user', 'nakes'])
+            ->where('anak_id', $anakId)
+            ->orderBy('tanggal_pemeriksaan', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(fn ($row) => $this->enrichRiwayatRow($row, $user, $adminName));
+
+        $visitsPayload = $visits->pluck('payload_json')->values();
+        $posyanduList = $visits->pluck('faskes_label')->filter(fn ($v) => $v && $v !== '-')->unique()->values();
+
+        return view('DashboardAdmin.pengukuran-anak-riwayat', compact(
+            'adminName',
+            'adminEmail',
+            'adminRole',
+            'faskesName',
+            'nipStr',
+            'tanggalHariIni',
+            'isSuperAdmin',
+            'anak',
+            'ibu',
+            'visits',
+            'visitsPayload',
+            'posyanduList'
+        ));
+    }
+
+    /**
+     * Bentuk payload lengkap untuk baris riwayat pengukuran anak.
+     */
+    private function enrichRiwayatRow(RiwayatTumbuhKembang $row, ?User $user, string $adminName): RiwayatTumbuhKembang
+    {
+        $row->setAttribute('can_modify', $row->canBeModifiedBy($user));
+        $row->setAttribute('faskes_label', $row->faskes_label);
+        $anak = $row->anak;
+        $ibu = $anak ? $anak->user : null;
+        $usiaBln = (int) $row->usia_bulan;
+        $thn = floor($usiaBln / 12);
+        $sisaBln = $usiaBln % 12;
+
+        $row->setAttribute('payload_json', [
+            'id' => $row->id,
+            'anak_id' => $row->anak_id,
+            'nama_anak' => $anak ? $anak->nama : 'Anak',
+            'gender' => $anak ? $anak->jenis_kelamin : 'Laki-Laki',
+            'nik' => $anak ? ($anak->nik ?? '-') : '-',
+            'nama_ibu' => $ibu ? $ibu->name : 'Ibu / Wali',
+            'tanggal_lahir' => $anak && $anak->tanggal_lahir ? $anak->tanggal_lahir->format('Y-m-d') : '',
+            'tanggal_pemeriksaan' => $row->tanggal_pemeriksaan ? Carbon::parse($row->tanggal_pemeriksaan)->format('Y-m-d') : '',
+            'tanggal_pemeriksaan_formatted' => $row->tanggal_pemeriksaan ? Carbon::parse($row->tanggal_pemeriksaan)->translatedFormat('d M Y') : '-',
+            'usia_bulan' => $usiaBln,
+            'usia_formatted' => "{$usiaBln} bln ({$thn} thn {$sisaBln} bln)",
+            'berat_badan' => $row->berat_badan,
+            'tinggi_badan' => $row->tinggi_badan,
+            'lingkar_kepala' => $row->lingkar_kepala,
+            'lingkar_lengan_atas' => $row->lingkar_lengan_atas,
+            'status_pertumbuhan' => $row->status_pertumbuhan,
+            'status_type' => $row->status_type,
+            'z_score_bb_u' => $row->z_score_bb_u,
+            'z_score_tb_u' => $row->z_score_tb_u,
+            'catatan_klinis' => $row->catatan_klinis,
+            'nama_nakes' => $row->nama_nakes ?: ($row->nakes?->name ?? $adminName),
+            'faskes_pemeriksa' => $row->faskes_label,
+            'can_modify' => $row->canBeModifiedBy($user),
+            'delete_url' => route('admin.pengukuran.destroy', $row->id),
+        ]);
+
+        return $row;
+    }
+
+    /**
+     * Dinonaktifkan: Data tumbuh kembang menggunakan data riil dari database tanpa auto-seeding dummy.
      */
     protected function ensureDemoAnakData(): void
     {
-        if (RiwayatTumbuhKembang::count() <= 1) {
-            try {
-                \Illuminate\Support\Facades\Artisan::call('db:seed', [
-                    '--class' => 'TumbuhKembangAnakSeeder',
-                    '--force' => true,
-                ]);
-            } catch (\Throwable $e) {
-                // Silently fallback
-            }
-        }
+        // Sengaja dikosongkan agar data dummy tidak dibuat ulang secara otomatis.
     }
 
     /**
@@ -163,7 +364,15 @@ class AdminPengukuranAnakController extends Controller
      */
     public function edit($id)
     {
-        $riwayat = RiwayatTumbuhKembang::with('anak')->findOrFail($id);
+        $riwayat = RiwayatTumbuhKembang::with(['anak', 'nakes'])->findOrFail($id);
+        if (!$riwayat->canBeModifiedBy(Auth::user())) {
+            $ownerFaskes = $riwayat->faskes_label !== '-' ? $riwayat->faskes_label : 'Posyandu pencatat';
+            return response()->json([
+                'success' => false,
+                'message' => "Akses ditolak. Data pengukuran ini dicatat oleh {$ownerFaskes}. Anda hanya dapat melihat detail.",
+            ], 403);
+        }
+
         return response()->json($riwayat);
     }
 
@@ -173,7 +382,20 @@ class AdminPengukuranAnakController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $riwayat = RiwayatTumbuhKembang::findOrFail($id);
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            return redirect()->route('admin.pengukuran.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam data tumbuh kembang anak. Pengubahan data antropometri merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
+        $riwayat = RiwayatTumbuhKembang::with(['anak', 'nakes'])->findOrFail($id);
+        if (!$riwayat->canBeModifiedBy(Auth::user())) {
+            $ownerFaskes = $riwayat->faskes_label !== '-' ? $riwayat->faskes_label : 'Posyandu pencatat';
+            return redirect()->route('admin.pengukuran.index')->withErrors([
+                'error' => "Akses ditolak. Data pengukuran ini dicatat oleh {$ownerFaskes}. Hanya tenaga kesehatan dari {$ownerFaskes} yang dapat mengubahnya.",
+            ]);
+        }
+
         $anak    = $riwayat->anak;
 
         // Validasi — sama dengan store()
@@ -224,8 +446,9 @@ class AdminPengukuranAnakController extends Controller
         $statusPertumbuhan = $giziData['status_pertumbuhan'];
         $statusType        = $giziData['status_type'];
 
-        $namaNakes = !empty($validated['nama_nakes']) ? $validated['nama_nakes'] : (Auth::check() ? Auth::user()->name : 'dr. Siti Nurhaliza, Sp.A');
-        $faskes    = !empty($validated['faskes_pemeriksa']) ? $validated['faskes_pemeriksa'] : (Auth::check() && Auth::user()->faskes_name ? Auth::user()->faskes_name : 'Posyandu Mawar 1 & Puskesmas Sejahtera');
+        // Pertahankan unit posyandu/faskes pencatat awal agar kepemilikan tidak berubah saat diedit
+        $namaNakes = $riwayat->nama_nakes ?: (!empty($validated['nama_nakes']) ? $validated['nama_nakes'] : (Auth::check() ? Auth::user()->name : 'Tenaga Kesehatan'));
+        $faskes    = $riwayat->faskes_pemeriksa ?: (!empty($validated['faskes_pemeriksa']) ? $validated['faskes_pemeriksa'] : (Auth::check() && Auth::user()->faskes_name ? Auth::user()->faskes_name : 'Posyandu'));
 
         // Update rekam medis
         $riwayat->update([
@@ -258,7 +481,11 @@ class AdminPengukuranAnakController extends Controller
         }
 
         $umurLabel = $umurData['label'];
-        return redirect()->route('admin.pengukuran.index')
+        $redirectTarget = str_contains((string) url()->previous(), '/pengukuran-anak/riwayat/')
+            ? redirect()->route('admin.pengukuran.riwayat', $anak->id)
+            : redirect()->route('admin.pengukuran.index');
+
+        return $redirectTarget
             ->with('success', "Catatan pengukuran untuk {$anak->nama} berhasil diperbarui!")
             ->with('success_message', "Catatan pengukuran {$anak->nama} (Usia: {$umurLabel}) tanggal "
                 . Carbon::parse($validated['tanggal_pemeriksaan'])->translatedFormat('d F Y')
@@ -274,6 +501,12 @@ class AdminPengukuranAnakController extends Controller
      */
     public function store(Request $request)
     {
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            return redirect()->route('admin.pengukuran.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam data tumbuh kembang anak. Pencatatan data antropometri merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
         // Validasi input: Nilai kosong atau tidak wajar DITOLAK
         $validated = $request->validate([
             'anak_id' => ['required', 'exists:anaks,id'],
@@ -342,13 +575,16 @@ class AdminPengukuranAnakController extends Controller
         $statusPertumbuhan  = $giziData['status_pertumbuhan'];
         $statusType         = $giziData['status_type'];
 
-        // Default nama nakes & faskes dari user yang sedang login jika kosong
-        $namaNakes = !empty($validated['nama_nakes']) ? $validated['nama_nakes'] : (Auth::check() ? Auth::user()->name : 'dr. Siti Nurhaliza, Sp.A');
-        $faskes = !empty($validated['faskes_pemeriksa']) ? $validated['faskes_pemeriksa'] : (Auth::check() && Auth::user()->faskes_name ? Auth::user()->faskes_name : 'Posyandu Mawar 1 & Puskesmas Sejahtera');
+        // Default nama nakes & unit posyandu/faskes dari akun petugas yang sedang login
+        $namaNakes = !empty($validated['nama_nakes']) ? $validated['nama_nakes'] : (Auth::check() ? Auth::user()->name : 'Tenaga Kesehatan');
+        $faskes = (Auth::check() && Auth::user()->faskes_name)
+            ? trim((string) Auth::user()->faskes_name)
+            : (!empty($validated['faskes_pemeriksa']) ? $validated['faskes_pemeriksa'] : 'Posyandu');
 
         // Simpan ke database MySQL
         $riwayat = RiwayatTumbuhKembang::create([
             'anak_id'            => $anak->id,
+            'nakes_id'           => Auth::id(),
             'tanggal_pemeriksaan'=> $validated['tanggal_pemeriksaan'],
             'usia_bulan'         => $usiaBulan,
             'berat_badan'        => $bb,
@@ -375,8 +611,11 @@ class AdminPengukuranAnakController extends Controller
         ]);
 
         $umurLabel = $umurData['label'];
+        $redirectAfterStore = str_contains((string) url()->previous(), '/pengukuran-anak/riwayat/')
+            ? redirect()->route('admin.pengukuran.riwayat', $anak->id)
+            : redirect()->route('admin.pengukuran.index');
 
-        return redirect()->route('admin.pengukuran.index')
+        return $redirectAfterStore
             ->with('success', "Hasil pengukuran untuk {$anak->nama} berhasil disimpan!")
             ->with('success_message', "Hasil pengukuran {$anak->nama} (Usia: {$umurLabel}) tanggal "
                 . Carbon::parse($validated['tanggal_pemeriksaan'])->translatedFormat('d F Y')
@@ -390,8 +629,22 @@ class AdminPengukuranAnakController extends Controller
      */
     public function destroy($id)
     {
-        $riwayat  = RiwayatTumbuhKembang::findOrFail($id);
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            return redirect()->route('admin.pengukuran.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam data tumbuh kembang anak. Penghapusan data merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
+        $riwayat = RiwayatTumbuhKembang::with(['anak', 'nakes'])->findOrFail($id);
+        if (!$riwayat->canBeModifiedBy(Auth::user())) {
+            $ownerFaskes = $riwayat->faskes_label !== '-' ? $riwayat->faskes_label : 'Posyandu pencatat';
+            return redirect()->route('admin.pengukuran.index')->withErrors([
+                'error' => "Akses ditolak. Data pengukuran ini dicatat oleh {$ownerFaskes}. Hanya tenaga kesehatan dari {$ownerFaskes} yang dapat menghapusnya.",
+            ]);
+        }
+
         $anak     = $riwayat->anak;
+        $anakId   = $riwayat->anak_id;
         $namaAnak = $anak ? $anak->nama : 'Anak';
         $tgl      = Carbon::parse($riwayat->tanggal_pemeriksaan)->translatedFormat('d F Y');
 
@@ -407,7 +660,11 @@ class AdminPengukuranAnakController extends Controller
             }
         }
 
-        return redirect()->route('admin.pengukuran.index')
+        $redirectAfterDestroy = ($anakId && str_contains((string) url()->previous(), '/pengukuran-anak/riwayat/'))
+            ? redirect()->route('admin.pengukuran.riwayat', $anakId)
+            : redirect()->route('admin.pengukuran.index');
+
+        return $redirectAfterDestroy
             ->with('success', "Catatan pengukuran untuk {$namaAnak} berhasil dihapus.")
             ->with('deleted', "Catatan pengukuran untuk {$namaAnak} berhasil dihapus.")
             ->with('action', 'delete');

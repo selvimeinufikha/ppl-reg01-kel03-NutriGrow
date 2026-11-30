@@ -22,6 +22,7 @@ use App\Http\Controllers\AnakController;
 use App\Services\StatusGiziCalculator;
 use App\Models\Anak;
 use App\Http\Controllers\InformasiNutrisiController;
+use App\Http\Controllers\AdminDataPenggunaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,7 +46,7 @@ Route::get('/homepages', [HomeController::class, 'index'])->name('homepages');
 // Autentikasi Pengguna (Login, Register & Logout User)
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
-Route::get('/api/check-email', [AuthController::class, 'checkEmail'])->name('api.check-email');
+Route::match(['GET', 'POST'], '/api/check-email', [AuthController::class, 'checkEmail'])->name('api.check-email');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -131,6 +132,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // Rute Data Pasangan (PBI-001, PBI-002, PBI-003: Kelola Data Pasangan)
     Route::prefix('data-pasangan')->name('pasangan.')->group(function () {
         Route::get('/', [PasanganController::class, 'index'])->name('index');
+        Route::post('/lengkapi-ibu', [PasanganController::class, 'updateIbu'])->name('update-ibu');
         Route::get('/tambah', [PasanganController::class, 'create'])->name('create');
         Route::post('/', [PasanganController::class, 'store'])->name('store');
         Route::get('/{id}', [PasanganController::class, 'show'])->name('show');
@@ -151,12 +153,18 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 Route::prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/manajemen-akun', [AdminManajemenAkunController::class, 'index'])->name('akun.index');
+    Route::post('/manajemen-akun/posyandu', [AdminManajemenAkunController::class, 'storePosyandu'])->name('akun.store-posyandu');
+    Route::get('/manajemen-akun/posyandu/{id}', [AdminManajemenAkunController::class, 'showPosyandu'])->name('akun.posyandu.detail');
     Route::get('/manajemen-akun/tambah', [AdminManajemenAkunController::class, 'create'])->name('akun.create');
     Route::post('/manajemen-akun', [AdminManajemenAkunController::class, 'store'])->name('akun.store');
     Route::get('/manajemen-akun/{id}/edit', [AdminManajemenAkunController::class, 'edit'])->name('akun.edit');
     Route::put('/manajemen-akun/{id}', [AdminManajemenAkunController::class, 'update'])->name('akun.update');
     Route::post('/manajemen-akun/{id}', [AdminManajemenAkunController::class, 'update'])->name('akun.update.post');
     Route::post('/manajemen-akun/{id}/toggle-status', [AdminManajemenAkunController::class, 'toggleStatus'])->name('akun.toggle-status');
+    Route::put('/manajemen-akun/nakes/{id}', [AdminManajemenAkunController::class, 'updateNakes'])->name('akun.nakes.update');
+    Route::post('/manajemen-akun/nakes/{id}', [AdminManajemenAkunController::class, 'updateNakes'])->name('akun.nakes.update.post');
+    Route::delete('/manajemen-akun/nakes/{id}', [AdminManajemenAkunController::class, 'destroyNakes'])->name('akun.nakes.destroy');
+    Route::post('/manajemen-akun/nakes/{id}/delete', [AdminManajemenAkunController::class, 'destroyNakes'])->name('akun.nakes.destroy.post');
     // Log Aktivitas & Audit Administrator (PBI-030)
     Route::get('/log-aktivitas', [AdminAuditLogController::class, 'index'])->name('log.index');
     Route::get('/log-aktivitas/export-pdf', [AdminAuditLogController::class, 'exportPdf'])->name('log.export-pdf');
@@ -191,6 +199,14 @@ Route::prefix('admin')->group(function () {
         // Dashboard Admin (URL: /admin/dashboard)
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
+        // Data Pengguna (Keluarga, Ibu Hamil & Orang Tua)
+        Route::get('/data-pengguna', [AdminDataPenggunaController::class, 'index'])->name('admin.pengguna.index');
+        Route::get('/pengguna', [AdminDataPenggunaController::class, 'index'])->name('admin.pengguna.alias');
+        Route::post('/data-pengguna', [AdminDataPenggunaController::class, 'store'])->name('admin.pengguna.store');
+        Route::put('/data-pengguna/{id}', [AdminDataPenggunaController::class, 'update'])->name('admin.pengguna.update');
+        Route::post('/data-pengguna/{id}', [AdminDataPenggunaController::class, 'update'])->name('admin.pengguna.update.post');
+        Route::delete('/data-pengguna/{id}', [AdminDataPenggunaController::class, 'destroy'])->name('admin.pengguna.destroy');
+
         // Data Edukasi Gizi: Lihat & Tambah Artikel (PBI-019)
         Route::get('/edukasi-gizi', [AdminEdukasiGiziController::class, 'index'])->name('admin.edukasi.index');
         Route::get('/data-edukasi-gizi', [AdminEdukasiGiziController::class, 'index'])->name('admin.edukasi.alias');
@@ -216,12 +232,18 @@ Route::prefix('admin')->group(function () {
 
         // Manajemen Akun Admin: Tambah Akun Administrator (PBI-028) & Kelola Hak Akses (PBI-029)
         Route::get('/manajemen-akun', [AdminManajemenAkunController::class, 'index'])->name('admin.akun.index');
+        Route::post('/manajemen-akun/posyandu', [AdminManajemenAkunController::class, 'storePosyandu'])->name('admin.akun.store-posyandu');
+        Route::get('/manajemen-akun/posyandu/{id}', [AdminManajemenAkunController::class, 'showPosyandu'])->name('admin.akun.posyandu.detail');
         Route::get('/manajemen-akun/tambah', [AdminManajemenAkunController::class, 'create'])->name('admin.akun.create');
         Route::post('/manajemen-akun', [AdminManajemenAkunController::class, 'store'])->name('admin.akun.store');
         Route::get('/manajemen-akun/{id}/edit', [AdminManajemenAkunController::class, 'edit'])->name('admin.akun.edit');
         Route::put('/manajemen-akun/{id}', [AdminManajemenAkunController::class, 'update'])->name('admin.akun.update');
         Route::post('/manajemen-akun/{id}', [AdminManajemenAkunController::class, 'update'])->name('admin.akun.update.post');
         Route::post('/manajemen-akun/{id}/toggle-status', [AdminManajemenAkunController::class, 'toggleStatus'])->name('admin.akun.toggle-status');
+        Route::put('/manajemen-akun/nakes/{id}', [AdminManajemenAkunController::class, 'updateNakes'])->name('admin.akun.nakes.update');
+        Route::post('/manajemen-akun/nakes/{id}', [AdminManajemenAkunController::class, 'updateNakes'])->name('admin.akun.nakes.update.post');
+        Route::delete('/manajemen-akun/nakes/{id}', [AdminManajemenAkunController::class, 'destroyNakes'])->name('admin.akun.nakes.destroy');
+        Route::post('/manajemen-akun/nakes/{id}/delete', [AdminManajemenAkunController::class, 'destroyNakes'])->name('admin.akun.nakes.destroy.post');
 
         // Log Aktivitas & Audit Administrator (PBI-030)
         Route::get('/log-aktivitas', [AdminAuditLogController::class, 'index'])->name('admin.log.index');
@@ -232,6 +254,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/data-pemeriksaan-kehamilan', [AdminPemeriksaanKehamilanController::class, 'index'])->name('admin.pemeriksaan.alias');
         Route::get('/pemeriksaan-kehamilan/create', [AdminPemeriksaanKehamilanController::class, 'create'])->name('admin.pemeriksaan.create');
         Route::get('/pemeriksaan-kehamilan/export-xls', [AdminPemeriksaanKehamilanController::class, 'exportXls'])->name('admin.pemeriksaan.export');
+        Route::get('/pemeriksaan-kehamilan/riwayat/{kehamilanId}', [AdminPemeriksaanKehamilanController::class, 'riwayat'])->name('admin.pemeriksaan.riwayat');
         Route::post('/pemeriksaan-kehamilan', [AdminPemeriksaanKehamilanController::class, 'store'])->name('admin.pemeriksaan.store');
         Route::get('/pemeriksaan-kehamilan/pasien/{kehamilanId}', [AdminPemeriksaanKehamilanController::class, 'getPasienInfo'])->name('admin.pemeriksaan.pasien-info');
         Route::get('/pemeriksaan-kehamilan/{id}', [AdminPemeriksaanKehamilanController::class, 'show'])->name('admin.pemeriksaan.show');
@@ -245,6 +268,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/tumbuh-kembang-anak', [AdminPengukuranAnakController::class, 'index'])->name('admin.pengukuran.tumbuh-kembang');
         Route::get('/data-tumbuh-kembang', [AdminPengukuranAnakController::class, 'index'])->name('admin.pengukuran.alias');
         Route::get('/pengukuran-anak/export-xls', [AdminPengukuranAnakController::class, 'exportXls'])->name('admin.pengukuran.export');
+        Route::get('/pengukuran-anak/riwayat/{anakId}', [AdminPengukuranAnakController::class, 'riwayat'])->name('admin.pengukuran.riwayat');
         Route::post('/pengukuran-anak', [AdminPengukuranAnakController::class, 'store'])->name('admin.pengukuran.store');
         // PBI-018: Edit & Update pengukuran
         Route::get('/pengukuran-anak/{id}/edit', [AdminPengukuranAnakController::class, 'edit'])->name('admin.pengukuran.edit');

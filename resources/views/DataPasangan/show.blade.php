@@ -82,32 +82,47 @@
             <!-- Detail Card -->
             <div class="rounded-3xl bg-white border border-slate-200/80 shadow-sm p-6 sm:p-8">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-100">
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200">
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Nama Lengkap</span>
                         <span class="text-base font-extrabold text-slate-900">{{ $pasangan->nama }}</span>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-100">
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200">
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Pasangan</span>
                         <span class="inline-flex items-center px-3 py-1 rounded-full bg-pink-100 text-brand-700 text-xs font-bold border border-pink-200">
-                            {{ $pasangan->status_label }}
+                            Ayah / Calon Ayah
                         </span>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-100">
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200">
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Tanggal Lahir &amp; Usia</span>
                         <span class="text-base font-extrabold text-slate-900">{{ $pasangan->tanggal_lahir_formatted }}</span>
                         <span class="text-xs text-slate-500 block mt-0.5">({{ $pasangan->usia }} tahun)</span>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-100">
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200">
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Golongan Darah</span>
                         <span class="text-base font-extrabold text-slate-900">{{ $pasangan->golongan_darah ?: '-' }}</span>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-100 sm:col-span-2">
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200">
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Pekerjaan</span>
                         <span class="text-base font-extrabold text-slate-900">{{ $pasangan->pekerjaan ?: '-' }}</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">No. Telepon / WhatsApp</span>
+                        <span class="text-base font-extrabold text-slate-900">{{ $pasangan->no_telepon ?: '-' }}</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 sm:col-span-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">NIK</span>
+                        <span class="text-base font-extrabold text-slate-900">{{ $pasangan->nik ?: '-' }}</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 sm:col-span-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Alamat Domisili</span>
+                        <span class="text-base font-extrabold text-slate-900">{{ $pasangan->alamat ?: '-' }}</span>
                     </div>
                 </div>
             </div>

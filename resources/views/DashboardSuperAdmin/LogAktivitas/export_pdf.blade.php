@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Lengkap Audit & Log Aktivitas Administrator - NutriGrow</title>
+    <title>Laporan Log Aktivitas dan Audit - NutriGrow</title>
     <link rel="icon" type="image/png" href="{{ asset('images/nutrigrow-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,7 @@
         <!-- JUDUL & INFORMASI LAPORAN -->
         <div class="text-center my-6">
             <h1 class="text-lg font-black text-slate-900 uppercase tracking-wide">
-                LAPORAN LENGKAP AUDIT &amp; LOG AKTIVITAS ADMINISTRATOR
+                LAPORAN LOG AKTIVITAS DAN AUDIT
             </h1>
             <p class="text-xs text-slate-500 mt-1">
                 Rekaman historis penambahan akun administrator, mutasi hak akses, dan audit keamanan sistem

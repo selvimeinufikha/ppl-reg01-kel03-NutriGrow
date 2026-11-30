@@ -11,6 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: [
+            '/api/check-email',
+            'api/check-email',
+        ]);
+
         // Daftarkan middleware alias untuk kontrol akses berdasarkan role
         // Digunakan di routes/web.php dengan sintaks: middleware('role:admin,nakes')
         $middleware->alias([

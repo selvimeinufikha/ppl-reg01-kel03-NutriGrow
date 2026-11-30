@@ -52,6 +52,8 @@ class AuthController extends Controller
             'name' => trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
             'password' => $validated['password'], // Otomatis di-hash oleh model User
+            'role' => 'user',
+            'status' => 'active',
         ]);
 
         // Login otomatis setelah berhasil mendaftar
@@ -77,13 +79,23 @@ class AuthController extends Controller
      */
     public function checkEmail(Request $request)
     {
-        $email = strtolower(trim($request->query('email', '')));
+        $email = strtolower(trim($request->input('email', $request->query('email', ''))));
 
         if (empty($email)) {
             return response()->json([
                 'status' => 'empty',
                 'exists' => false,
+                'available' => false,
                 'message' => 'Email belum diisi.',
+            ]);
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return response()->json([
+                'status' => 'invalid',
+                'exists' => false,
+                'available' => false,
+                'message' => 'Format email belum lengkap.',
             ]);
         }
 
@@ -93,8 +105,9 @@ class AuthController extends Controller
             'status' => 'ok',
             'email' => $email,
             'exists' => $exists,
+            'available' => !$exists,
             'message' => $exists
-                ? 'Email ini sudah terdaftar. Silakan gunakan email lain.'
+                ? 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk ke akun Anda.'
                 : 'Email tersedia dan dapat digunakan.',
         ]);
     }

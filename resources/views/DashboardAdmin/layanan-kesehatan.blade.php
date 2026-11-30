@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 @php
-    $adminName = $adminName ?? (Auth::check() ? Auth::user()->name : 'dr. Siti Nurhaliza, Sp.A');
-    $adminEmail = $adminEmail ?? (Auth::check() ? Auth::user()->email : 'admin@nutrigrow.id');
-    $adminRole = $adminRole ?? (Auth::check() && Auth::user()->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes');
-    $faskesName = $faskesName ?? (Auth::check() && Auth::user()->faskes_name ? Auth::user()->faskes_name : 'Puskesmas Gambir');
-    $nipStr = $nipStr ?? (Auth::check() && Auth::user()->nip_str ? Auth::user()->nip_str : 'STR-19880412-2023-019');
+    $user = Auth::user();
+    $isSuperAdmin = $user && method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
+    $adminName = $adminName ?? ($user ? $user->name : 'dr. Siti Nurhaliza, Sp.A');
+    $adminEmail = $adminEmail ?? ($user ? $user->email : 'admin@nutrigrow.id');
+    $adminRole = $adminRole ?? ($isSuperAdmin ? 'Super Administrator' : ($user && $user->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes'));
+    $faskesName = $faskesName ?? ($user && $user->faskes_name ? $user->faskes_name : 'Puskesmas Gambir');
+    $nipStr = $nipStr ?? ($user && $user->nip_str ? $user->nip_str : 'STR-19880412-2023-019');
     \Carbon\Carbon::setLocale('id');
     $tanggalHariIni = $tanggalHariIni ?? \Carbon\Carbon::now()->translatedFormat('l, j F Y');
 @endphp
@@ -120,7 +122,7 @@
                     <!-- Notification Bell -->
                     <button
                         type="button"
-                        onclick="showToast('Notifikasi', '3 fasilitas kesehatan dalam peninjauan integrasi SatuSehat.')"
+                        onclick="showToast('Notifikasi', '{{ $statistics['total_fasilitas']['val'] ?? 0 }} fasilitas kesehatan aktif terdaftar dalam sistem.')"
                         class="relative p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
                         title="Notifikasi"
                     >
@@ -647,7 +649,7 @@
                         <span>Jejaring Rujukan Faskes Terintegrasi Kementerian Kesehatan RI</span>
                     </div>
                     <div>
-                        NutriGrow Faskes Admin &bull; &copy; 2026 Puskesmas Gambir
+                        NutriGrow Faskes Admin &bull; &copy; {{ date('Y') }} NutriGrow
                     </div>
                 </div>
 

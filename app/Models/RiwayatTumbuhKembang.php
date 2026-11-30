@@ -13,6 +13,7 @@ class RiwayatTumbuhKembang extends Model
 
     protected $fillable = [
         'anak_id',
+        'nakes_id',
         'tanggal_pemeriksaan',
         'usia_bulan',
         'berat_badan',
@@ -44,5 +45,47 @@ class RiwayatTumbuhKembang extends Model
     public function anak()
     {
         return $this->belongsTo(Anak::class, 'anak_id');
+    }
+
+    public function nakes()
+    {
+        return $this->belongsTo(User::class, 'nakes_id');
+    }
+
+    /**
+     * Nama posyandu/faskes pencatat pengukuran anak ini.
+     */
+    public function getFaskesLabelAttribute(): string
+    {
+        return trim((string) ($this->faskes_pemeriksa ?: ($this->nakes?->faskes_name ?? ''))) ?: '-';
+    }
+
+    /**
+     * Cek apakah pengguna (nakes) berwenang mengubah/menghapus data pengukuran ini.
+     * Hanya nakes dari unit posyandu/faskes yang sama yang dapat edit/hapus.
+     */
+    public function canBeModifiedBy(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
+            return false;
+        }
+
+        $recordFaskes = strtolower(trim((string) ($this->faskes_pemeriksa ?: ($this->nakes?->faskes_name ?? ''))));
+        $userFaskes = strtolower(trim((string) ($user->faskes_name ?? '')));
+
+        if ($recordFaskes !== '' && $userFaskes !== '') {
+            return $recordFaskes === $userFaskes;
+        }
+
+        if (!empty($this->nakes_id)) {
+            return (int) $this->nakes_id === (int) $user->id;
+        }
+
+        $recordNakesName = strtolower(trim((string) ($this->nama_nakes ?? '')));
+        $userName = strtolower(trim((string) ($user->name ?? '')));
+        return $recordNakesName !== '' && $recordNakesName === $userName;
     }
 }

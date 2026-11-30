@@ -38,23 +38,35 @@ class AdminPemeriksaanKehamilanController extends Controller
             ]);
         }
 
-        // Pastikan ketersediaan data pasien demo jika belum ada di database
-        $this->ensureDemoPatients();
-
         // Data Akun Petugas
+        $isSuperAdmin = method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
         $adminName = $user->name ?: 'dr. Siti Nurhaliza, Sp.A';
         $adminEmail = $user->email;
-        $adminRole = $user->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes';
+        $adminRole = $isSuperAdmin ? 'Super Administrator' : ($user->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes');
         $faskesName = $user->faskes_name ?: 'Puskesmas Gambir';
         $nipStr = $user->nip_str ?: 'STR-19880412-2023-019';
 
         Carbon::setLocale('id');
-        $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
+        $now = Carbon::now();
+        $tanggalHariIni = $now->translatedFormat('l, j F Y');
+
+        $bulanOptions = [
+            ['val' => 'all', 'label' => 'Semua Bulan'],
+            ['val' => $now->format('Y-m'), 'label' => 'Bulan Ini: ' . $now->translatedFormat('F Y')],
+            ['val' => $now->copy()->subMonth()->format('Y-m'), 'label' => $now->copy()->subMonth()->translatedFormat('F Y')],
+            ['val' => $now->copy()->subMonths(2)->format('Y-m'), 'label' => $now->copy()->subMonths(2)->translatedFormat('F Y')],
+        ];
+        $bulanFilter = $request->input('bulan', 'all');
 
         // 3. Query Data Pemeriksaan dengan Filter & Pencarian
         $query = PemeriksaanKehamilan::with(['ibu', 'kehamilan', 'nakes'])
             ->orderBy('tgl_periksa', 'desc')
             ->orderBy('id', 'desc');
+
+        if ($bulanFilter && $bulanFilter !== 'all' && preg_match('/^\d{4}-\d{2}$/', $bulanFilter)) {
+            [$yr, $mo] = explode('-', $bulanFilter);
+            $query->whereYear('tgl_periksa', (int) $yr)->whereMonth('tgl_periksa', (int) $mo);
+        }
 
         // Pencarian (Nama Ibu, NIK, No KIA, atau Catatan)
         if ($search = $request->input('search')) {
@@ -129,15 +141,81 @@ class AdminPemeriksaanKehamilanController extends Controller
             }
         }
 
-        // Data Pemeriksaan dengan Paginasi
+        // Data Pemeriksaan dengan Paginasi (Tetap tersedia & dikelompokkan per Ibu Hamil)
+        $matchingRecords = (clone $query)->get();
         $pemeriksaans = $query->paginate(6)->withQueryString();
+        $pemeriksaans->getCollection()->transform(function ($item) use ($user) {
+            $item->setAttribute('can_modify', $item->canBeModifiedBy($user));
+            $item->setAttribute('faskes_label', $item->faskes_label);
+            return $item;
+        });
 
-        // 4. Hitung Statistik Dinamis (Sesuai 4 Card di Mockup)
+        $groupedKehamilanIds = $matchingRecords->pluck('kehamilan_id')->unique()->values();
+        $allHistoryByKehamilan = PemeriksaanKehamilan::with(['ibu', 'kehamilan', 'nakes'])
+            ->whereIn('kehamilan_id', $groupedKehamilanIds)
+            ->orderBy('tgl_periksa', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(function ($item) use ($user) {
+                $item->setAttribute('can_modify', $item->canBeModifiedBy($user));
+                $item->setAttribute('faskes_label', $item->faskes_label);
+                $item->setAttribute('tgl_periksa_formatted', $item->tgl_periksa ? Carbon::parse($item->tgl_periksa)->translatedFormat('d M Y') : '-');
+                $item->setAttribute('edit_url', route('admin.pemeriksaan.update', $item->id));
+                $item->setAttribute('delete_url', route('admin.pemeriksaan.destroy', $item->id));
+                return $item;
+            })
+            ->groupBy('kehamilan_id');
+
+        $allPasienGroups = $matchingRecords->groupBy('kehamilan_id')->map(function ($filteredVisits, $kehamilanId) use ($allHistoryByKehamilan) {
+            $allVisits = $allHistoryByKehamilan->get($kehamilanId, $filteredVisits);
+            $latest = $allVisits->first() ?: $filteredVisits->first();
+            $ibu = $latest->ibu;
+            $kehamilan = $latest->kehamilan;
+            $faskesNames = $allVisits->pluck('faskes_label')->filter(fn ($v) => $v && $v !== '-')->unique()->values();
+
+            return [
+                'kehamilan_id' => $kehamilanId,
+                'ibu' => $ibu,
+                'kehamilan' => $kehamilan,
+                'latest' => $latest,
+                'total_kunjungan' => $allVisits->count(),
+                'posyandu_list' => $faskesNames,
+                'visits' => $allVisits->values(),
+            ];
+        })->values();
+
+        $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+        $perPage = 6;
+        $pasienGroups = new \Illuminate\Pagination\LengthAwarePaginator(
+            $allPasienGroups->forPage($currentPage, $perPage)->values(),
+            $allPasienGroups->count(),
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        // 4. Hitung Statistik Riil dari Basis Data
         $totalPemeriksaanCount = PemeriksaanKehamilan::count();
+        $bulanIniCount = PemeriksaanKehamilan::whereMonth('tgl_periksa', $now->month)
+            ->whereYear('tgl_periksa', $now->year)
+            ->count();
+
+        $prevMonth = $now->copy()->subMonth();
+        $prevMonthCount = PemeriksaanKehamilan::whereMonth('tgl_periksa', $prevMonth->month)
+            ->whereYear('tgl_periksa', $prevMonth->year)
+            ->count();
+
+        if ($prevMonthCount > 0) {
+            $diffPct = round((($bulanIniCount - $prevMonthCount) / $prevMonthCount) * 100, 1);
+            $growthStr = ($diffPct >= 0 ? '+' : '') . $diffPct . '%';
+        } else {
+            $growthStr = $bulanIniCount > 0 ? "+{$bulanIniCount} pemeriksaan" : '0 pemeriksaan';
+        }
+
         $kekCount = PemeriksaanKehamilan::whereIn('status_kek', ['risiko_kek', 'kek_berat'])->count();
         $anemiaCount = PemeriksaanKehamilan::where('status_anemia', '!=', 'normal')->count();
 
-        // Jadwal kontrol dalam waktu dekat (30 hari ke depan)
+        // Jadwal kontrol aktif (>= hari ini)
         $kontrolCount = PemeriksaanKehamilan::whereNotNull('tgl_kontrol_berikutnya')
             ->whereDate('tgl_kontrol_berikutnya', '>=', Carbon::today())
             ->count();
@@ -149,32 +227,41 @@ class AdminPemeriksaanKehamilanController extends Controller
 
         $statistics = [
             'total_pemeriksaan' => [
-                'val' => $totalPemeriksaanCount > 0 ? (string) $totalPemeriksaanCount : '142',
-                'growth' => '+14.2%',
-                'growth_note' => 'dari bulan September 2025',
+                'val' => (string) $bulanIniCount,
+                'growth' => $growthStr,
+                'growth_note' => 'dari bulan ' . $prevMonth->translatedFormat('F Y') . " (Total: {$totalPemeriksaanCount})",
             ],
             'terjadwal_kontrol' => [
-                'val' => $kontrolCount > 0 ? (string) $kontrolCount : '38',
-                'sub' => $kontrolSegeraCount > 0 ? "{$kontrolSegeraCount} Kunjungan" : '7 Kunjungan',
+                'val' => (string) $kontrolCount,
+                'sub' => "{$kontrolSegeraCount} Kunjungan",
                 'note' => 'dijadwalkan dalam 3 hari ke depan',
             ],
             'perlu_intervensi_kek' => [
-                'val' => $kekCount > 0 ? (string) $kekCount : '12',
+                'val' => (string) $kekCount,
                 'badge' => 'LiLA < 23.5 cm',
                 'note' => 'Rekomendasi PMT Rutin',
             ],
             'perhatian_anemia' => [
-                'val' => $anemiaCount > 0 ? (string) $anemiaCount : '9',
+                'val' => (string) $anemiaCount,
                 'badge' => 'Hb < 11.0 g/dL',
                 'note' => 'Evaluasi Tablet Fe 90 butir',
             ],
         ];
 
         // 5. Data Pasien Ibu Hamil Aktif untuk Formulir Pemilihan Pasien (Modal Tambah)
+        // Satu ibu (user_id) ditampilkan satu kali; prioritaskan kehamilan yang sudah memiliki riwayat pemeriksaan lalu kehamilan terbaru.
         $daftarIbuHamil = Kehamilan::with('ibu')
-            ->whereIn('status', ['aktif', 'berlangsung'])
-            ->orWhereNull('status')
+            ->withCount('pemeriksaans')
+            ->whereHas('ibu')
+            ->where(function ($q) {
+                $q->whereIn('status', ['aktif', 'berlangsung'])
+                  ->orWhereNull('status');
+            })
+            ->orderByRaw('CASE WHEN pemeriksaans_count > 0 THEN 0 ELSE 1 END ASC')
+            ->orderBy('id', 'desc')
             ->get()
+            ->unique('user_id')
+            ->values()
             ->map(function ($k) {
                 $ibu = $k->ibu;
                 $pemeriksaanTerakhir = $k->pemeriksaans()->first();
@@ -206,10 +293,78 @@ class AdminPemeriksaanKehamilanController extends Controller
             'tanggalHariIni',
             'statistics',
             'pemeriksaans',
+            'pasienGroups',
             'daftarIbuHamil',
             'tab',
             'selectedKehamilanId',
-            'selectedPasienInfo'
+            'selectedPasienInfo',
+            'bulanOptions',
+            'bulanFilter'
+        ));
+    }
+
+    /**
+     * Halaman Khusus Riwayat Pemeriksaan Kehamilan per Pasien (Halaman Terpisah).
+     * URL: /admin/pemeriksaan-kehamilan/riwayat/{kehamilanId}
+     */
+    public function riwayat(int $kehamilanId): View|RedirectResponse
+    {
+        if (!Auth::check()) {
+            return redirect()->route('admin.login')->withErrors([
+                'login_error' => 'Silakan masuk ke Portal Admin & Nakes terlebih dahulu.',
+            ]);
+        }
+
+        /** @var User $user */
+        $user = Auth::user();
+        if (method_exists($user, 'isStaffOrAdmin') && !$user->isStaffOrAdmin()) {
+            Auth::logout();
+            return redirect()->route('admin.login')->withErrors([
+                'login_error' => 'Akses ditolak. Halaman ini khusus untuk Tenaga Kesehatan & Administrator Faskes.',
+            ]);
+        }
+
+        $isSuperAdmin = method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
+        $adminName = $user->name ?: 'Tenaga Kesehatan';
+        $adminEmail = $user->email;
+        $adminRole = $isSuperAdmin ? 'Super Administrator' : ($user->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes');
+        $faskesName = $user->faskes_name ?: 'Posyandu';
+        $nipStr = $user->nip_str ?: '-';
+
+        Carbon::setLocale('id');
+        $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
+
+        $kehamilan = Kehamilan::with('ibu')->findOrFail($kehamilanId);
+        $ibu = $kehamilan->ibu;
+
+        $visits = PemeriksaanKehamilan::with(['ibu', 'kehamilan', 'nakes'])
+            ->where('kehamilan_id', $kehamilanId)
+            ->orderBy('tgl_periksa', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(function ($item) use ($user) {
+                $item->setAttribute('can_modify', $item->canBeModifiedBy($user));
+                $item->setAttribute('faskes_label', $item->faskes_label);
+                $item->setAttribute('tgl_periksa_formatted', $item->tgl_periksa ? Carbon::parse($item->tgl_periksa)->translatedFormat('d M Y') : '-');
+                $item->setAttribute('edit_url', route('admin.pemeriksaan.update', $item->id));
+                $item->setAttribute('delete_url', route('admin.pemeriksaan.destroy', $item->id));
+                return $item;
+            });
+
+        $posyanduList = $visits->pluck('faskes_label')->filter(fn ($v) => $v && $v !== '-')->unique()->values();
+
+        return view('DashboardAdmin.pemeriksaan-kehamilan.riwayat', compact(
+            'adminName',
+            'adminEmail',
+            'adminRole',
+            'faskesName',
+            'nipStr',
+            'tanggalHariIni',
+            'isSuperAdmin',
+            'kehamilan',
+            'ibu',
+            'visits',
+            'posyanduList'
         ));
     }
 
@@ -254,6 +409,18 @@ class AdminPemeriksaanKehamilanController extends Controller
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis kehamilan.',
+                ], 403);
+            }
+            return redirect()->route('admin.pemeriksaan.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis pemeriksaan kehamilan. Pencatatan klinis merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
         // 1. Validasi Input Hasil Pemeriksaan (Menolak nilai kosong atau tidak wajar)
         $validated = $request->validate([
             'kehamilan_id' => 'required|exists:kehamilans,id',
@@ -359,14 +526,16 @@ class AdminPemeriksaanKehamilanController extends Controller
         // 5. Evaluasi Klinis Standar Kemenkes RI & WHO
         $evaluasi = PemeriksaanKehamilan::evaluateKlinis($lila, $hb, $sistol, $diastol, $gestasi);
 
-        // Petugas Nakes pemeriksa
+        // Petugas Nakes & Unit Posyandu/Faskes pemeriksa
         $nakesId = Auth::id();
+        $faskesPemeriksa = Auth::user()?->faskes_name ? trim((string) Auth::user()->faskes_name) : null;
 
         // 6. Simpan Rekam Pemeriksaan Kehamilan Baru
         $pemeriksaan = PemeriksaanKehamilan::create([
             'kehamilan_id' => $kehamilan->id,
             'user_id' => $kehamilan->user_id,
             'nakes_id' => $nakesId,
+            'faskes_pemeriksa' => $faskesPemeriksa,
             'tgl_periksa' => $validated['tgl_periksa'],
             'jam_periksa' => Carbon::now()->format('H:i'),
             'usia_gestasi_minggu' => $gestasi,
@@ -398,6 +567,12 @@ class AdminPemeriksaanKehamilanController extends Controller
             ]);
         }
 
+        if (str_contains((string) url()->previous(), '/pemeriksaan-kehamilan/riwayat/')) {
+            return redirect()->route('admin.pemeriksaan.riwayat', $kehamilan->id)
+                ->with('success', $pesanSukses)
+                ->with('action', 'create');
+        }
+
         return redirect()->route('admin.pemeriksaan.index')
             ->with('success', $pesanSukses)
             ->with('action', 'create');
@@ -410,6 +585,8 @@ class AdminPemeriksaanKehamilanController extends Controller
     public function show(int $id): JsonResponse
     {
         $pemeriksaan = PemeriksaanKehamilan::with(['ibu', 'kehamilan', 'nakes'])->findOrFail($id);
+        $pemeriksaan->setAttribute('can_modify', $pemeriksaan->canBeModifiedBy(Auth::user()));
+        $pemeriksaan->setAttribute('faskes_label', $pemeriksaan->faskes_label);
 
         return response()->json([
             'success' => true,
@@ -425,6 +602,14 @@ class AdminPemeriksaanKehamilanController extends Controller
     {
         $pemeriksaan = PemeriksaanKehamilan::with(['ibu', 'kehamilan', 'nakes'])->findOrFail($id);
 
+        if (!$pemeriksaan->canBeModifiedBy(Auth::user())) {
+            $ownerFaskes = $pemeriksaan->faskes_label !== '-' ? $pemeriksaan->faskes_label : 'Posyandu pencatat';
+            return response()->json([
+                'success' => false,
+                'message' => "Akses ditolak. Data pemeriksaan ini dicatat oleh {$ownerFaskes}. Anda hanya dapat melihat detail.",
+            ], 403);
+        }
+
         return response()->json([
             'success' => true,
             'data' => $pemeriksaan,
@@ -437,7 +622,28 @@ class AdminPemeriksaanKehamilanController extends Controller
      */
     public function update(Request $request, int $id): RedirectResponse|JsonResponse
     {
-        $pemeriksaan = PemeriksaanKehamilan::with(['ibu', 'kehamilan'])->findOrFail($id);
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis kehamilan.',
+                ], 403);
+            }
+            return redirect()->route('admin.pemeriksaan.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis pemeriksaan kehamilan. Pengubahan data klinis merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
+        $pemeriksaan = PemeriksaanKehamilan::with(['ibu', 'kehamilan', 'nakes'])->findOrFail($id);
+        if (!$pemeriksaan->canBeModifiedBy(Auth::user())) {
+            $ownerFaskes = $pemeriksaan->faskes_label !== '-' ? $pemeriksaan->faskes_label : 'Posyandu pencatat';
+            $msg = "Akses ditolak. Data pemeriksaan ini dicatat oleh {$ownerFaskes}. Hanya tenaga kesehatan dari {$ownerFaskes} yang dapat mengubahnya.";
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+            return redirect()->route('admin.pemeriksaan.index')->withErrors(['error' => $msg]);
+        }
+
         $kehamilan = $pemeriksaan->kehamilan;
 
         // 1. Validasi Input (Menolak nilai kosong atau tidak wajar)
@@ -577,7 +783,11 @@ class AdminPemeriksaanKehamilanController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.pemeriksaan.index')
+        $redirectTarget = ($kehamilan && str_contains((string) url()->previous(), '/pemeriksaan-kehamilan/riwayat/'))
+            ? redirect()->route('admin.pemeriksaan.riwayat', $kehamilan->id)
+            : redirect()->route('admin.pemeriksaan.index');
+
+        return $redirectTarget
             ->with('success', $pesanSukses)
             ->with('action', 'update');
     }
@@ -588,8 +798,30 @@ class AdminPemeriksaanKehamilanController extends Controller
      */
     public function destroy(Request $request, int $id): RedirectResponse|JsonResponse
     {
-        $pemeriksaan = PemeriksaanKehamilan::findOrFail($id);
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis kehamilan.',
+                ], 403);
+            }
+            return redirect()->route('admin.pemeriksaan.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis pemeriksaan kehamilan. Penghapusan data klinis merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
+        $pemeriksaan = PemeriksaanKehamilan::with(['ibu', 'nakes'])->findOrFail($id);
+        if (!$pemeriksaan->canBeModifiedBy(Auth::user())) {
+            $ownerFaskes = $pemeriksaan->faskes_label !== '-' ? $pemeriksaan->faskes_label : 'Posyandu pencatat';
+            $msg = "Akses ditolak. Data pemeriksaan ini dicatat oleh {$ownerFaskes}. Hanya tenaga kesehatan dari {$ownerFaskes} yang dapat menghapusnya.";
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+            return redirect()->route('admin.pemeriksaan.index')->withErrors(['error' => $msg]);
+        }
+
         $namaIbu = $pemeriksaan->ibu ? $pemeriksaan->ibu->name : 'Ibu Hamil';
+        $kehamilanId = $pemeriksaan->kehamilan_id;
         $pemeriksaan->delete();
 
         $pesanSukses = "Rekam pemeriksaan untuk {$namaIbu} berhasil dihapus.";
@@ -601,7 +833,11 @@ class AdminPemeriksaanKehamilanController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.pemeriksaan.index')
+        $redirectTarget = ($kehamilanId && str_contains((string) url()->previous(), '/pemeriksaan-kehamilan/riwayat/'))
+            ? redirect()->route('admin.pemeriksaan.riwayat', $kehamilanId)
+            : redirect()->route('admin.pemeriksaan.index');
+
+        return $redirectTarget
             ->with('success', $pesanSukses)
             ->with('action', 'delete');
     }
@@ -755,20 +991,11 @@ class AdminPemeriksaanKehamilanController extends Controller
     }
 
     /**
-     * Memastikan data demo pasien ibu hamil selalu tersedia untuk kelancaran pengujian form pemeriksaan.
+     * Dinonaktifkan: Data pasien menggunakan data riil dari database tanpa auto-seeding dummy.
      */
     protected function ensureDemoPatients(): void
     {
-        if (Kehamilan::count() <= 1) {
-            try {
-                \Illuminate\Support\Facades\Artisan::call('db:seed', [
-                    '--class' => 'PemeriksaanKehamilanSeeder',
-                    '--force' => true,
-                ]);
-            } catch (\Throwable $e) {
-                // Silently fallback if seeding fails
-            }
-        }
+        // Sengaja dikosongkan agar data dummy tidak dibuat ulang secara otomatis.
     }
 }
 

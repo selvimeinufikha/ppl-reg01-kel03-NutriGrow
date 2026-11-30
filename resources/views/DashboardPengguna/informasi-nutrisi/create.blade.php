@@ -33,7 +33,11 @@
 </head>
 <body class="h-full font-sans antialiased text-slate-800 bg-[#f8fafc] flex overflow-hidden">
 
-@include('components.user-sidebar', ['active' => 'rekomendasi-nutrisi'])
+@if(request()->is('admin*'))
+    @include('components.admin-sidebar', ['active' => 'informasi-nutrisi'])
+@else
+    @include('components.user-sidebar', ['active' => 'rekomendasi-nutrisi'])
+@endif
 
 
     <!-- MAIN CONTENT -->
@@ -41,7 +45,7 @@
         <!-- TOP HEADER -->
         <header class="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between flex-shrink-0 z-20">
             <div class="flex items-center gap-3">
-                <a href="{{ route('informasi-nutrisi.index') }}" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition" title="Kembali">
+                <a href="{{ request()->is('admin*') ? route('admin.informasi-nutrisi.index') : route('informasi-nutrisi.index') }}" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition" title="Kembali">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
@@ -98,7 +102,7 @@
                     </div>
                 </div>
 
-                <form action="{{ route('informasi-nutrisi.store') }}" method="POST" class="p-6 sm:p-8 space-y-6">
+                <form action="{{ request()->is('admin*') ? route('admin.informasi-nutrisi.store') : route('informasi-nutrisi.store') }}" method="POST" class="p-6 sm:p-8 space-y-6">
                     @csrf
 
                     <!-- 1. Nama Bahan / Menu Makanan (Required) -->
@@ -194,7 +198,7 @@
 
                     <!-- TOMBOL AKSI -->
                     <div class="border-t border-slate-100 pt-5 flex items-center justify-end gap-3">
-                        <a href="{{ route('informasi-nutrisi.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-50 transition">
+                        <a href="{{ request()->is('admin*') ? route('admin.informasi-nutrisi.index') : route('informasi-nutrisi.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-50 transition">
                             Batal
                         </a>
                         <button type="submit" class="px-7 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-900/20 transition cursor-pointer">

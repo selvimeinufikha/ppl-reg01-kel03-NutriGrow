@@ -281,13 +281,7 @@
                         </button>
                     </div>
 
-                    <!-- Link Khusus Tenaga Medis / Admin -->
-                    <div class="mt-2.5 text-center">
-                        <a href="{{ route('admin.login') }}" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sky-600 hover:text-sky-700 hover:underline transition">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Petugas Faskes / Tenaga Medis? Masuk Admin &rarr;</span>
-                        </a>
-                    </div>
+                   
 
                 </div>
 
@@ -1213,7 +1207,7 @@
             let checkEmailTimeout = null;
             function checkEmailDuplicate(emailValue) {
                 if (!emailLiveMsg || !emailIndicator) return;
-                if (!emailValue || !emailValue.includes('@')) {
+                if (!emailValue || !emailValue.includes('@') || emailValue.length < 5) {
                     emailLiveMsg.classList.add('hidden');
                     emailIndicator.classList.add('hidden');
                     return;
@@ -1223,25 +1217,38 @@
                 emailLiveMsg.textContent = 'Memeriksa ketersediaan email...';
                 emailLiveMsg.className = 'mt-0.5 text-[11px] font-medium text-slate-400';
 
-                fetch('{{ route("api.check-email") }}', {
-                    method: 'POST',
+                // Gunakan GET request dengan query string agar bebas dari kendala CSRF
+                const checkUrl = '{{ route("api.check-email") }}?email=' + encodeURIComponent(emailValue);
+
+                fetch(checkUrl, {
+                    method: 'GET',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                         'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ email: emailValue })
+                    }
                 })
-                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Gagal memeriksa email');
+                    }
+                    return response.json();
+                })
                 .then(data => {
-                    emailLiveMsg.classList.remove('hidden');
-                    if (data.available) {
-                        emailLiveMsg.textContent = 'Email tersedia ✓';
-                        emailLiveMsg.className = 'mt-0.5 text-[11px] font-semibold text-emerald-600';
-                        emailIndicator.classList.remove('hidden');
+                    if (data.status === 'ok') {
+                        emailLiveMsg.classList.remove('hidden');
+                        if (data.available === true || data.exists === false) {
+                            emailLiveMsg.textContent = 'Email tersedia ✓';
+                            emailLiveMsg.className = 'mt-0.5 text-[11px] font-semibold text-emerald-600';
+                            emailIndicator.classList.remove('hidden');
+                        } else {
+                            emailLiveMsg.textContent = 'Email ini sudah terdaftar! Silakan gunakan email lain atau masuk.';
+                            emailLiveMsg.className = 'mt-0.5 text-[11px] font-semibold text-rose-600';
+                            emailIndicator.classList.add('hidden');
+                        }
+                    } else if (data.status === 'invalid') {
+                        emailLiveMsg.classList.add('hidden');
+                        emailIndicator.classList.add('hidden');
                     } else {
-                        emailLiveMsg.textContent = 'Email ini sudah terdaftar! Gunakan email lain.';
-                        emailLiveMsg.className = 'mt-0.5 text-[11px] font-semibold text-rose-600';
+                        emailLiveMsg.classList.add('hidden');
                         emailIndicator.classList.add('hidden');
                     }
                 })

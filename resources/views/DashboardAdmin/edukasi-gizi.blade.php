@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 @php
-    $adminName = $adminName ?? (Auth::check() ? Auth::user()->name : 'dr. Siti Nurhaliza, Sp.A');
-    $adminEmail = $adminEmail ?? (Auth::check() ? Auth::user()->email : 'admin@nutrigrow.id');
-    $adminRole = $adminRole ?? (Auth::check() && Auth::user()->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes');
-    $faskesName = $faskesName ?? (Auth::check() && Auth::user()->faskes_name ? Auth::user()->faskes_name : 'Puskesmas Gambir');
-    $nipStr = $nipStr ?? (Auth::check() && Auth::user()->nip_str ? Auth::user()->nip_str : 'STR-19880412-2023-019');
+    $user = Auth::user();
+    $isSuperAdmin = $user && method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
+    $adminName = $adminName ?? ($user ? $user->name : 'dr. Siti Nurhaliza, Sp.A');
+    $adminEmail = $adminEmail ?? ($user ? $user->email : 'admin@nutrigrow.id');
+    $adminRole = $adminRole ?? ($isSuperAdmin ? 'Super Administrator' : ($user && $user->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes'));
+    $faskesName = $faskesName ?? ($user && $user->faskes_name ? $user->faskes_name : 'Puskesmas Gambir');
+    $nipStr = $nipStr ?? ($user && $user->nip_str ? $user->nip_str : 'STR-19880412-2023-019');
     \Carbon\Carbon::setLocale('id');
     $tanggalHariIni = $tanggalHariIni ?? \Carbon\Carbon::now()->translatedFormat('l, j F Y');
 @endphp
@@ -121,7 +123,7 @@
                     <!-- Notification Bell -->
                     <button
                         type="button"
-                        onclick="showToast('Notifikasi', '3 artikel baru dalam antrean telaah dokter spesialis.')"
+                        onclick="showToast('Notifikasi', '{{ ($statistics['draft_disimpan']['val'] ?? 0) }} artikel dalam antrean telaah (Draft).')"
                         class="relative p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
                         title="Notifikasi"
                     >
@@ -178,18 +180,20 @@
                             <span>Pratinjau Portal Edukasi Pengguna</span>
                         </a>
 
-                        <!-- 2. Tambah Artikel (Pill Biru Solid dengan Ikon Lingkaran Plus) -->
-                        <button
-                            type="button"
-                            onclick="openAddArticleModal()"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0284c7] hover:bg-sky-700 text-white text-xs font-bold shadow-xs hover:shadow transition cursor-pointer"
-                        >
-                            <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9.5"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/>
-                            </svg>
-                            <span>Tambah Artikel</span>
-                        </button>
+                        <!-- 2. Tambah Artikel (Khusus Nakes / Admin Biasa) / Mode Lihat Super Admin -->
+                        @if(!$isSuperAdmin)
+                            <button
+                                type="button"
+                                onclick="openAddArticleModal()"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0284c7] hover:bg-sky-700 text-white text-xs font-bold shadow-xs hover:shadow transition cursor-pointer"
+                            >
+                                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="9.5"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/>
+                                </svg>
+                                <span>Tambah Artikel</span>
+                            </button>
+                        @endif
                     </div>
                 </div>
 
@@ -221,7 +225,7 @@
 
 
                 <!-- =========================================================== -->
-                <!-- 3. KARTU STATISTIK (4 STAT CARDS)                           -->
+                <!-- 3. KARTU STATISTIK (4 STAT CARDS RIIL)                      -->
                 <!-- =========================================================== -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- 1. TOTAL ARTIKEL -->
@@ -235,12 +239,12 @@
                             </div>
                         </div>
                         <div class="mt-3">
-                            <div class="text-3xl font-black text-slate-900 tracking-tight">28</div>
+                            <div class="text-3xl font-black text-slate-900 tracking-tight">{{ $statistics['total_artikel']['val'] ?? '0' }}</div>
                             <div class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
                                 </svg>
-                                <span>+3 artikel ditambahkan bulan ini</span>
+                                <span>{{ $statistics['total_artikel']['change'] ?? 'Belum ada artikel baru bulan ini' }}</span>
                             </div>
                         </div>
                     </div>
@@ -256,7 +260,7 @@
                             </div>
                         </div>
                         <div class="mt-3">
-                            <div class="text-3xl font-black text-slate-900 tracking-tight">22</div>
+                            <div class="text-3xl font-black text-slate-900 tracking-tight">{{ $statistics['artikel_terbit']['val'] ?? '0' }}</div>
                             <div class="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                                 <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                                 <span>Aktif di aplikasi NutriGrow Pengguna</span>
@@ -275,7 +279,7 @@
                             </div>
                         </div>
                         <div class="mt-3">
-                            <div class="text-3xl font-black text-[#e11d48] tracking-tight">6</div>
+                            <div class="text-3xl font-black text-[#e11d48] tracking-tight">{{ $statistics['draft_disimpan']['val'] ?? '0' }}</div>
                             <div class="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                                 <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
                                 <span>Tahap telaah nakes &amp; dokter spesialis</span>
@@ -295,10 +299,10 @@
                             </div>
                         </div>
                         <div class="mt-3">
-                            <div class="text-3xl font-black text-slate-900 tracking-tight">14.820</div>
+                            <div class="text-3xl font-black text-slate-900 tracking-tight">{{ $statistics['pembaca_bulan_ini']['val'] ?? '0' }}</div>
                             <div class="mt-1 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                                <span>Fase Anak terbanyak (58%)</span>
-                                <button type="button" onclick="showToast('Analisis Pembaca', 'Sebanyak 8.595 pembaca berinteraksi dengan artikel kategori Anak & Balita bulan ini.')" class="text-sky-600 hover:text-sky-700 font-bold flex items-center gap-0.5">
+                                <span class="truncate">{{ $statistics['pembaca_bulan_ini']['note'] ?? 'Belum ada pembaca' }}</span>
+                                <button type="button" onclick="showToast('Analisis Pembaca', 'Total {{ $statistics['pembaca_bulan_ini']['val'] ?? '0' }} pembaca berinteraksi dengan artikel edukasi gizi.')" class="text-sky-600 hover:text-sky-700 font-bold flex items-center gap-0.5 shrink-0 ml-1">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                     </svg>
@@ -368,45 +372,27 @@
                         </div>
                     </div>
 
-                    <!-- Bottom Filter Row: Fase Sasaran Pills -->
+                    <!-- Bottom Filter Row: Fase Sasaran Pills Riil -->
                     <div class="flex items-center gap-2 pt-2 border-t border-slate-100 flex-wrap">
                         <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mr-1">FASE SASARAN:</span>
-                        
-                        <button
-                            type="button"
-                            onclick="setPhaseFilter('semua', this)"
-                            class="phase-filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-[#0284c7] text-white transition cursor-pointer"
-                            data-phase="semua"
-                        >
-                            Semua Fase (28)
-                        </button>
-                        
-                        <button
-                            type="button"
-                            onclick="setPhaseFilter('pra-hamil', this)"
-                            class="phase-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer"
-                            data-phase="pra-hamil"
-                        >
-                            Pra-Hamil (6)
-                        </button>
-
-                        <button
-                            type="button"
-                            onclick="setPhaseFilter('hamil', this)"
-                            class="phase-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer"
-                            data-phase="hamil"
-                        >
-                            Hamil (9)
-                        </button>
-
-                        <button
-                            type="button"
-                            onclick="setPhaseFilter('anak', this)"
-                            class="phase-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer"
-                            data-phase="anak"
-                        >
-                            Anak &amp; Balita (13)
-                        </button>
+                        @php
+                            $faseCats = $faseCategories ?? [
+                                ['key' => 'semua', 'label' => 'Semua Fase', 'count' => count($articles ?? [])],
+                                ['key' => 'pra-hamil', 'label' => 'Pra-Hamil', 'count' => 0],
+                                ['key' => 'hamil', 'label' => 'Hamil', 'count' => 0],
+                                ['key' => 'anak', 'label' => 'Anak & Balita', 'count' => 0],
+                            ];
+                        @endphp
+                        @foreach($faseCats as $fCat)
+                            <button
+                                type="button"
+                                onclick="setPhaseFilter('{{ $fCat['key'] }}', this)"
+                                class="phase-filter-pill px-3 py-1.5 rounded-full text-xs {{ $fCat['key'] === 'semua' ? 'font-bold bg-[#0284c7] text-white' : 'font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200' }} transition cursor-pointer"
+                                data-phase="{{ $fCat['key'] }}"
+                            >
+                                {{ $fCat['label'] }} ({{ $fCat['count'] }})
+                            </button>
+                        @endforeach
                     </div>
                 </div>
 
@@ -483,60 +469,92 @@
                                         @endif
                                     </td>
 
-                                    <!-- Kolom 4: Status Publikasi (dengan Quick Toggle) -->
+                                    <!-- Kolom 4: Status Publikasi (dengan Quick Toggle jika bukan Super Admin) -->
                                     <td class="py-4 px-4 whitespace-nowrap" onclick="event.stopPropagation()">
-                                        @if($article['status'] === 'terbit')
-                                            <form method="POST" action="{{ url('/admin/edukasi-gizi/' . $article['id'] . '/toggle-status') }}" class="inline">
-                                                @csrf
-                                                <button type="submit" class="text-left group/status cursor-pointer" title="Klik untuk ubah ke Draft">
-                                                    <div class="flex items-center gap-1.5 font-bold text-emerald-700 group-hover/status:text-amber-600 transition">
-                                                        <span class="w-2 h-2 rounded-full bg-emerald-500 group-hover/status:bg-amber-500 transition"></span>
+                                        @if($isSuperAdmin)
+                                            @if($article['status'] === 'terbit')
+                                                <div class="text-left">
+                                                    <div class="flex items-center gap-1.5 font-bold text-emerald-700">
+                                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                                                         <span>Terbit</span>
                                                     </div>
-                                                    <div class="text-[10.5px] text-slate-400 group-hover/status:text-amber-500 transition">{{ $article['status_note'] }}</div>
-                                                </button>
-                                            </form>
-                                        @else
-                                            <form method="POST" action="{{ url('/admin/edukasi-gizi/' . $article['id'] . '/toggle-status') }}" class="inline">
-                                                @csrf
-                                                <button type="submit" class="text-left group/status cursor-pointer" title="Klik untuk Terbitkan">
-                                                    <div class="flex items-center gap-1.5 font-bold text-slate-500 group-hover/status:text-emerald-600 transition">
-                                                        <span class="w-2 h-2 rounded-full bg-slate-400 group-hover/status:bg-emerald-500 transition"></span>
+                                                    <div class="text-[10.5px] text-slate-400">{{ $article['status_note'] }}</div>
+                                                </div>
+                                            @else
+                                                <div class="text-left">
+                                                    <div class="flex items-center gap-1.5 font-bold text-slate-500">
+                                                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
                                                         <span>Draft</span>
                                                     </div>
-                                                    <div class="text-[10.5px] text-slate-400 group-hover/status:text-emerald-500 transition">{{ $article['status_note'] }}</div>
-                                                </button>
-                                            </form>
+                                                    <div class="text-[10.5px] text-slate-400">{{ $article['status_note'] }}</div>
+                                                </div>
+                                            @endif
+                                        @else
+                                            @if($article['status'] === 'terbit')
+                                                <form method="POST" action="{{ url('/admin/edukasi-gizi/' . $article['id'] . '/toggle-status') }}" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="text-left group/status cursor-pointer" title="Klik untuk ubah ke Draft">
+                                                        <div class="flex items-center gap-1.5 font-bold text-emerald-700 group-hover/status:text-amber-600 transition">
+                                                            <span class="w-2 h-2 rounded-full bg-emerald-500 group-hover/status:bg-amber-500 transition"></span>
+                                                            <span>Terbit</span>
+                                                        </div>
+                                                        <div class="text-[10.5px] text-slate-400 group-hover/status:text-amber-500 transition">{{ $article['status_note'] }}</div>
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <form method="POST" action="{{ url('/admin/edukasi-gizi/' . $article['id'] . '/toggle-status') }}" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="text-left group/status cursor-pointer" title="Klik untuk Terbitkan">
+                                                        <div class="flex items-center gap-1.5 font-bold text-slate-500 group-hover/status:text-emerald-600 transition">
+                                                            <span class="w-2 h-2 rounded-full bg-slate-400 group-hover/status:bg-emerald-500 transition"></span>
+                                                            <span>Draft</span>
+                                                        </div>
+                                                        <div class="text-[10.5px] text-slate-400 group-hover/status:text-emerald-500 transition">{{ $article['status_note'] }}</div>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         @endif
                                     </td>
 
-                                    <!-- Kolom 5: Aksi (Perbarui & Hapus) -->
+                                    <!-- Kolom 5: Aksi (Read-Only Detail untuk Super Admin, CRUD untuk Tenaga Kesehatan) -->
                                     <td class="py-4 px-4 whitespace-nowrap text-center" onclick="event.stopPropagation()">
-                                        <div class="flex items-center justify-center gap-1">
-                                            <!-- Button Edit / Perbarui -->
+                                        @if($isSuperAdmin)
                                             <button
                                                 type="button"
-                                                onclick="openEditArticleModal({{ json_encode($article) }})"
-                                                class="p-1.5 rounded-lg text-slate-500 hover:text-[#0284c7] hover:bg-sky-50 transition cursor-pointer"
-                                                title="Perbarui / Ubah Artikel"
+                                                onclick="openArticleDetail({{ json_encode($article) }})"
+                                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 text-[#0284c7] hover:bg-sky-100 border border-sky-200/80 text-xs font-bold transition cursor-pointer"
+                                                title="Lihat Detail Artikel"
                                             >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                                </svg>
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                <span>Detail</span>
                                             </button>
+                                        @else
+                                            <div class="flex items-center justify-center gap-1">
+                                                <!-- Button Edit / Perbarui -->
+                                                <button
+                                                    type="button"
+                                                    onclick="openEditArticleModal({{ json_encode($article) }})"
+                                                    class="p-1.5 rounded-lg text-slate-500 hover:text-[#0284c7] hover:bg-sky-50 transition cursor-pointer"
+                                                    title="Perbarui / Ubah Artikel"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                    </svg>
+                                                </button>
 
-                                            <!-- Button Hapus -->
-                                            <button
-                                                type="button"
-                                                onclick="openDeleteArticleModal({{ $article['id'] }}, '{{ addslashes($article['title']) }}')"
-                                                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                                title="Hapus Artikel"
-                                            >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                </svg>
-                                            </button>
-                                        </div>
+                                                <!-- Button Hapus -->
+                                                <button
+                                                    type="button"
+                                                    onclick="openDeleteArticleModal({{ $article['id'] }}, '{{ addslashes($article['title']) }}')"
+                                                    class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                                    title="Hapus Artikel"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        @endif
                                     </td>
 
                                 </tr>
@@ -558,52 +576,13 @@
                         </div>
 
                         <!-- Pagination Controls -->
+                        @if(count($articles) > 0)
                         <div class="flex items-center gap-1.5 font-semibold">
-                            <button
-                                type="button"
-                                onclick="showToast('Paginasi', 'Ini adalah halaman pertama')"
-                                class="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-slate-50 cursor-pointer"
-                                aria-label="Sebelumnya"
-                            >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                                </svg>
-                            </button>
-                            
-                            <button
-                                type="button"
-                                class="w-7 h-7 rounded-lg bg-[#0284c7] text-white flex items-center justify-center font-bold shadow-2xs"
-                            >
+                            <span class="w-7 h-7 rounded-lg bg-[#0284c7] text-white flex items-center justify-center font-bold shadow-2xs">
                                 1
-                            </button>
-
-                            <button
-                                type="button"
-                                onclick="showToast('Halaman 2', 'Beralih ke halaman 2 artikel edukasi gizi')"
-                                class="w-7 h-7 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center cursor-pointer"
-                            >
-                                2
-                            </button>
-
-                            <button
-                                type="button"
-                                onclick="showToast('Halaman 3', 'Beralih ke halaman 3 artikel edukasi gizi')"
-                                class="w-7 h-7 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center cursor-pointer"
-                            >
-                                3
-                            </button>
-
-                            <button
-                                type="button"
-                                onclick="showToast('Halaman Selanjutnya', 'Beralih ke halaman berikutnya')"
-                                class="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 cursor-pointer"
-                                aria-label="Selanjutnya"
-                            >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                                </svg>
-                            </button>
+                            </span>
                         </div>
+                        @endif
                     </div>
                 </div>
 
@@ -616,7 +595,7 @@
                         <span>Standar Publikasi Edukasi Medis Terverifikasi Kemenkes</span>
                     </div>
                     <div>
-                        NutriGrow Health Admin v2.4 • &copy; 2025 Puskesmas Gambir
+                        NutriGrow Health Admin &bull; &copy; {{ date('Y') }} NutriGrow
                     </div>
                 </div>
 
@@ -928,17 +907,19 @@
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="openEditFromDetail()" class="px-4 py-2 rounded-xl bg-sky-50 text-[#0284c7] hover:bg-sky-100 border border-sky-200/80 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                            <span>Ubah Artikel</span>
-                        </button>
-                        <button type="button" onclick="openDeleteFromDetail()" class="px-4 py-2 rounded-xl bg-rose-50 text-[#e11d48] hover:bg-rose-100 border border-rose-200/80 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                            <span>Hapus</span>
-                        </button>
-                    </div>
+                <div class="pt-3 border-t border-slate-100 flex items-center {{ $isSuperAdmin ? 'justify-end' : 'justify-between' }} gap-2.5">
+                    @if(!$isSuperAdmin)
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openEditFromDetail()" class="px-4 py-2 rounded-xl bg-sky-50 text-[#0284c7] hover:bg-sky-100 border border-sky-200/80 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                <span>Ubah Artikel</span>
+                            </button>
+                            <button type="button" onclick="openDeleteFromDetail()" class="px-4 py-2 rounded-xl bg-rose-50 text-[#e11d48] hover:bg-rose-100 border border-rose-200/80 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <span>Hapus</span>
+                            </button>
+                        </div>
+                    @endif
                     <button type="button" onclick="closeArticleDetail()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
                 </div>
             </div>

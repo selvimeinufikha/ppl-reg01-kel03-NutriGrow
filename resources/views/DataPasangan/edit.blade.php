@@ -29,6 +29,18 @@
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        textarea:-webkit-autofill,
+        textarea:-webkit-autofill:hover,
+        textarea:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+            box-shadow: 0 0 0 1000px #ffffff inset !important;
+            -webkit-text-fill-color: #1e293b !important;
+            background-color: #ffffff !important;
+            transition: background-color 9999s ease-in-out 0s;
+        }
     </style>
 </head>
 <body class="h-full font-sans antialiased text-slate-800 bg-[#f8fafc] flex overflow-hidden selection:bg-brand-500 selection:text-white">
@@ -113,37 +125,12 @@
                         @enderror
                     </div>
 
-                    <!-- Status Pasangan -->
-                    <div>
-                        <label for="status_pasangan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                            Status Pasangan <span class="text-rose-500">*</span>
-                        </label>
-                        <select name="status_pasangan" id="status_pasangan" required
-                            class="w-full px-4 py-3 rounded-xl border {{ $errors->has('status_pasangan') ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 focus:border-brand-500 focus:ring-brand-500' }} text-sm focus:outline-none focus:ring-2 focus:ring-offset-1 transition bg-white">
-                            <option value="">-- Pilih Status Hubungan --</option>
-                            <option value="suami" {{ old('status_pasangan', $pasangan->status_pasangan) === 'suami' ? 'selected' : '' }}>Suami</option>
-                            <option value="istri" {{ old('status_pasangan', $pasangan->status_pasangan) === 'istri' ? 'selected' : '' }}>Istri</option>
-                            <option value="calon_suami" {{ old('status_pasangan', $pasangan->status_pasangan) === 'calon_suami' ? 'selected' : '' }}>Calon Suami</option>
-                            <option value="calon_istri" {{ old('status_pasangan', $pasangan->status_pasangan) === 'calon_istri' ? 'selected' : '' }}>Calon Istri</option>
-                        </select>
-                        @error('status_pasangan')
-                            <p class="text-xs text-rose-600 mt-1 font-semibold">{{ $message }}</p>
-                        @enderror
-                    </div>
-
                     <!-- Golongan Darah -->
                     <div>
-                        <label for="golongan_darah" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                        <label for="golongan_darah_trigger" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                             Golongan Darah
                         </label>
-                        <select name="golongan_darah" id="golongan_darah"
-                            class="w-full px-4 py-3 rounded-xl border {{ $errors->has('golongan_darah') ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 focus:border-brand-500 focus:ring-brand-500' }} text-sm focus:outline-none focus:ring-2 focus:ring-offset-1 transition bg-white">
-                            <option value="">-- Pilih Golongan Darah (Opsional) --</option>
-                            <option value="A" {{ old('golongan_darah', $pasangan->golongan_darah) === 'A' ? 'selected' : '' }}>A</option>
-                            <option value="B" {{ old('golongan_darah', $pasangan->golongan_darah) === 'B' ? 'selected' : '' }}>B</option>
-                            <option value="AB" {{ old('golongan_darah', $pasangan->golongan_darah) === 'AB' ? 'selected' : '' }}>AB</option>
-                            <option value="O" {{ old('golongan_darah', $pasangan->golongan_darah) === 'O' ? 'selected' : '' }}>O</option>
-                        </select>
+                        <x-goldar-dropdown id="golongan_darah" name="golongan_darah" :value="old('golongan_darah', $pasangan->golongan_darah ?? '')" placeholder="-- Pilih Golongan Darah (Opsional) --" sizeClass="px-4 py-3" />
                         @error('golongan_darah')
                             <p class="text-xs text-rose-600 mt-1 font-semibold">{{ $message }}</p>
                         @enderror
@@ -155,11 +142,37 @@
                             Pekerjaan
                         </label>
                         <input type="text" name="pekerjaan" id="pekerjaan" value="{{ old('pekerjaan', $pasangan->pekerjaan) }}"
-                            placeholder="Contoh: Karyawan Swasta, Wiraswasta, PNS"
                             class="w-full px-4 py-3 rounded-xl border {{ $errors->has('pekerjaan') ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200 focus:border-brand-500 focus:ring-brand-500' }} text-sm focus:outline-none focus:ring-2 focus:ring-offset-1 transition">
                         @error('pekerjaan')
                             <p class="text-xs text-rose-600 mt-1 font-semibold">{{ $message }}</p>
                         @enderror
+                    </div>
+
+                    <!-- No. Telepon -->
+                    <div>
+                        <label for="no_telepon" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            No. Telepon / WhatsApp
+                        </label>
+                        <input type="text" name="no_telepon" id="no_telepon" value="{{ old('no_telepon', $pasangan->no_telepon) }}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-brand-500 text-sm focus:outline-none focus:ring-2 focus:ring-offset-1 transition">
+                    </div>
+
+                    <!-- NIK -->
+                    <div>
+                        <label for="nik" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            NIK
+                        </label>
+                        <input type="text" name="nik" id="nik" maxlength="20" value="{{ old('nik', $pasangan->nik) }}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-brand-500 text-sm focus:outline-none focus:ring-2 focus:ring-offset-1 transition">
+                    </div>
+
+                    <!-- Alamat -->
+                    <div>
+                        <label for="alamat" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            Alamat Domisili
+                        </label>
+                        <textarea name="alamat" id="alamat" rows="2"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-brand-500 text-sm focus:outline-none focus:ring-2 focus:ring-offset-1 transition">{{ old('alamat', $pasangan->alamat) }}</textarea>
                     </div>
 
                     <!-- Actions -->

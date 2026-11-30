@@ -71,8 +71,6 @@ class AdminAuditLogController extends Controller
         $currentAdmin = $this->getActiveAdmin();
         Carbon::setLocale('id');
 
-        $this->ensureDemoLogs();
-
         $query = AdminActivityLog::with(['user', 'targetUser'])->latest();
 
         // Pencarian teks (pelaku, target, deskripsi, email)
@@ -113,8 +111,8 @@ class AdminAuditLogController extends Controller
         // Statistik audit
         $totalLogs = AdminActivityLog::count();
         $logsToday = AdminActivityLog::whereDate('created_at', Carbon::today())->count();
-        $totalTambahAkun = AdminActivityLog::where('action', 'TAMBAH_AKUN')->count();
-        $totalUbahAkses = AdminActivityLog::whereIn('action', ['UBAH_HAK_AKSES', 'TOGGLE_STATUS'])->count();
+        $totalTambahAkun = AdminActivityLog::whereIn('action', ['TAMBAH_AKUN', 'TAMBAH_POSYANDU'])->count();
+        $totalUbahAkses = AdminActivityLog::whereIn('action', ['EDIT_AKUN_NAKES', 'UBAH_HAK_AKSES', 'TOGGLE_STATUS'])->count();
 
         $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
 
@@ -149,7 +147,6 @@ class AdminAuditLogController extends Controller
         }
 
         $currentAdmin = $this->getActiveAdmin();
-        $this->ensureDemoLogs();
 
         $query = AdminActivityLog::with(['user', 'targetUser'])->latest();
 

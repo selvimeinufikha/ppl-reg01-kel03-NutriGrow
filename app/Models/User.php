@@ -37,6 +37,7 @@ class User extends Authenticatable
         'no_kia',
         'tanggal_lahir',
         'golongan_darah',
+        'pekerjaan',
         'foto_profil',
     ];
 

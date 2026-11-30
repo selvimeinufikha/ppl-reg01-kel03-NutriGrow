@@ -68,7 +68,31 @@ class InformasiNutrisiController extends Controller
             $query->where('kategori_kondisi', $request->kondisi);
         }
 
-        $nutrisis = $query->orderBy('created_at', 'desc')->get();
+        $nutrisis = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->get();
+
+        // Hitung statistik riil dari seluruh katalog database (bukan angka dummy)
+        $allNutrisis = InformasiNutrisi::all();
+        $now = \Carbon\Carbon::now();
+        $totalAll = $allNutrisis->count();
+        $bulanIniCount = InformasiNutrisi::whereMonth('created_at', $now->month)
+            ->whereYear('created_at', $now->year)
+            ->count();
+
+        $persiapanCount = $allNutrisis->where('kategori_fase', 'Persiapan Kehamilan')->count();
+        $masaHamilCount = $allNutrisis->where('kategori_fase', 'Masa Kehamilan')->count();
+        $menyusuiCount = $allNutrisis->where('kategori_fase', 'Ibu Menyusui')->count();
+        $anakCount = $allNutrisis->where('kategori_fase', 'Tumbuh Kembang Anak')->count();
+
+        $nutrisiStats = [
+            'total' => $totalAll,
+            'bulan_ini' => $bulanIniCount,
+            'anak' => $anakCount,
+            'ibu_pra_hamil' => $persiapanCount + $masaHamilCount + $menyusuiCount,
+            'persiapan_hamil' => $persiapanCount,
+            'masa_hamil' => $masaHamilCount,
+            'ibu_menyusui' => $menyusuiCount,
+            'aktif' => $totalAll,
+        ];
 
         $activeFase = $request->fase ?? '';
         $activeKondisi = $request->kondisi ?? '';
@@ -80,6 +104,7 @@ class InformasiNutrisiController extends Controller
 
         return view($viewName, [
             'nutrisis' => $nutrisis,
+            'nutrisiStats' => $nutrisiStats,
             'daftarFase' => InformasiNutrisi::DAFTAR_FASE,
             'daftarKondisi' => InformasiNutrisi::DAFTAR_KONDISI,
             'activeFase' => $activeFase,
@@ -93,6 +118,12 @@ class InformasiNutrisiController extends Controller
      */
     public function create()
     {
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi. Penambahan data merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
         return view('DashboardPengguna.informasi-nutrisi.create', [
             'daftarFase' => InformasiNutrisi::DAFTAR_FASE,
             'daftarKondisi' => InformasiNutrisi::DAFTAR_KONDISI,
@@ -107,6 +138,18 @@ class InformasiNutrisiController extends Controller
      */
     public function store(Request $request)
     {
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi.',
+                ], 403);
+            }
+            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data informasi nutrisi. Penambahan data merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
         $validated = $request->validate([
             'nama_bahan_menu' => ['required', 'string', 'max:255'],
             'kandungan_gizi' => ['required', 'string'],
@@ -140,7 +183,11 @@ class InformasiNutrisiController extends Controller
             ], 201);
         }
 
-        return redirect()->route('informasi-nutrisi.index')
+        $redirectRoute = $request->is('admin*')
+            ? route('admin.informasi-nutrisi.index')
+            : route('informasi-nutrisi.index');
+
+        return redirect($redirectRoute)
             ->with('success', "Informasi nutrisi '{$nutrisi->nama_bahan_menu}' berhasil ditambahkan ke katalog!");
     }
 
@@ -166,6 +213,12 @@ class InformasiNutrisiController extends Controller
      */
     public function edit($id)
     {
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi. Pengubahan data merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
         $nutrisi = InformasiNutrisi::findOrFail($id);
 
         $viewName = request()->is('admin*')
@@ -191,6 +244,18 @@ class InformasiNutrisiController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi.',
+                ], 403);
+            }
+            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data informasi nutrisi. Pengubahan data merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
         $nutrisi = InformasiNutrisi::findOrFail($id);
 
         $validated = $request->validate([
@@ -238,6 +303,18 @@ class InformasiNutrisiController extends Controller
      */
     public function destroy(Request $request, $id)
     {
+        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi.',
+                ], 403);
+            }
+            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
+                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data informasi nutrisi. Penghapusan data merupakan wewenang Tenaga Kesehatan.',
+            ]);
+        }
+
         $nutrisi = InformasiNutrisi::findOrFail($id);
         $nama = $nutrisi->nama_bahan_menu;
         $nutrisi->delete();

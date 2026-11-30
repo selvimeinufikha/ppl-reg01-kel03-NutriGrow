@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Log Aktivitas & Audit Administrator - NutriGrow | Portal Super Admin</title>
+    <title>Log Aktivitas dan Audit - NutriGrow | Portal Admin</title>
 
     <link rel="icon" type="image/png" href="{{ asset('images/nutrigrow-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,11 +80,11 @@
                     </button>
                     <div>
                         <div class="flex items-center gap-2 text-xs text-slate-400">
-                            <a href="{{ route('admin.dashboard') }}" class="hover:text-sky-600 transition">Portal Super Admin</a>
+                            <a href="{{ route('admin.dashboard') }}" class="hover:text-sky-600 transition">Portal Admin</a>
                             <span>/</span>
-                            <span class="text-slate-800 font-bold">Log Aktivitas &amp; Audit Administrator (PBI-030)</span>
+                            <span class="text-slate-800 font-bold">Log Aktivitas dan Audit</span>
                         </div>
-                        <h1 class="text-base font-extrabold text-slate-900 tracking-tight">Log Aktivitas &amp; Audit Keamanan Administrator</h1>
+                        <h1 class="text-base font-extrabold text-slate-900 tracking-tight">Log Aktivitas dan Audit</h1>
                     </div>
                 </div>
 
@@ -104,7 +104,7 @@
 
                     <a href="{{ route('admin.akun.index') }}" class="px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284c7] border border-sky-200 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                        <span>Kelola Akun Admin</span>
+                        <span>Kelola Akun Nakes</span>
                     </a>
                 </div>
             </header>
@@ -137,24 +137,24 @@
                         </div>
                     </div>
 
-                    <!-- Penambahan Akun -->
+                    <!-- Penambahan Data & Akun -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Penambahan Akun</p>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Penambahan Data</p>
                             <h3 class="text-2xl font-black text-emerald-600 mt-1">{{ number_format($totalTambahAkun) }}</h3>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Akun admin baru dibuat</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Posyandu &amp; nakes terdaftar</p>
                         </div>
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                         </div>
                     </div>
 
-                    <!-- Perubahan Hak Akses -->
+                    <!-- Perubahan & Pembaruan Data -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Perubahan Hak Akses</p>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pembaruan Data</p>
                             <h3 class="text-2xl font-black text-blue-600 mt-1">{{ number_format($totalUbahAkses) }}</h3>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Role &amp; status dimodifikasi</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Riwayat modifikasi data</p>
                         </div>
                         <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -178,9 +178,10 @@
                         <div class="sm:col-span-3">
                             <select name="action" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284c7] transition cursor-pointer">
                                 <option value="all" {{ $selectedAction === 'all' ? 'selected' : '' }}>Semua Jenis Aktivitas</option>
-                                <option value="TAMBAH_AKUN" {{ $selectedAction === 'TAMBAH_AKUN' ? 'selected' : '' }}>Tambah Akun Baru</option>
-                                <option value="UBAH_HAK_AKSES" {{ $selectedAction === 'UBAH_HAK_AKSES' ? 'selected' : '' }}>Ubah Hak Akses</option>
-                                <option value="TOGGLE_STATUS" {{ $selectedAction === 'TOGGLE_STATUS' ? 'selected' : '' }}>Ubah Status Keaktifan</option>
+                                <option value="TAMBAH_POSYANDU" {{ $selectedAction === 'TAMBAH_POSYANDU' ? 'selected' : '' }}>Tambah Data Posyandu</option>
+                                <option value="TAMBAH_AKUN" {{ $selectedAction === 'TAMBAH_AKUN' ? 'selected' : '' }}>Tambah Akun Nakes</option>
+                                <option value="EDIT_AKUN_NAKES" {{ $selectedAction === 'EDIT_AKUN_NAKES' ? 'selected' : '' }}>Edit Data Nakes</option>
+                                <option value="HAPUS_AKUN_NAKES" {{ $selectedAction === 'HAPUS_AKUN_NAKES' ? 'selected' : '' }}>Hapus Akun Nakes</option>
                                 <option value="LOGIN_ADMIN" {{ $selectedAction === 'LOGIN_ADMIN' ? 'selected' : '' }}>Login Super Admin</option>
                             </select>
                         </div>
@@ -214,7 +215,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                     <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <h2 class="text-sm font-extrabold text-slate-800">Catatan Riwayat Audit Administrator</h2>
+                            <h2 class="text-sm font-extrabold text-slate-800">Catatan Riwayat Log Aktivitas dan Audit</h2>
                             <span class="px-2 py-0.5 rounded-full bg-sky-50 text-[#0284c7] border border-sky-200 text-[10px] font-bold">
                                 {{ $logs->total() }} Log Ditemukan
                             </span>

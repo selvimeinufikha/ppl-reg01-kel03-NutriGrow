@@ -136,7 +136,7 @@
                                         <label for="name" class="block text-xs font-bold text-slate-700 mb-1.5">
                                             Nama Lengkap &amp; Gelar <span class="text-rose-500">*</span>
                                         </label>
-                                        <input type="text" id="name" name="name" value="{{ old('name') }}" required placeholder="Contoh: dr. Bambang Sudiro, Sp.A / Bdn. Sarah, S.Tr.Keb" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+                                        <input type="text" id="name" name="name" value="{{ old('name') }}" required placeholder="Contoh: dr. Bambang Sudiro, Sp.A / Bdn. Sarah, S.Tr.Keb" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
                                     </div>
 
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -144,14 +144,14 @@
                                             <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">
                                                 Alamat Email Dinas <span class="text-rose-500">*</span>
                                             </label>
-                                            <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="nama@nutrigrow.id / nama@puskesmas.go.id" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition font-mono">
+                                            <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="nama@nutrigrow.id / nama@puskesmas.go.id" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition font-mono">
                                         </div>
 
                                         <div>
                                             <label for="phone" class="block text-xs font-bold text-slate-700 mb-1.5">
                                                 No. Telepon / WhatsApp
                                             </label>
-                                            <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" placeholder="Contoh: 081298765432" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition font-mono">
+                                            <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" placeholder="Contoh: 081298765432" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition font-mono">
                                         </div>
                                     </div>
 
@@ -160,14 +160,14 @@
                                             <label for="nip_str" class="block text-xs font-bold text-slate-700 mb-1.5">
                                                 Nomor Induk Pegawai (NIP) / Nomor STR
                                             </label>
-                                            <input type="text" id="nip_str" name="nip_str" value="{{ old('nip_str') }}" placeholder="Contoh: STR-19880412-2023-019" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition font-mono">
+                                            <input type="text" id="nip_str" name="nip_str" value="{{ old('nip_str') }}" placeholder="Contoh: STR-19880412-2023-019" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition font-mono">
                                         </div>
 
                                         <div>
                                             <label for="jabatan" class="block text-xs font-bold text-slate-700 mb-1.5">
                                                 Jabatan Struktural / Fungsional
                                             </label>
-                                            <input type="text" id="jabatan" name="jabatan" value="{{ old('jabatan') }}" placeholder="Contoh: Bidan Koordinator / Kepala Poli KIA" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+                                            <input type="text" id="jabatan" name="jabatan" value="{{ old('jabatan') }}" placeholder="Contoh: Bidan Koordinator / Kepala Poli KIA" oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
                                         </div>
                                     </div>
                                 </div>
@@ -185,7 +185,7 @@
                                         <label for="role" class="block text-xs font-bold text-slate-700 mb-1.5">
                                             Peran / Hak Akses (Role) <span class="text-rose-500">*</span>
                                         </label>
-                                        <select id="role" name="role" required onchange="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+                                        <select id="role" name="role" required onchange="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
                                             <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Administrator Faskes / Puskesmas</option>
                                             <option value="dokter" {{ old('role') == 'dokter' ? 'selected' : '' }}>Dokter Spesialis Anak / Umum</option>
                                             <option value="bidan" {{ old('role') == 'bidan' ? 'selected' : '' }}>Bidan Koordinator KIA</option>
@@ -198,7 +198,7 @@
                                         <label for="faskes_name" class="block text-xs font-bold text-slate-700 mb-1.5">
                                             Fasilitas Kesehatan Penugasan <span class="text-rose-500">*</span>
                                         </label>
-                                        <input type="text" id="faskes_name" name="faskes_name" list="faskesList" value="{{ old('faskes_name', 'Puskesmas Gambir') }}" required placeholder="Pilih atau ketik nama faskes..." oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+                                        <input type="text" id="faskes_name" name="faskes_name" list="faskesList" value="{{ old('faskes_name', 'Puskesmas Gambir') }}" required placeholder="Pilih atau ketik nama faskes..." oninput="updateAdminPreview()" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
                                         <datalist id="faskesList">
                                             @foreach ($daftarFaskes as $faskes)
                                                 <option value="{{ $faskes }}"></option>
@@ -220,14 +220,28 @@
                                         <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5">
                                             Kata Sandi Awal <span class="text-rose-500">*</span>
                                         </label>
-                                        <input type="password" id="password" name="password" required placeholder="Minimal 8 karakter aman" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+                                        <div class="relative">
+                                            <input type="password" id="password" name="password" required placeholder="Masukkan kata sandi" class="w-full pl-4 pr-10 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+                                            <button type="button" onclick="togglePasswordVisibility('password', 'eyeIconCreatePass')" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 focus:outline-none transition cursor-pointer" title="Lihat/Sembunyikan Kata Sandi">
+                                                <span id="eyeIconCreatePass">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                </span>
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div>
                                         <label for="password_confirmation" class="block text-xs font-bold text-slate-700 mb-1.5">
                                             Konfirmasi Kata Sandi <span class="text-rose-500">*</span>
                                         </label>
-                                        <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ulangi kata sandi di atas" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+                                        <div class="relative">
+                                            <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ulangi kata sandi di atas" class="w-full pl-4 pr-10 py-2.5 text-xs rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+                                            <button type="button" onclick="togglePasswordVisibility('password_confirmation', 'eyeIconCreatePassConfirm')" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 focus:outline-none transition cursor-pointer" title="Lihat/Sembunyikan Kata Sandi">
+                                                <span id="eyeIconCreatePassConfirm">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                </span>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -353,6 +367,29 @@
         }
 
         document.addEventListener('DOMContentLoaded', updateAdminPreview);
+
+        function togglePasswordVisibility(inputId, iconContainerId) {
+            const input = document.getElementById(inputId);
+            const container = document.getElementById(iconContainerId);
+            if (!input || !container) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                container.innerHTML = `
+                    <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                    </svg>
+                `;
+            } else {
+                input.type = 'password';
+                container.innerHTML = `
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                `;
+            }
+        }
     </script>
 </body>
 </html>

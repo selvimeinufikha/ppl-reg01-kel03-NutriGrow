@@ -93,10 +93,28 @@ class AdminActivityLog extends Model
     {
         return match ($this->action) {
             'TAMBAH_AKUN' => [
-                'label' => 'Tambah Akun',
+                'label' => 'Tambah Akun Nakes',
                 'bg' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                 'dot' => 'bg-emerald-500',
                 'icon' => 'user-plus',
+            ],
+            'TAMBAH_POSYANDU' => [
+                'label' => 'Tambah Posyandu',
+                'bg' => 'bg-sky-50 text-[#0284c7] border-sky-200',
+                'dot' => 'bg-[#0284c7]',
+                'icon' => 'building',
+            ],
+            'EDIT_AKUN_NAKES' => [
+                'label' => 'Edit Data Nakes',
+                'bg' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'dot' => 'bg-indigo-500',
+                'icon' => 'user-check',
+            ],
+            'HAPUS_AKUN_NAKES' => [
+                'label' => 'Hapus Akun Nakes',
+                'bg' => 'bg-rose-50 text-rose-700 border-rose-200',
+                'dot' => 'bg-rose-500',
+                'icon' => 'trash',
             ],
             'UBAH_HAK_AKSES' => [
                 'label' => 'Ubah Hak Akses',

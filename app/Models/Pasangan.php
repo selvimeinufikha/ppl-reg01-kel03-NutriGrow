@@ -23,6 +23,7 @@ class Pasangan extends Model
         'tanggal_lahir',
         'pekerjaan',
         'no_telepon',
+        'alamat',
         'golongan_darah',
         'status_pasangan',
         'hubungan',

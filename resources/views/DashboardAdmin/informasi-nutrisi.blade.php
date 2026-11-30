@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 @php
-    $adminName = $adminName ?? (Auth::check() ? Auth::user()->name : 'dr. Siti Nurhaliza, Sp.A');
-    $adminEmail = $adminEmail ?? (Auth::check() ? Auth::user()->email : 'admin@nutrigrow.id');
-    $adminRole = $adminRole ?? (Auth::check() && Auth::user()->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes');
-    $faskesName = $faskesName ?? (Auth::check() && Auth::user()->faskes_name ? Auth::user()->faskes_name : 'Puskesmas Gambir');
-    $nipStr = $nipStr ?? (Auth::check() && Auth::user()->nip_str ? Auth::user()->nip_str : 'STR-19880412-2023-019');
+    $user = Auth::user();
+    $isSuperAdmin = $user && method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
+    $adminName = $adminName ?? ($user ? $user->name : 'dr. Siti Nurhaliza, Sp.A');
+    $adminEmail = $adminEmail ?? ($user ? $user->email : 'admin@nutrigrow.id');
+    $adminRole = $adminRole ?? ($isSuperAdmin ? 'Super Administrator' : ($user && $user->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes'));
+    $faskesName = $faskesName ?? ($user && $user->faskes_name ? $user->faskes_name : 'Puskesmas Gambir');
+    $nipStr = $nipStr ?? ($user && $user->nip_str ? $user->nip_str : 'STR-19880412-2023-019');
     \Carbon\Carbon::setLocale('id');
     $tanggalHariIni = $tanggalHariIni ?? \Carbon\Carbon::now()->translatedFormat('l, j F Y');
 @endphp
@@ -116,21 +118,17 @@
                                 type="text"
                                 name="q"
                                 value="{{ $searchTerm ?? '' }}"
-                                placeholder="Cari NIK, Pasien, atau Rekam Medis..."
+                                placeholder="Cari nama menu atau bahan pangan..."
                                 class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 text-slate-700 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 transition"
                             />
                         </form>
                     </div>
 
                     <!-- Notification -->
-                    <div class="relative p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                        </svg>
-                        <span class="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-[#e11d48] text-white text-[9px] font-bold flex items-center justify-center">
-                            3
-                        </span>
-                    </div>
+                    <a href="{{ route('informasi-nutrisi.index') }}" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#e11d48] border border-rose-200/80 text-[11px] font-bold transition" title="Lihat tampilan Rekomendasi Nutrisi di Portal Pengguna">
+                        <span>Lihat di Portal Pengguna</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
 
                     <!-- Profile Info -->
                     <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
@@ -171,22 +169,14 @@
                     </div>
 
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        <button onclick="showNotice('Simulasi Kosong')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
-                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                            <span>Simulasi Kosong</span>
-                        </button>
-
-                        <button onclick="showNotice('Unduh TKPI XLSX')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
-                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                            <span>Unduh TKPI XLSX</span>
-                        </button>
-
-                        <a href="{{ route('admin.informasi-nutrisi.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-md shadow-sky-600/20 transition cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                            </svg>
-                            <span>Tambah Informasi Nutrisi</span>
-                        </a>
+                        @if(!$isSuperAdmin)
+                            <a href="{{ route('admin.informasi-nutrisi.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-md shadow-sky-600/20 transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                                <span>Tambah Informasi Nutrisi</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
 
@@ -198,23 +188,29 @@
                         </div>
                         <div>
                             <div class="flex items-center gap-2 mb-1">
-                                <span class="font-extrabold text-slate-800">Pemisahan Modul Klinis Faskes</span>
+                                <span class="font-extrabold text-slate-800">Terhubung dengan Rekomendasi Nutrisi Pengguna</span>
                                 <span class="px-2 py-0.5 rounded-full bg-sky-200/70 text-sky-800 font-bold text-[10px]">Master Data Pangan</span>
                             </div>
                             <p class="text-slate-600 leading-relaxed">
-                                Halaman ini mengelola master data densitas zat gizi mikro &amp; makro per porsi pangan untuk kalkulator AKG otomatis. Untuk kurasi materi promosi, resep edukasi, dan pamflet posyandu, kelola pada menu <a href="#" class="font-bold text-[#0284c7] hover:underline">Data Edukasi Gizi</a>.
+                                Seluruh daftar pangan dan anjuran konsumsi pada halaman ini tersinkronisasi langsung dengan halaman <strong>Rekomendasi Nutrisi</strong> di Portal Pengguna. Untuk kurasi artikel edukasi, kelola pada menu <a href="{{ route('admin.edukasi.index') }}" class="font-bold text-[#0284c7] hover:underline">Data Edukasi Gizi</a>.
                             </p>
                         </div>
                     </div>
                     <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">&times;</button>
                 </div>
 
-                <!-- 4 KPI CARDS (Persis Mockup: 64, 28, 36, 58) -->
+                <!-- 4 KPI CARDS (100% DATA RIIL DARI DATABASE) -->
                 @php
-                    $totalItems = $nutrisis->count();
-                    $anakCount = $nutrisis->where('kategori_fase', 'Tumbuh Kembang Anak')->count();
-                    $ibuHamilCount = $nutrisis->whereIn('kategori_fase', ['Masa Kehamilan', 'Persiapan Kehamilan', 'Ibu Menyusui'])->count();
-                    $activeCount = $totalItems;
+                    $stats = $nutrisiStats ?? [
+                        'total' => $nutrisis->count(),
+                        'bulan_ini' => 0,
+                        'anak' => $nutrisis->where('kategori_fase', 'Tumbuh Kembang Anak')->count(),
+                        'ibu_pra_hamil' => $nutrisis->whereIn('kategori_fase', ['Persiapan Kehamilan', 'Masa Kehamilan', 'Ibu Menyusui'])->count(),
+                        'persiapan_hamil' => $nutrisis->where('kategori_fase', 'Persiapan Kehamilan')->count(),
+                        'masa_hamil' => $nutrisis->where('kategori_fase', 'Masa Kehamilan')->count(),
+                        'ibu_menyusui' => $nutrisis->where('kategori_fase', 'Ibu Menyusui')->count(),
+                        'aktif' => $nutrisis->count(),
+                    ];
                 @endphp
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- KPI 1 -->
@@ -226,9 +222,9 @@
                             </div>
                         </div>
                         <div class="mt-2">
-                            <div class="text-2xl sm:text-3xl font-black text-slate-900">{{ max($totalItems, 64) }}</div>
+                            <div class="text-2xl sm:text-3xl font-black text-slate-900">{{ $stats['total'] }}</div>
                             <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
-                                <span class="text-emerald-600 font-bold">+6 bulan ini</span>
+                                <span class="text-emerald-600 font-bold">{{ $stats['bulan_ini'] > 0 ? '+' . $stats['bulan_ini'] . ' bulan ini' : 'Katalog terpusat' }}</span>
                                 <span>• Standar TKPI Kemenkes</span>
                             </div>
                         </div>
@@ -243,7 +239,7 @@
                             </div>
                         </div>
                         <div class="mt-2">
-                            <div class="text-2xl sm:text-3xl font-black text-slate-900">{{ max($anakCount, 28) }} <span class="text-xs font-normal text-slate-400">Pangan</span></div>
+                            <div class="text-2xl sm:text-3xl font-black text-slate-900">{{ $stats['anak'] }} <span class="text-xs font-normal text-slate-400">Pangan</span></div>
                             <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
                                 <span>Protein Hewani &amp; Zn</span>
                                 <span class="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-[9.5px] font-bold">Cegah Stunting</span>
@@ -254,15 +250,15 @@
                     <!-- KPI 3 -->
                     <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">FASE IBU HAMIL &amp; PRA-HAMIL</span>
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">IBU HAMIL, MENYUSUI &amp; PRA-HAMIL</span>
                             <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
                                 🤰
                             </div>
                         </div>
                         <div class="mt-2">
-                            <div class="text-2xl sm:text-3xl font-black text-rose-600">{{ max($ibuHamilCount, 36) }} <span class="text-xs font-normal text-slate-400">Menu</span></div>
+                            <div class="text-2xl sm:text-3xl font-black text-rose-600">{{ $stats['ibu_pra_hamil'] }} <span class="text-xs font-normal text-slate-400">Menu</span></div>
                             <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
-                                <span>Folat, Kalsium &amp; Yodi</span>
+                                <span>Folat, Kalsium &amp; Fe</span>
                                 <span class="px-1.5 py-0.5 bg-rose-50 text-rose-700 rounded text-[9.5px] font-bold">Cegah KEK</span>
                             </div>
                         </div>
@@ -271,16 +267,16 @@
                     <!-- KPI 4 -->
                     <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">STATUS REKOMENDASI</span>
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">STATUS SINKRONISASI</span>
                             <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
                                 📋
                             </div>
                         </div>
                         <div class="mt-2">
-                            <div class="text-2xl sm:text-3xl font-black text-slate-900">{{ max($activeCount, 58) }} <span class="text-xs text-slate-400">Aktif / 6 Review</span></div>
+                            <div class="text-2xl sm:text-3xl font-black text-slate-900">{{ $stats['aktif'] }} <span class="text-xs text-slate-400">Tayang</span></div>
                             <div class="text-[11px] text-slate-400 mt-0.5 flex items-center justify-between">
-                                <span class="text-emerald-600 font-bold">90.6% Live Terverifikasi</span>
-                                <span class="text-slate-400">Cek Draf</span>
+                                <span class="text-emerald-600 font-bold">100% Sinkron ke Pengguna</span>
+                                <span class="text-slate-400">Live DB</span>
                             </div>
                         </div>
                     </div>
@@ -328,24 +324,28 @@
                         </div>
                     </form>
 
-                    <!-- FASE SASARAN PILLS -->
+                    <!-- FASE SASARAN PILLS RIIL -->
                     <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100 text-xs">
                         <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider mr-1">FASE SASARAN:</span>
                         
                         <a href="{{ route('admin.informasi-nutrisi.index') }}" class="px-3 py-1 rounded-full text-xs font-bold transition {{ empty($activeFase) ? 'bg-[#0284c7] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                            Semua Fase ({{ max($totalItems, 64) }})
+                            Semua Fase ({{ $stats['total'] }})
                         </a>
 
                         <a href="{{ route('admin.informasi-nutrisi.index', ['fase' => 'Persiapan Kehamilan']) }}" class="px-3 py-1 rounded-full text-xs font-semibold transition {{ ($activeFase ?? '') === 'Persiapan Kehamilan' ? 'bg-[#0284c7] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                            Pra-Hamil &amp; WUS (12)
+                            Persiapan Kehamilan ({{ $stats['persiapan_hamil'] }})
                         </a>
 
                         <a href="{{ route('admin.informasi-nutrisi.index', ['fase' => 'Masa Kehamilan']) }}" class="px-3 py-1 rounded-full text-xs font-semibold transition {{ ($activeFase ?? '') === 'Masa Kehamilan' ? 'bg-[#0284c7] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                            Ibu Hamil Trimester 1-3 (24)
+                            Masa Kehamilan ({{ $stats['masa_hamil'] }})
+                        </a>
+
+                        <a href="{{ route('admin.informasi-nutrisi.index', ['fase' => 'Ibu Menyusui']) }}" class="px-3 py-1 rounded-full text-xs font-semibold transition {{ ($activeFase ?? '') === 'Ibu Menyusui' ? 'bg-[#0284c7] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                            Ibu Menyusui ({{ $stats['ibu_menyusui'] }})
                         </a>
 
                         <a href="{{ route('admin.informasi-nutrisi.index', ['fase' => 'Tumbuh Kembang Anak']) }}" class="px-3 py-1 rounded-full text-xs font-semibold transition {{ ($activeFase ?? '') === 'Tumbuh Kembang Anak' ? 'bg-[#0284c7] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                            Anak &amp; Balita MPASI (28)
+                            Tumbuh Kembang Anak ({{ $stats['anak'] }})
                         </a>
                     </div>
                 </div>
@@ -392,8 +392,17 @@
 
                                         <!-- Kategori Fase -->
                                         <td class="px-4 py-4">
+                                            @php
+                                                $faseIcon = match($item->kategori_fase) {
+                                                    'Persiapan Kehamilan' => '❤️',
+                                                    'Masa Kehamilan' => '🤰',
+                                                    'Ibu Menyusui' => '🍼',
+                                                    'Tumbuh Kembang Anak' => '👶',
+                                                    default => '🥗',
+                                                };
+                                            @endphp
                                             <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700">
-                                                <span>👶</span>
+                                                <span>{{ $faseIcon }}</span>
                                                 <span>{{ $item->kategori_fase }}</span>
                                             </span>
                                         </td>
@@ -415,18 +424,20 @@
                                             </span>
                                         </td>
 
-                                        <!-- Aksi -->
+                                        <!-- Aksi (Detail Saja untuk Super Admin, CRUD untuk Nakes) -->
                                         <td class="px-5 py-4 text-center">
                                             <div class="inline-flex items-center gap-2 text-slate-400">
-                                                <a href="{{ route('admin.informasi-nutrisi.show', $item->id) }}" class="p-1 hover:text-sky-600 transition" title="Lihat">
+                                                <button type="button" onclick="openDetailNutrisiModal({{ json_encode($item) }})" class="p-1 hover:text-sky-600 transition cursor-pointer" title="Lihat Detail">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                                </a>
-                                                <a href="{{ route('admin.informasi-nutrisi.edit', $item->id) }}" class="p-1 hover:text-amber-600 transition" title="Ubah">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                                </a>
-                                                <button type="button" onclick="confirmDeleteNutrisi({{ $item->id }}, '{{ addslashes($item->nama_bahan_menu) }}')" class="p-1 hover:text-rose-600 transition cursor-pointer" title="Hapus">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                                 </button>
+                                                @if(!$isSuperAdmin)
+                                                    <a href="{{ route('admin.informasi-nutrisi.edit', $item->id) }}" class="p-1 hover:text-amber-600 transition" title="Ubah">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                                    </a>
+                                                    <button type="button" onclick="confirmDeleteNutrisi({{ $item->id }}, '{{ addslashes($item->nama_bahan_menu) }}')" class="p-1 hover:text-rose-600 transition cursor-pointer" title="Hapus">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    </button>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
@@ -467,22 +478,19 @@
                         </table>
                     </div>
 
-                    <!-- Table Footer & Pagination -->
+                    <!-- Table Footer & Pagination Riil -->
                     <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
                         <div class="flex items-center gap-2">
-                            <span>Menampilkan {{ $nutrisis->count() }} data informasi nutrisi terdaftar</span>
+                            <span>Menampilkan <strong class="text-slate-800">{{ $nutrisis->count() }}</strong> dari <strong class="text-slate-800">{{ $stats['total'] }}</strong> data informasi nutrisi terdaftar</span>
                             <span>•</span>
                             <span class="text-slate-400">Permenkes No. 28/2019 (AKG Nasional)</span>
                         </div>
 
+                        @if($nutrisis->count() > 0)
                         <div class="flex items-center gap-1 self-center sm:self-auto">
                             <span class="px-2.5 py-1 rounded-lg bg-[#0284c7] text-white font-bold text-xs">1</span>
-                            <span class="px-2.5 py-1 rounded-lg hover:bg-slate-200 cursor-pointer">2</span>
-                            <span class="px-2.5 py-1 rounded-lg hover:bg-slate-200 cursor-pointer">3</span>
-                            <span class="px-1 text-slate-400">...</span>
-                            <span class="px-2.5 py-1 rounded-lg hover:bg-slate-200 cursor-pointer">11</span>
-                            <span class="px-2 py-1 rounded-lg hover:bg-slate-200 cursor-pointer">&rarr;</span>
                         </div>
+                        @endif
                     </div>
                 </div>
 
@@ -524,6 +532,42 @@
         </div>
     </div>
 
+    <!-- MODAL DETAIL INFORMASI NUTRISI (Read-Only Detail View) -->
+    <div id="detail-nutrisi-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
+                <div>
+                    <span id="detailNutrisiFase" class="inline-block px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold mb-1"></span>
+                    <h3 id="detailNutrisiNama" class="text-base font-extrabold text-slate-900 leading-snug"></h3>
+                </div>
+                <button type="button" onclick="closeDetailNutrisiModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold cursor-pointer">&times;</button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100">
+                    <span class="text-[10px] font-bold text-sky-700 uppercase block mb-0.5">Kandungan Gizi Kunci</span>
+                    <p id="detailNutrisiGizi" class="font-bold text-slate-800"></p>
+                </div>
+
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Saran Penggunaan &amp; Anjuran Konsumsi</span>
+                    <p id="detailNutrisiSaran" class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Deskripsi Manfaat Klinis</span>
+                    <p id="detailNutrisiManfaat" class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-600 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end">
+                <button type="button" onclick="closeDetailNutrisiModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- JS Helper -->
     <script>
         function toggleAdminSidebar() {
@@ -538,8 +582,17 @@
             }
         }
 
-        function showNotice(title) {
-            alert('Fitur ' + title + ' sedang aktif di Portal Admin Faskes.');
+        function openDetailNutrisiModal(item) {
+            document.getElementById('detailNutrisiNama').textContent = item.nama_bahan_menu || '-';
+            document.getElementById('detailNutrisiFase').textContent = (item.kategori_fase || '-') + ' • ' + (item.kategori_kondisi || '-');
+            document.getElementById('detailNutrisiGizi').textContent = item.kandungan_gizi || '-';
+            document.getElementById('detailNutrisiSaran').textContent = item.saran_penggunaan || '-';
+            document.getElementById('detailNutrisiManfaat').textContent = item.deskripsi_manfaat || 'Tidak ada catatan manfaat tambahan.';
+            document.getElementById('detail-nutrisi-modal').classList.remove('hidden');
+        }
+
+        function closeDetailNutrisiModal() {
+            document.getElementById('detail-nutrisi-modal').classList.add('hidden');
         }
 
         function confirmDeleteNutrisi(id, name) {

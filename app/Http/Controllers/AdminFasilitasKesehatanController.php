@@ -34,34 +34,43 @@ class AdminFasilitasKesehatanController extends Controller
             ]);
         }
 
+        // Validasi akses khusus Super Admin: Tenaga Kesehatan biasa tidak memiliki akses ke Data Layanan Kesehatan
+        if (!$user->isSuperAdmin()) {
+            return redirect()->route('admin.dashboard')->withErrors([
+                'error' => 'Akses ditolak. Fitur Data Layanan Kesehatan hanya dapat diakses dan dikelola secara penuh oleh Super Administrator.',
+            ]);
+        }
+
         // Data profil nakes yang sedang login
+        $isSuperAdmin = method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
         $adminName = $user->name ?: 'dr. Sarah Diana';
         $adminEmail = $user->email;
-        $adminRole = ($user->role === 'super_admin' || $user->role === 'admin' || str_contains(strtolower($adminName), 'sarah') || str_contains(strtolower($adminName), 'anita') || str_starts_with($adminEmail, 'admin') || str_contains(strtolower($adminEmail), 'anita'))
-            ? 'Super Admin'
-            : 'Super Admin';
-        $faskesName = $user->faskes_name ?: 'Puskesmas Gambir';
+        $adminRole = $isSuperAdmin ? 'Super Administrator' : ($user->role_label ?? 'Administrator Faskes');
+        $faskesName = $user->faskes_name ?: 'NutriGrow Health';
         $nipStr = $user->nip_str ?: 'STR-19880412-2023-019';
 
         Carbon::setLocale('id');
         $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
 
-        // Hitung statistik dinamis fasilitas kesehatan
+        // Hitung statistik riil fasilitas kesehatan dari basis data
         $totalCount = FasilitasKesehatan::count();
+        $aktifCount = FasilitasKesehatan::where('status', 'aktif')->count();
         $posyanduCount = FasilitasKesehatan::where('jenis', 'posyandu')->count();
+        $posyanduAktifCount = FasilitasKesehatan::where('jenis', 'posyandu')->where('status', 'aktif')->count();
         $puskesmasCount = FasilitasKesehatan::where('jenis', 'puskesmas')->count();
         $klinikCount = FasilitasKesehatan::where('jenis', 'klinik')->count();
         $rsCount = FasilitasKesehatan::where('jenis', 'rumah_sakit')->count();
+        $wilayahCount = FasilitasKesehatan::whereNotNull('wilayah')->where('wilayah', '!=', '')->distinct('wilayah')->count('wilayah');
 
         $statistics = [
             'total_fasilitas' => [
                 'val' => (string) $totalCount,
                 'sub' => "{$posyanduCount} Posyandu • {$puskesmasCount} Puskesmas • {$klinikCount} Klinik • {$rsCount} RS",
-                'badge' => '+3 Terverifikasi',
+                'badge' => "{$aktifCount} Aktif Terverifikasi",
             ],
             'posyandu_aktif' => [
-                'val' => (string) $posyanduCount,
-                'sub' => 'Binaan Puskesmas Gambir • Skrining Mandiri',
+                'val' => (string) $posyanduAktifCount,
+                'sub' => $posyanduCount > 0 ? "Tersebar di {$wilayahCount} wilayah terdaftar" : 'Belum ada posyandu terdaftar',
                 'badge' => 'Jadwal Timbang',
             ],
             'puskesmas_klinik' => [
@@ -150,6 +159,10 @@ class AdminFasilitasKesehatanController extends Controller
      */
     public function store(Request $request)
     {
+        if (!Auth::check() || !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Akses ditolak. Penambahan fasilitas kesehatan hanya dapat dilakukan oleh Super Administrator.');
+        }
+
         // Validasi ketat: Alamat atau koordinat yang tidak valid ditolak sesuai Acceptance Criteria
         $validated = $request->validate([
             'nama_fasilitas' => 'required|string|max:255',
@@ -219,6 +232,10 @@ class AdminFasilitasKesehatanController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!Auth::check() || !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Akses ditolak. Pengubahan fasilitas kesehatan hanya dapat dilakukan oleh Super Administrator.');
+        }
+
         $faskes = FasilitasKesehatan::findOrFail($id);
 
         $validated = $request->validate([
@@ -265,6 +282,10 @@ class AdminFasilitasKesehatanController extends Controller
      */
     public function destroy($id)
     {
+        if (!Auth::check() || !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Akses ditolak. Penghapusan fasilitas kesehatan hanya dapat dilakukan oleh Super Administrator.');
+        }
+
         $faskes = FasilitasKesehatan::findOrFail($id);
         $nama = $faskes->nama_fasilitas;
 

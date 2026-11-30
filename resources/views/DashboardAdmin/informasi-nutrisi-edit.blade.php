@@ -41,7 +41,7 @@
         <!-- TOP HEADER -->
         <header class="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between flex-shrink-0 z-20">
             <div class="flex items-center gap-2 text-xs text-slate-500">
-                <a href="{{ route('informasi-nutrisi.index') }}" class="hover:text-brand-600 font-medium">Rekomendasi Nutrisi</a>
+                <a href="{{ route('admin.informasi-nutrisi.index') }}" class="hover:text-brand-600 font-medium">Data Informasi Nutrisi</a>
                 <span>/</span>
                 <span class="text-brand-600 font-bold">Edit Informasi Nutrisi</span>
             </div>
@@ -92,7 +92,7 @@
                     </span>
                 </div>
 
-                <form action="{{ route('informasi-nutrisi.update', $nutrisi->id) }}" method="POST" class="p-6 sm:p-8 space-y-6">
+                <form action="{{ route('admin.informasi-nutrisi.update', $nutrisi->id) }}" method="POST" class="p-6 sm:p-8 space-y-6">
                     @csrf
                     @method('PUT')
 
@@ -254,7 +254,7 @@
     <script>
         function confirmDeleteNutrisi(id, name) {
             document.getElementById('delete-item-name').textContent = '"' + name + '"';
-            document.getElementById('delete-form').action = '/informasi-nutrisi/' + id;
+            document.getElementById('delete-form').action = '/admin/informasi-nutrisi/' + id;
             document.getElementById('delete-modal').classList.remove('hidden');
         }
 

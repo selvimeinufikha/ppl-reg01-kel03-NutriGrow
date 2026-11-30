@@ -38,20 +38,20 @@
                 DATA KELUARGA
             </span>
             <nav class="space-y-1">
-                <!-- Data Kehamilan -->
-                <a href="{{ Route::has('kehamilan.index') ? route('kehamilan.index') : route('dashboard.pengguna') . '#data-kehamilan' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'kehamilan' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
-                    <svg class="w-4 h-4 transition-colors {{ ($active ?? '') === 'kehamilan' ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                    <span>Data Kehamilan</span>
-                </a>
-
                 <!-- Data Pasangan -->
                 <a href="{{ Route::has('pasangan.index') ? route('pasangan.index') : route('dashboard.pengguna') . '#data-pasangan' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'pasangan' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
                     <svg class="w-4 h-4 transition-colors {{ ($active ?? '') === 'pasangan' ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                     </svg>
                     <span>Data Pasangan</span>
+                </a>
+
+                <!-- Data Kehamilan -->
+                <a href="{{ Route::has('kehamilan.index') ? route('kehamilan.index') : route('dashboard.pengguna') . '#data-kehamilan' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'kehamilan' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
+                    <svg class="w-4 h-4 transition-colors {{ ($active ?? '') === 'kehamilan' ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    <span>Data Kehamilan</span>
                 </a>
 
                 <!-- Data Anak -->
@@ -137,24 +137,8 @@
         </div>
     </div>
 
-    <!-- Sidebar Bottom: Sync Status & Logout -->
-    <div class="p-4 border-t border-sky-100/60 bg-transparent space-y-2">
-        <!-- Sync Pill: Posyandu Melati II -->
-        <div class="px-3.5 py-2.5 rounded-2xl bg-white/90 backdrop-blur-xs border border-sky-200/70 flex items-center justify-between text-[11px] shadow-2xs">
-            <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                <div class="text-left">
-                    <div class="font-bold text-slate-800 leading-tight">Posyandu Melati II</div>
-                    <div class="text-[10px] text-slate-400 font-medium leading-tight">Tersinkronisasi</div>
-                </div>
-            </div>
-            <button type="button" class="text-sky-500 hover:text-sky-700 transition" title="Sinkronisasi">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                </svg>
-            </button>
-        </div>
-
+    <!-- Sidebar Bottom: Logout -->
+    <div class="p-4 border-t border-sky-100/60 bg-transparent">
         <!-- Logout Button -->
         <form action="{{ route('logout') }}" method="POST">
             @csrf

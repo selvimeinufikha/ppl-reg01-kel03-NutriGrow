@@ -232,6 +232,8 @@
             <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
 
                 @php
+                    $user = Auth::user();
+                    $isSuperAdmin = $user && method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
                     $successMsg = session('success') ?? session('deleted') ?? '';
                     $isHapus = session('action') === 'delete' || session('deleted') || ($successMsg && str_contains(strtolower($successMsg), 'hapus'));
                     $isEdit = session('action') === 'update' || ($successMsg && (str_contains(strtolower($successMsg), 'perubahan') || str_contains(strtolower($successMsg), 'diperbarui')));
@@ -293,17 +295,19 @@
                             <span>Unduh Rekap (XLS)</span>
                         </a>
 
-                        <!-- Tambah Pemeriksaan Button (Ikon plus tunggal) -->
-                        <button
-                            type="button"
-                            onclick="openTambahModal()"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold transition shadow-sm hover:shadow"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                            </svg>
-                            <span>Tambah Pemeriksaan</span>
-                        </button>
+                        <!-- Tambah Pemeriksaan Button (Khusus Nakes) / Mode Lihat Super Admin -->
+                        @if(!$isSuperAdmin)
+                            <button
+                                type="button"
+                                onclick="openTambahModal()"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold transition shadow-sm hover:shadow"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                                <span>Tambah Pemeriksaan</span>
+                            </button>
+                        @endif
                     </div>
                 </div>
 
@@ -317,7 +321,7 @@
                             <div>
                                 <p class="text-[10px] font-black uppercase tracking-wider text-slate-500">TOTAL PEMERIKSAAN BULAN INI</p>
                                 <div class="flex items-baseline gap-2 mt-2">
-                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $statistics['total_pemeriksaan']['val'] ?? '142' }}</span>
+                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $statistics['total_pemeriksaan']['val'] ?? '0' }}</span>
                                     <span class="text-xs font-bold text-slate-500">Pemeriksaan</span>
                                 </div>
                             </div>
@@ -328,8 +332,8 @@
                             </div>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-                            <span>↗ {{ $statistics['total_pemeriksaan']['growth'] ?? '+14.2%' }}</span>
-                            <span class="text-slate-400 font-normal">{{ $statistics['total_pemeriksaan']['growth_note'] ?? 'dari bulan September 2025' }}</span>
+                            <span>↗ {{ $statistics['total_pemeriksaan']['growth'] ?? '0 pemeriksaan' }}</span>
+                            <span class="text-slate-400 font-normal truncate">{{ $statistics['total_pemeriksaan']['growth_note'] ?? '' }}</span>
                         </div>
                     </div>
 
@@ -339,7 +343,7 @@
                             <div>
                                 <p class="text-[10px] font-black uppercase tracking-wider text-slate-500">TERJADWAL KONTROL</p>
                                 <div class="flex items-baseline gap-2 mt-2">
-                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $statistics['terjadwal_kontrol']['val'] ?? '38' }}</span>
+                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $statistics['terjadwal_kontrol']['val'] ?? '0' }}</span>
                                     <span class="text-xs font-bold text-slate-500">Ibu Hamil</span>
                                 </div>
                             </div>
@@ -350,7 +354,7 @@
                             </div>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-600 font-medium flex items-center gap-1.5 truncate">
-                            <span class="font-bold text-teal-700">{{ $statistics['terjadwal_kontrol']['sub'] ?? '7 Kunjungan' }}</span>
+                            <span class="font-bold text-teal-700">{{ $statistics['terjadwal_kontrol']['sub'] ?? '0 Kunjungan' }}</span>
                             <span class="text-slate-400 truncate">{{ $statistics['terjadwal_kontrol']['note'] ?? 'dijadwalkan dalam 3 hari ke depan' }}</span>
                         </div>
                     </div>
@@ -361,7 +365,7 @@
                             <div>
                                 <p class="text-[10px] font-black uppercase tracking-wider text-rose-600">PERLU INTERVENSI KEK</p>
                                 <div class="flex items-baseline gap-2 mt-2">
-                                    <span class="text-3xl font-black text-rose-600 tracking-tight">{{ $statistics['perlu_intervensi_kek']['val'] ?? '12' }}</span>
+                                    <span class="text-3xl font-black text-rose-600 tracking-tight">{{ $statistics['perlu_intervensi_kek']['val'] ?? '0' }}</span>
                                     <span class="text-xs font-bold text-slate-500">Pasien</span>
                                 </div>
                             </div>
@@ -383,7 +387,7 @@
                             <div>
                                 <p class="text-[10px] font-black uppercase tracking-wider text-red-600">PERHATIAN ANEMIA</p>
                                 <div class="flex items-baseline gap-2 mt-2">
-                                    <span class="text-3xl font-black text-red-600 tracking-tight">{{ $statistics['perhatian_anemia']['val'] ?? '9' }}</span>
+                                    <span class="text-3xl font-black text-red-600 tracking-tight">{{ $statistics['perhatian_anemia']['val'] ?? '0' }}</span>
                                     <span class="text-xs font-bold text-slate-500">Pasien</span>
                                 </div>
                             </div>
@@ -424,41 +428,37 @@
                         <!-- Dropdown Filters (Custom Dropdown: Hover Warna Biru Muda) -->
                         <div class="flex items-center gap-2 overflow-visible pb-1 lg:pb-0">
                             <!-- 1. Dropdown Bulan -->
+                            @php
+                                \Carbon\Carbon::setLocale('id');
+                                $_now = \Carbon\Carbon::now();
+                                $bulanOptions = $bulanOptions ?? [
+                                    ['val' => 'all', 'label' => 'Semua Bulan'],
+                                    ['val' => $_now->format('Y-m'), 'label' => 'Bulan Ini: ' . $_now->translatedFormat('F Y')],
+                                    ['val' => $_now->copy()->subMonth()->format('Y-m'), 'label' => $_now->copy()->subMonth()->translatedFormat('F Y')],
+                                    ['val' => $_now->copy()->subMonths(2)->format('Y-m'), 'label' => $_now->copy()->subMonths(2)->translatedFormat('F Y')],
+                                ];
+                                $activeBulanVal = $bulanFilter ?? request('bulan', 'all');
+                                $activeBulanLabel = collect($bulanOptions)->firstWhere('val', $activeBulanVal)['label'] ?? 'Semua Bulan';
+                            @endphp
                             <div class="relative shrink-0 custom-dropdown" id="dropdownBulanWrapper">
-                                <input type="hidden" name="bulan" id="inputFilterBulan" value="{{ request('bulan', '10') }}">
+                                <input type="hidden" name="bulan" id="inputFilterBulan" value="{{ $activeBulanVal }}">
                                 <button
                                     type="button"
                                     onclick="toggleCustomDropdown('dropdownBulanMenu', event)"
                                     class="flex items-center justify-between gap-2.5 pl-3 pr-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-hidden focus:border-sky-500 transition cursor-pointer"
                                     id="dropdownBulanBtn"
                                 >
-                                    <span id="dropdownBulanLabel">
-                                        @if(request('bulan') == '11') November 2025
-                                        @elseif(request('bulan') == '09') September 2025
-                                        @elseif(request('bulan') == 'all') Semua Bulan
-                                        @else Bulan Ini: Oktober 2025
-                                        @endif
-                                    </span>
+                                    <span id="dropdownBulanLabel">{{ $activeBulanLabel }}</span>
                                     <svg class="w-3.5 h-3.5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                                 </button>
                                 
-                                <div id="dropdownBulanMenu" class="hidden absolute left-0 top-full mt-1.5 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 p-1.5 z-50 animate-scale-up space-y-0.5">
-                                    <div onclick="pilihCustomDropdown('inputFilterBulan', '10', 'Bulan Ini: Oktober 2025', 'dropdownBulanLabel', true)" class="custom-dropdown-option px-3 py-2 text-xs font-semibold rounded-xl cursor-pointer transition flex items-center justify-between {{ request('bulan', '10') == '10' ? 'is-selected' : 'text-slate-700' }}">
-                                        <span>Bulan Ini: Oktober 2025</span>
-                                        @if(request('bulan', '10') == '10')<span class="text-sky-600 font-bold">✓</span>@endif
-                                    </div>
-                                    <div onclick="pilihCustomDropdown('inputFilterBulan', '11', 'November 2025', 'dropdownBulanLabel', true)" class="custom-dropdown-option px-3 py-2 text-xs font-semibold rounded-xl cursor-pointer transition flex items-center justify-between {{ request('bulan') == '11' ? 'is-selected' : 'text-slate-700' }}">
-                                        <span>November 2025</span>
-                                        @if(request('bulan') == '11')<span class="text-sky-600 font-bold">✓</span>@endif
-                                    </div>
-                                    <div onclick="pilihCustomDropdown('inputFilterBulan', '09', 'September 2025', 'dropdownBulanLabel', true)" class="custom-dropdown-option px-3 py-2 text-xs font-semibold rounded-xl cursor-pointer transition flex items-center justify-between {{ request('bulan') == '09' ? 'is-selected' : 'text-slate-700' }}">
-                                        <span>September 2025</span>
-                                        @if(request('bulan') == '09')<span class="text-sky-600 font-bold">✓</span>@endif
-                                    </div>
-                                    <div onclick="pilihCustomDropdown('inputFilterBulan', 'all', 'Semua Bulan', 'dropdownBulanLabel', true)" class="custom-dropdown-option px-3 py-2 text-xs font-semibold rounded-xl cursor-pointer transition flex items-center justify-between {{ request('bulan') == 'all' ? 'is-selected' : 'text-slate-700' }}">
-                                        <span>Semua Bulan</span>
-                                        @if(request('bulan') == 'all')<span class="text-sky-600 font-bold">✓</span>@endif
-                                    </div>
+                                <div id="dropdownBulanMenu" class="hidden absolute left-0 top-full mt-1.5 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 p-1.5 z-50 animate-scale-up space-y-0.5">
+                                    @foreach($bulanOptions as $bOpt)
+                                        <div onclick="pilihCustomDropdown('inputFilterBulan', '{{ $bOpt['val'] }}', '{{ addslashes($bOpt['label']) }}', 'dropdownBulanLabel', true)" class="custom-dropdown-option px-3 py-2 text-xs font-semibold rounded-xl cursor-pointer transition flex items-center justify-between {{ $activeBulanVal === $bOpt['val'] ? 'is-selected' : 'text-slate-700' }}">
+                                            <span>{{ $bOpt['label'] }}</span>
+                                            @if($activeBulanVal === $bOpt['val'])<span class="text-sky-600 font-bold">✓</span>@endif
+                                        </div>
+                                    @endforeach
                                 </div>
                             </div>
 
@@ -616,35 +616,32 @@
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[10.5px] font-black uppercase tracking-wider text-slate-500">
-                                    <th class="py-3.5 px-4 sm:px-6">NAMA IBU HAMIL &amp; GRAVIDA</th>
-                                    <th class="py-3.5 px-4">TGL PERIKSA</th>
-                                    <th class="py-3.5 px-4">GESTASI</th>
-                                    <th class="py-3.5 px-4">BB / PERUBAHAN</th>
-                                    <th class="py-3.5 px-4">TEKANAN DARAH</th>
-                                    <th class="py-3.5 px-4">LILA</th>
-                                    <th class="py-3.5 px-4">HB</th>
+                                    <th class="py-3.5 px-4 sm:px-6">NAMA IBU HAMIL &amp; IDENTITAS</th>
+                                    <th class="py-3.5 px-4">PEMERIKSAAN TERAKHIR</th>
+                                    <th class="py-3.5 px-4">RIWAYAT KUNJUNGAN</th>
+                                    <th class="py-3.5 px-4">STATUS KLINIS TERAKHIR</th>
                                     <th class="py-3.5 px-4 text-center">AKSI</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
-                                @forelse($pemeriksaans as $item)
+                                @forelse($pasienGroups as $group)
                                 @php
-                                    $ibu = $item->ibu;
-                                    $kehamilan = $item->kehamilan;
+                                    $item = $group['latest'];
+                                    $ibu = $group['ibu'];
+                                    $kehamilan = $group['kehamilan'];
                                     $gestasiBadge = $item->gestasi_badge;
                                     $lilaRisk = $item->lila_risk;
                                     $hbRisk = $item->hb_risk;
                                     $inisial = $ibu ? $ibu->inisial : 'IH';
-                                    
-                                    // Deteksi tingkat risiko klinis per baris
+                                    $kehamilanId = $group['kehamilan_id'];
+
                                     $hasHighRisk = $lilaRisk['status'] === 'kek_berat' || $hbRisk['status'] === 'anemia_berat' || $item->status_tekanan_darah === 'hipertensi';
                                     $hasMediumRisk = $lilaRisk['is_kek'] || $hbRisk['is_anemia'] || $item->status_tekanan_darah === 'pra_hipertensi';
-                                    
-                                    $rowRiskClass = $hasHighRisk 
-                                        ? 'border-l-4 border-l-red-500 bg-red-50/20' 
+
+                                    $rowRiskClass = $hasHighRisk
+                                        ? 'border-l-4 border-l-red-500 bg-red-50/20'
                                         : ($hasMediumRisk ? 'border-l-4 border-l-rose-400 bg-rose-50/10' : 'border-l-4 border-l-transparent');
 
-                                    // Variasi warna inisial avatar
                                     $colorMap = [
                                         'RS' => 'bg-sky-100 text-sky-700',
                                         'DS' => 'bg-rose-100 text-rose-700',
@@ -655,8 +652,9 @@
                                     ];
                                     $avatarClass = $colorMap[$inisial] ?? 'bg-sky-100 text-sky-700';
                                 @endphp
-                                <tr class="hover:bg-slate-50/70 transition {{ $rowRiskClass }}">
-                                    <!-- Nama Ibu Hamil & Gravida -->
+                                {{-- ROW PASIEN (Klik untuk membuka halaman riwayat pemeriksaan) --}}
+                                <tr onclick="window.location='{{ route('admin.pemeriksaan.riwayat', $kehamilanId) }}'" class="hover:bg-sky-50/50 transition cursor-pointer {{ $rowRiskClass }}">
+                                    <!-- Nama Ibu Hamil -->
                                     <td class="py-4 px-4 sm:px-6">
                                         <div class="flex items-center gap-3">
                                             <div class="w-9 h-9 rounded-full {{ $avatarClass }} font-bold text-xs flex items-center justify-center shrink-0 uppercase shadow-2xs">
@@ -664,205 +662,84 @@
                                             </div>
                                             <div>
                                                 <div class="flex items-center gap-2 flex-wrap">
-                                                    <span class="font-bold text-slate-900 text-xs">{{ $ibu ? $ibu->name : 'Ny. Pasien' }}</span>
+                                                    <a href="{{ route('admin.pemeriksaan.riwayat', $kehamilanId) }}" onclick="event.stopPropagation()" class="font-extrabold text-slate-900 hover:text-[#0284c7] text-xs transition">
+                                                        {{ $ibu ? $ibu->name : 'Ibu Hamil' }}
+                                                    </a>
                                                     <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[9.5px] border border-slate-200">
                                                         {{ $kehamilan ? ($kehamilan->gravida ?: 'G1P0A0') : 'G1P0A0' }}
                                                     </span>
-                                                    @if($lilaRisk['is_kek'] && $hbRisk['is_anemia'])
-                                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black bg-red-100 text-red-800 border border-red-300">
-                                                            🚨 KEK &amp; Anemia
-                                                        </span>
-                                                    @elseif($lilaRisk['is_kek'])
-                                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
-                                                            ⚠️ Risiko KEK
-                                                        </span>
-                                                    @elseif($hbRisk['is_anemia'])
-                                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-red-100 text-red-800 border border-red-200">
-                                                            ⚠️ Anemia
-                                                        </span>
-                                                    @endif
                                                 </div>
-                                                <div class="flex items-center justify-between gap-2 mt-0.5">
-                                                    <p class="text-[11px] text-slate-400">
-                                                        NIK: {{ $ibu && $ibu->nik ? $ibu->nik : '3171025508920001' }} • {{ $ibu && $ibu->usia_tahun ? $ibu->usia_tahun . ' thn' : '30 thn' }}
-                                                    </p>
-                                                    <a href="{{ route('admin.pemeriksaan.index', ['kehamilan_id' => $item->kehamilan_id]) }}" class="text-[10px] font-bold text-sky-600 hover:text-sky-800 transition inline-flex items-center gap-0.5 hover:underline" title="Telusuri seluruh riwayat pemeriksaan kehamilan ibu ini">
-                                                        <span>Riwayat</span> &rarr;
-                                                    </a>
-                                                </div>
+                                                <p class="text-[11px] text-slate-400 mt-0.5">
+                                                    NIK: {{ $ibu && $ibu->nik ? $ibu->nik : '-' }} • {{ $ibu && $ibu->usia_tahun ? $ibu->usia_tahun . ' thn' : '-' }}
+                                                </p>
                                             </div>
                                         </div>
                                     </td>
 
-                                    <!-- Tanggal Periksa -->
+                                    <!-- Pemeriksaan Terakhir -->
                                     <td class="py-4 px-4 whitespace-nowrap">
                                         <div class="font-bold text-slate-800 text-xs">
                                             {{ \Carbon\Carbon::parse($item->tgl_periksa)->translatedFormat('d M Y') }}
                                         </div>
-                                        <div class="text-[10.5px] text-slate-400 mt-0.5">
-                                            {{ $item->jam_periksa ?: '09:30' }} WIB
+                                        <div class="text-[10.5px] font-semibold text-sky-700 mt-0.5">
+                                            {{ $item->faskes_label }}
                                         </div>
                                     </td>
 
-                                    <!-- Gestasi -->
-                                    <td class="py-4 px-4 whitespace-nowrap">
-                                        <div class="font-bold text-sky-700 text-xs">
-                                            {{ $gestasiBadge['minggu'] }}
-                                        </div>
-                                        <div class="mt-0.5">
-                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $gestasiBadge['badge'] }}">
-                                                {{ $gestasiBadge['label'] }}
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <!-- BB / Perubahan -->
-                                    <td class="py-4 px-4 whitespace-nowrap">
-                                        <div class="font-bold text-slate-800 text-xs">
-                                            {{ number_format($item->berat_badan, 1) }} kg
-                                        </div>
-                                        @if($item->perubahan_bb_formatted)
-                                        <div class="text-[10.5px] font-semibold mt-0.5 {{ str_contains($item->perubahan_bb_formatted, '↓') ? 'text-rose-600' : 'text-emerald-600' }}">
-                                            {{ $item->perubahan_bb_formatted }}
-                                        </div>
-                                        @else
-                                        <div class="text-[10px] text-slate-400 mt-0.5">Basis pertama</div>
+                                    <!-- Jumlah Riwayat -->
+                                    <td class="py-4 px-4">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-[#0284c7] border border-sky-200 text-[11px] font-bold">
+                                            {{ $group['total_kunjungan'] }} Pemeriksaan
+                                        </span>
+                                        @if($group['posyandu_list']->count() > 0)
+                                            <p class="text-[10.5px] text-slate-500 mt-1 truncate max-w-[220px]">
+                                                {{ $group['posyandu_list']->implode(', ') }}
+                                            </p>
                                         @endif
                                     </td>
 
-                                    <!-- Tekanan Darah -->
+                                    <!-- Status Klinis Terakhir -->
                                     <td class="py-4 px-4 whitespace-nowrap">
-                                        <div class="font-bold text-xs {{ in_array($item->status_tekanan_darah, ['pra_hipertensi', 'hipertensi']) ? 'text-red-600' : 'text-slate-800' }}">
-                                            {{ $item->tekanan_darah }} <span class="font-normal text-[10px] text-slate-400">mmHg</span>
-                                        </div>
-                                        <div class="text-[10.5px] font-semibold mt-0.5">
-                                            @if($item->status_tekanan_darah === 'hipertensi')
-                                                <span class="text-red-700 font-extrabold">• Hipertensi</span>
-                                            @elseif($item->status_tekanan_darah === 'pra_hipertensi')
-                                                <span class="text-rose-600 font-bold">• Pra-Hipertensi</span>
-                                            @elseif($item->status_tekanan_darah === 'optimal')
-                                                <span class="text-emerald-700 font-bold">• Optimal</span>
-                                            @elseif($item->status_tekanan_darah === 'normal_rendah')
-                                                <span class="text-slate-500">Normal Rendah</span>
-                                            @else
-                                                <span class="text-slate-500">Normal</span>
-                                            @endif
-                                        </div>
+                                        @if($lilaRisk['is_kek'] || $hbRisk['is_anemia'] || $item->status_tekanan_darah === 'hipertensi')
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                                ⚠️ {{ $item->kesimpulan_risiko ?: 'Perlu Pantauan' }}
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                ✓ Normal • {{ $gestasiBadge['minggu'] }}
+                                            </span>
+                                        @endif
                                     </td>
 
-                                    <!-- LiLA (Penanda Risiko KEK Standar Kemenkes RI: LiLA < 23.5 cm) -->
-                                    <td class="py-4 px-4 whitespace-nowrap">
-                                        <div class="flex items-center gap-1.5 font-bold text-xs {{ $lilaRisk['is_kek'] ? 'text-rose-700' : 'text-slate-800' }}">
-                                            <span>{{ number_format($item->lila, 1) }} cm</span>
-                                            @if($lilaRisk['is_kek'])
-                                                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black" title="{{ $lilaRisk['kategori'] }}: Selisih -{{ $lilaRisk['selisih'] }} cm dari standar batas Kemenkes 23.5 cm">!</span>
-                                            @endif
-                                        </div>
-                                        <div class="mt-1">
-                                            @if($item->lila < 21.0)
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-red-100 text-red-800 border border-red-300 shadow-2xs">
-                                                    🚨 KEK Berat (-{{ $lilaRisk['selisih'] }} cm)
-                                                </span>
-                                            @elseif($lilaRisk['is_kek'])
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                                    ⚠️ Risiko KEK (-{{ $lilaRisk['selisih'] }} cm)
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                    ✓ &ge; 23.5 cm (Aman)
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </td>
-
-                                    <!-- Hb (Penanda Risiko Anemia Gestasional Standar WHO/Kemenkes RI) -->
-                                    <td class="py-4 px-4 whitespace-nowrap">
-                                        <div class="flex items-center gap-1.5 font-bold text-xs {{ $hbRisk['is_anemia'] ? 'text-red-700' : 'text-slate-800' }}">
-                                            <span>{{ $item->hb ? number_format($item->hb, 1) . ' g/dL' : '-' }}</span>
-                                            @if($hbRisk['is_anemia'])
-                                                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-100 text-red-700 text-[10px] font-black" title="{{ $hbRisk['kategori'] }}: Selisih -{{ $hbRisk['selisih'] }} g/dL dari ambang batas">!</span>
-                                            @endif
-                                        </div>
-                                        <div class="mt-1">
-                                            @if($hbRisk['status'] === 'anemia_berat')
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-black bg-red-100 text-red-800 border border-red-300 animate-pulse">
-                                                    🚨 Anemia Berat (&lt;7)
-                                                </span>
-                                            @elseif($hbRisk['status'] === 'anemia_sedang')
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-red-50 text-red-700 border border-red-200">
-                                                    ⚠️ Anemia Sedang
-                                                </span>
-                                            @elseif($hbRisk['status'] === 'anemia_ringan')
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                                    ⚠️ Anemia Ringan
-                                                </span>
-                                            @elseif($hbRisk['status'] === 'belum_diperiksa')
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                                                    - Belum Periksa
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                    ✓ Normal (&ge;{{ number_format($hbRisk['threshold'], 1) }})
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </td>
-
-                                    <!-- Aksi / Hapus / Detail -->
+                                    <!-- Aksi: Buka Halaman Riwayat -->
                                     <td class="py-4 px-4 text-center whitespace-nowrap">
-                                        <div class="inline-flex items-center gap-1.5">
-                                            <!-- Tombol Lihat Detail (Biru Langit Aktif) -->
-                                            <button
-                                                type="button"
-                                                onclick="lihatDetail({{ json_encode($item) }})"
-                                                class="w-8 h-8 rounded-xl bg-sky-50 text-[#0284c7] border border-sky-200 hover:bg-[#0284c7] hover:text-white hover:border-[#0284c7] hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0"
-                                                title="Lihat Detail Pemeriksaan & Deteksi Risiko"
-                                            >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                                </svg>
-                                            </button>
-
-                                            <!-- Tombol Edit (Kuning Amber Aktif - PBI-015: Kelola Pemeriksaan) -->
-                                            <button
-                                                type="button"
-                                                onclick="bukaModalEdit({{ json_encode($item) }})"
-                                                class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-500 hover:text-white hover:border-amber-500 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0"
-                                                title="Edit Rekam Pemeriksaan"
-                                            >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                                </svg>
-                                            </button>
-
-                                            <!-- Tombol Hapus (Merah Mawar Aktif - Buka Modal Konfirmasi) -->
-                                            <button
-                                                type="button"
-                                                onclick="konfirmasiHapus('{{ route('admin.pemeriksaan.destroy', $item->id) }}', '{{ addslashes($ibu ? $ibu->name : 'Ibu Hamil') }}')"
-                                                class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white hover:border-rose-600 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0"
-                                                title="Hapus Rekam Pemeriksaan"
-                                            >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                </svg>
-                                            </button>
-                                        </div>
+                                        <a
+                                            href="{{ route('admin.pemeriksaan.riwayat', $kehamilanId) }}"
+                                            onclick="event.stopPropagation()"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 text-[#0284c7] border border-sky-200 hover:bg-[#0284c7] hover:text-white transition text-xs font-bold cursor-pointer"
+                                        >
+                                            <span>Lihat Riwayat</span>
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                            </svg>
+                                        </a>
                                     </td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="8" class="py-12 px-4 text-center">
+                                    <td colspan="5" class="py-12 px-4 text-center">
                                         <div class="max-w-sm mx-auto text-center space-y-2">
                                             <div class="w-12 h-12 rounded-full bg-sky-50 text-sky-600 mx-auto flex items-center justify-center font-bold">
                                                 🩺
                                             </div>
                                             <h3 class="text-sm font-bold text-slate-800">Belum Ada Rekam Pemeriksaan Kehamilan</h3>
                                             <p class="text-xs text-slate-500">Mulai catat antropometri dan rekam medis ibu hamil pertama Anda sekarang.</p>
-                                            <button type="button" onclick="openTambahModal()" class="mt-2 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-xs transition">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                                <span>Tambah Pemeriksaan</span>
-                                            </button>
+                                            @if(!$isSuperAdmin)
+                                                <button type="button" onclick="openTambahModal()" class="mt-2 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-xs transition">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                                    <span>Tambah Pemeriksaan</span>
+                                                </button>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -871,22 +748,18 @@
                         </table>
                     </div>
 
-                    <!-- Footer Paginasi Sesuai Mockup -->
+                    <!-- Footer Paginasi Riil -->
                     <div class="py-3 px-4 sm:px-6 bg-slate-50/70 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                         <div class="text-slate-500 font-medium">
-                            Menampilkan <span class="font-bold text-slate-800">{{ $pemeriksaans->firstItem() ?? 1 }}-{{ $pemeriksaans->lastItem() ?? count($pemeriksaans) }}</span> dari <span class="font-bold text-slate-800">{{ $pemeriksaans->total() ?? '142' }}</span> data pemeriksaan ANC
+                            Menampilkan <span class="font-bold text-slate-800">{{ $pasienGroups->firstItem() ?? 0 }}-{{ $pasienGroups->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-800">{{ $pasienGroups->total() }}</span> ibu hamil
                         </div>
 
                         <!-- Pagination Links -->
                         <div class="flex items-center gap-1">
-                            @if($pemeriksaans->hasPages())
-                                {{ $pemeriksaans->links() }}
-                            @else
+                            @if($pasienGroups->hasPages())
+                                {{ $pasienGroups->links() }}
+                            @elseif($pasienGroups->total() > 0)
                                 <span class="px-3 py-1.5 rounded-lg bg-[#0284c7] text-white font-bold text-xs">1</span>
-                                <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs">2</span>
-                                <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs">3</span>
-                                <span class="px-2 text-slate-400">...</span>
-                                <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs">24</span>
                             @endif
                         </div>
                     </div>
@@ -1360,7 +1233,7 @@
     <!-- =================================================================== -->
     <!-- 7B. MODAL EDIT REKAM PEMERIKSAAN KEHAMILAN (PBI-015)                -->
     <!-- =================================================================== -->
-    <div id="modalEditPemeriksaan" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div id="modalEditPemeriksaan" class="fixed inset-0 z-[60] overflow-y-auto hidden">
         <!-- Backdrop -->
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeEditModal()"></div>
 
@@ -1565,7 +1438,7 @@
     <!-- =================================================================== -->
     <!-- MODAL POPUP KONFIRMASI SIMPAN PERUBAHAN (PBI-015)                   -->
     <!-- =================================================================== -->
-    <div id="modalKonfirmasiEdit" class="fixed inset-0 z-[60] overflow-y-auto hidden items-center justify-center p-4">
+    <div id="modalKonfirmasiEdit" class="fixed inset-0 z-[70] overflow-y-auto hidden items-center justify-center p-4">
         <!-- Backdrop Blur -->
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeKonfirmasiEditModal()"></div>
 
@@ -1631,7 +1504,7 @@
     <!-- =================================================================== -->
     <!-- 8. MODAL DETAIL REKOMENDASI & DETEKSI RISIKO KLINIS (PBI-014)        -->
     <!-- =================================================================== -->
-    <div id="modalDetailPemeriksaan" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div id="modalDetailPemeriksaan" class="fixed inset-0 z-[60] overflow-y-auto hidden">
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeDetailModal()"></div>
         <div class="min-h-screen px-4 py-8 flex items-center justify-center">
             <div class="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl p-6 sm:p-7 border border-slate-100 z-10 space-y-4 animate-scale-up max-h-[92vh] overflow-y-auto custom-scrollbar">
@@ -1775,10 +1648,12 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </a>
                     <div class="flex items-center justify-end gap-2">
-                        <button type="button" id="detailBtnEdit" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                            <span>Edit Data</span>
-                        </button>
+                        @if(!$isSuperAdmin)
+                            <button type="button" id="detailBtnEdit" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                <span>Edit Data</span>
+                            </button>
+                        @endif
                         <button type="button" onclick="closeDetailModal()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition text-center">Tutup</button>
                     </div>
                 </div>
@@ -1859,7 +1734,7 @@
     <!-- =================================================================== -->
     <!-- MODAL POPUP KONFIRMASI HAPUS (PERSIS MOCKUP DENGAN ANIMASI CUTE)   -->
     <!-- =================================================================== -->
-    <div id="modalKonfirmasiHapus" class="fixed inset-0 z-50 overflow-y-auto hidden items-center justify-center p-4">
+    <div id="modalKonfirmasiHapus" class="fixed inset-0 z-[70] overflow-y-auto hidden items-center justify-center p-4">
         <!-- Backdrop Blur -->
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeHapusModal()"></div>
 
@@ -2253,6 +2128,7 @@
             document.getElementById('inputTglKontrol').value = `${yyyy}-${mm}-${dd}`;
         }
 
+
         // Modal Detail Pemeriksaan & Deteksi Risiko Klinis (PBI-014)
         function lihatDetail(data) {
             const ibu = data.ibu || {};
@@ -2389,19 +2265,30 @@
             document.getElementById('detailValDjj').innerText = data.djj ? `${data.djj} dpm` : '-';
 
             // 6. Catatan Klinis & Jadwal Kontrol
-            document.getElementById('detailNakesPemeriksa').innerText = `Pemeriksa: ${nakes.name || 'Tenaga Kesehatan'}`;
+            const faskesPemeriksa = data.faskes_label || data.faskes_pemeriksa || nakes.faskes_name || '';
+            const faskesSuffix = (faskesPemeriksa && faskesPemeriksa !== '-') ? ` (${faskesPemeriksa})` : '';
+            document.getElementById('detailNakesPemeriksa').innerText = `Pemeriksa: ${nakes.name || 'Tenaga Kesehatan'}${faskesSuffix}`;
             document.getElementById('detailCatatan').innerText = data.catatan_klinis || 'Tidak ada catatan klinis khusus.';
             
-            let tglKontrolFormatted = data.tgl_kontrol_berikutnya || 'Sesuai instruksi nakes';
+            let tglKontrolFormatted = 'Sesuai instruksi nakes';
             if (data.tgl_kontrol_berikutnya) {
                 try {
-                    const parts = data.tgl_kontrol_berikutnya.split('-');
+                    const rawDate = String(data.tgl_kontrol_berikutnya).substring(0, 10);
+                    const parts = rawDate.split('-');
                     if (parts.length === 3) {
-                        const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
-                        const options = { day: 'numeric', month: 'long', year: 'numeric' };
-                        tglKontrolFormatted = dateObj.toLocaleDateString('id-ID', options);
+                        const dateObj = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                        if (!isNaN(dateObj.getTime())) {
+                            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+                            tglKontrolFormatted = dateObj.toLocaleDateString('id-ID', options);
+                        } else {
+                            tglKontrolFormatted = data.tgl_kontrol_berikutnya;
+                        }
+                    } else {
+                        tglKontrolFormatted = data.tgl_kontrol_berikutnya;
                     }
-                } catch (e) {}
+                } catch (e) {
+                    tglKontrolFormatted = data.tgl_kontrol_berikutnya;
+                }
             }
             document.getElementById('detailJadwalKontrol').innerText = tglKontrolFormatted;
 
@@ -2418,10 +2305,16 @@
 
             const detailBtnEdit = document.getElementById('detailBtnEdit');
             if (detailBtnEdit) {
-                detailBtnEdit.onclick = function() {
-                    closeDetailModal();
-                    bukaModalEdit(data);
-                };
+                if (data.can_modify === true) {
+                    detailBtnEdit.classList.remove('hidden');
+                    detailBtnEdit.onclick = function() {
+                        closeDetailModal();
+                        bukaModalEdit(data);
+                    };
+                } else {
+                    detailBtnEdit.classList.add('hidden');
+                    detailBtnEdit.onclick = null;
+                }
             }
 
             document.getElementById('modalDetailPemeriksaan').classList.remove('hidden');
@@ -2439,6 +2332,9 @@
         let currentEditingPemeriksaan = null;
 
         function bukaModalEdit(data) {
+            @if($isSuperAdmin)
+                return;
+            @endif
             currentEditingPemeriksaan = data;
             const form = document.getElementById('formEditPemeriksaan');
             
@@ -2455,7 +2351,7 @@
             document.getElementById('editPasienNoKia').innerText = `No. KIA: ${ibu.no_kia || '-'}`;
 
             // Isi Nilai Formulir
-            document.getElementById('editTglPeriksa').value = data.tgl_periksa || '';
+            document.getElementById('editTglPeriksa').value = data.tgl_periksa ? String(data.tgl_periksa).substring(0, 10) : '';
             document.getElementById('editGestasi').value = data.usia_gestasi_minggu || '';
             document.getElementById('editBb').value = data.berat_badan || '';
             document.getElementById('editTd').value = data.tekanan_darah || '';
@@ -2464,7 +2360,7 @@
             document.getElementById('editTfu').value = data.tfu || '';
             document.getElementById('editDjj').value = data.djj || '';
             document.getElementById('editCatatan').value = data.catatan_klinis || '';
-            document.getElementById('editTglKontrol').value = data.tgl_kontrol_berikutnya || '';
+            document.getElementById('editTglKontrol').value = data.tgl_kontrol_berikutnya ? String(data.tgl_kontrol_berikutnya).substring(0, 10) : '';
 
             // Buka Modal
             const modal = document.getElementById('modalEditPemeriksaan');

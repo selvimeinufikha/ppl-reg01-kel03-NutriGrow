@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 @php
-    $adminName = $adminName ?? (Auth::check() ? Auth::user()->name : 'dr. Siti Nurhaliza, Sp.A');
-    $adminEmail = $adminEmail ?? (Auth::check() ? Auth::user()->email : 'admin@nutrigrow.id');
-    $adminRole = $adminRole ?? (Auth::check() && Auth::user()->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes');
-    $faskesName = $faskesName ?? (Auth::check() && Auth::user()->faskes_name ? Auth::user()->faskes_name : 'Posyandu Mawar 1 & Puskesmas Sejahtera');
-    $nipStr = $nipStr ?? (Auth::check() && Auth::user()->nip_str ? Auth::user()->nip_str : 'STR-19880412-2023-019');
+    $user = Auth::user();
+    $isSuperAdmin = $user && method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
+    $adminName = $adminName ?? ($user ? $user->name : 'dr. Siti Nurhaliza, Sp.A');
+    $adminEmail = $adminEmail ?? ($user ? $user->email : 'admin@nutrigrow.id');
+    $adminRole = $adminRole ?? ($isSuperAdmin ? 'Super Administrator' : ($user && $user->role === 'nakes' ? 'Tenaga Kesehatan (Bidan/Dokter)' : 'Administrator Faskes'));
+    $faskesName = $faskesName ?? ($user && $user->faskes_name ? $user->faskes_name : 'Posyandu Mawar 1 & Puskesmas Sejahtera');
+    $nipStr = $nipStr ?? ($user && $user->nip_str ? $user->nip_str : 'STR-19880412-2023-019');
     \Carbon\Carbon::setLocale('id');
     $tanggalHariIni = $tanggalHariIni ?? \Carbon\Carbon::now()->translatedFormat('l, j F Y');
     $errors = $errors ?? new \Illuminate\Support\ViewErrorBag();
 
     $tab = $tab ?? request('tab', 'semua');
     $search = request('search', '');
-    $bulanFilter = request('bulan', '2025-10');
-    $posyanduFilter = request('posyandu', 'all');
+    $bulanFilter = $bulanFilter ?? request('bulan', 'all');
+    $posyanduFilter = $posyanduFilter ?? request('posyandu', 'all');
 
     $successMsg = session('success') ?? session('deleted') ?? session('success_message') ?? '';
     $isHapus = session('action') === 'delete' || session('deleted') || ($successMsg && str_contains(strtolower($successMsg), 'hapus'));
@@ -257,18 +259,20 @@
                             <span>Unduh Rekap Balita (XLS)</span>
                         </a>
 
-                        <!-- + Tambah Pengukuran Button (Biru Laut dengan icon lingkaran plus) -->
-                        <button
-                            type="button"
-                            onclick="openTambahModal()"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold transition shadow-sm hover:shadow cursor-pointer"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/>
-                            </svg>
-                            <span>Tambah Pengukuran</span>
-                        </button>
+                        <!-- + Tambah Pengukuran Button (Khusus Nakes) / Mode Lihat Super Admin -->
+                        @if(!$isSuperAdmin)
+                            <button
+                                type="button"
+                                onclick="openTambahModal()"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold transition shadow-sm hover:shadow cursor-pointer"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/>
+                                </svg>
+                                <span>Tambah Pengukuran</span>
+                            </button>
+                        @endif
                     </div>
                 </div>
 
@@ -282,7 +286,7 @@
                             <div>
                                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL PENGUKURAN BULAN INI</p>
                                 <div class="flex items-baseline gap-1.5 mt-2">
-                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['total_bulan_ini'] ?? '1.116' }}</span>
+                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['total_bulan_ini'] ?? '0' }}</span>
                                     <span class="text-xs font-semibold text-slate-500">Balita</span>
                                 </div>
                             </div>
@@ -293,11 +297,11 @@
                             </div>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-500">
-                            <span class="text-sky-600 font-bold flex items-center gap-0.5">
+                            <span class="text-sky-600 font-bold flex items-center gap-0.5 shrink-0">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                                +8.4%
+                                {{ $metrics['growth_text'] ?? '0 pengukuran' }}
                             </span>
-                            <span>dari bulan September 2025</span>
+                            <span class="truncate">{{ $metrics['growth_note'] ?? '' }}</span>
                         </div>
                     </div>
 
@@ -305,9 +309,9 @@
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between hover:shadow-md transition">
                         <div class="flex items-start justify-between">
                             <div>
-                                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">JADWAL TIMBANG POSYANDU</p>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">BELUM DIUKUR BULAN INI</p>
                                 <div class="flex items-baseline gap-1.5 mt-2">
-                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['jadwal_posyandu'] ?? '42' }}</span>
+                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['jadwal_posyandu'] ?? '0' }}</span>
                                     <span class="text-xs font-semibold text-slate-500">Balita</span>
                                 </div>
                             </div>
@@ -320,10 +324,10 @@
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-500">
                             <span class="font-bold text-slate-700 flex items-center gap-1">
                                 <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/></svg>
-                                Dalam 7 hari ke depan
+                                Total {{ $totalAnakDipantau ?? 0 }} anak terdaftar
                             </span>
                             <span>&bull;</span>
-                            <span>12 Posyandu binaan</span>
+                            <span>{{ $metrics['posyandu_count'] ?? 0 }} Posyandu aktif</span>
                         </div>
                     </div>
 
@@ -333,8 +337,8 @@
                             <div>
                                 <p class="text-[10px] font-black text-[#e11d48] uppercase tracking-wider">PERHATIAN STUNTING (TB/U &lt; -2 SD)</p>
                                 <div class="flex items-baseline gap-1.5 mt-2">
-                                    <span class="text-3xl font-black text-[#e11d48] tracking-tight">{{ $metrics['perhatian_stunting'] ?? '48' }}</span>
-                                    <span class="text-xs font-semibold text-slate-500">Anak</span>
+                                    <span class="text-3xl font-black text-[#e11d48] tracking-tight">{{ $metrics['perhatian_stunting'] ?? '0' }}</span>
+                                    <span class="text-xs font-semibold text-slate-500">Rekaman</span>
                                 </div>
                             </div>
                             <div class="w-10 h-10 rounded-2xl bg-rose-50 text-[#e11d48] flex items-center justify-center shrink-0">
@@ -346,7 +350,7 @@
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-500">
                             <span class="font-bold text-[#e11d48] flex items-center gap-1">
                                 <span class="w-2 h-2 rounded-full bg-[#e11d48]"></span>
-                                4.3% prevalensi wilayah
+                                {{ $metrics['stunting_prevalensi'] ?? '0%' }} prevalensi data
                             </span>
                             <span>&bull;</span>
                             <span>Rujukan Sp.A/PKMK</span>
@@ -359,8 +363,8 @@
                             <div>
                                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">GIZI KURANG &amp; FALTERING</p>
                                 <div class="flex items-baseline gap-1.5 mt-2">
-                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['gizi_kurang_faltering'] ?? '34' }}</span>
-                                    <span class="text-xs font-semibold text-slate-500">Anak</span>
+                                    <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $metrics['gizi_kurang_faltering'] ?? '0' }}</span>
+                                    <span class="text-xs font-semibold text-slate-500">Rekaman</span>
                                 </div>
                             </div>
                             <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -372,7 +376,7 @@
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-500">
                             <span class="font-bold text-amber-700 flex items-center gap-1">
                                 <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/></svg>
-                                BB Tidak Naik 2x
+                                BB Tidak Naik / Kurang
                             </span>
                             <span>&bull;</span>
                             <span>Konseling &amp; PMT</span>
@@ -406,6 +410,16 @@
                         </div>
 
                         <!-- 2. Dropdown Bulan Ini -->
+                        @php
+                            \Carbon\Carbon::setLocale('id');
+                            $_nowChild = \Carbon\Carbon::now();
+                            $bulanOptions = $bulanOptions ?? [
+                                ['val' => 'all', 'label' => 'Semua Periode'],
+                                ['val' => $_nowChild->format('Y-m'), 'label' => 'Bulan Ini: ' . $_nowChild->translatedFormat('F Y')],
+                                ['val' => $_nowChild->copy()->subMonth()->format('Y-m'), 'label' => 'Bulan Lalu: ' . $_nowChild->copy()->subMonth()->translatedFormat('F Y')],
+                            ];
+                            $posyanduList = $posyanduList ?? collect();
+                        @endphp
                         <div class="relative md:col-span-3">
                             <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -417,10 +431,9 @@
                                 onchange="this.form.submit()"
                                 class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200/90 bg-white text-xs font-semibold text-slate-700 focus:outline-hidden focus:border-sky-500 shadow-2xs cursor-pointer appearance-none"
                             >
-                                <option value="2025-10" {{ $bulanFilter === '2025-10' ? 'selected' : '' }}>Bulan Ini: Oktober 2025</option>
-                                <option value="2025-09" {{ $bulanFilter === '2025-09' ? 'selected' : '' }}>Bulan Lalu: September 2025</option>
-                                <option value="2025-11" {{ $bulanFilter === '2025-11' ? 'selected' : '' }}>Bulan Depan: November 2025</option>
-                                <option value="all" {{ $bulanFilter === 'all' ? 'selected' : '' }}>Semua Periode</option>
+                                @foreach($bulanOptions as $bOpt)
+                                    <option value="{{ $bOpt['val'] }}" {{ $bulanFilter === $bOpt['val'] ? 'selected' : '' }}>{{ $bOpt['label'] }}</option>
+                                @endforeach
                             </select>
                             <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -439,10 +452,12 @@
                                 onchange="this.form.submit()"
                                 class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200/90 bg-white text-xs font-semibold text-slate-700 focus:outline-hidden focus:border-sky-500 shadow-2xs cursor-pointer appearance-none"
                             >
-                                <option value="all" {{ $posyanduFilter === 'all' ? 'selected' : '' }}>Semua Posyandu (12 Wilayah)</option>
-                                <option value="melati" {{ $posyanduFilter === 'melati' ? 'selected' : '' }}>Posyandu Melati 01-04 (Tebet Timur)</option>
-                                <option value="mawar" {{ $posyanduFilter === 'mawar' ? 'selected' : '' }}>Posyandu Mawar 01-04 (Menteng Dalam)</option>
-                                <option value="anggrek" {{ $posyanduFilter === 'anggrek' ? 'selected' : '' }}>Posyandu Anggrek 01-04 (Kebon Baru)</option>
+                                <option value="all" {{ $posyanduFilter === 'all' ? 'selected' : '' }}>Semua Posyandu ({{ $posyanduList->count() }} Unit)</option>
+                                @foreach($posyanduList as $pos)
+                                    <option value="{{ $pos->nama_fasilitas }}" {{ $posyanduFilter === $pos->nama_fasilitas ? 'selected' : '' }}>
+                                        {{ $pos->nama_fasilitas }}{{ $pos->wilayah ? ' (' . $pos->wilayah . ')' : '' }}
+                                    </option>
+                                @endforeach
                             </select>
                             <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -463,7 +478,7 @@
                         </div>
                     </form>
 
-                    <!-- Filter Pills Kategori Sesuai Gambar Mockup -->
+                    <!-- Filter Pills Kategori Riil -->
                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
                         <!-- Pill 1: Semua Anak -->
                         <button
@@ -471,7 +486,7 @@
                             onclick="setCategoryTab('semua')"
                             class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition cursor-pointer {{ $tab === 'semua' ? 'bg-[#0284c7] text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}"
                         >
-                            Semua Anak <span class="{{ $tab === 'semua' ? 'text-sky-100' : 'text-slate-400' }} ml-1">1.116</span>
+                            Semua Anak <span class="{{ $tab === 'semua' ? 'text-sky-100' : 'text-slate-400' }} ml-1">{{ $metrics['count_semua'] ?? 0 }}</span>
                         </button>
 
                         <!-- Pill 2: Gizi Baik (Normal) -->
@@ -482,7 +497,7 @@
                         >
                             <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                             <span>Gizi Baik (Normal)</span>
-                            <span class="{{ $tab === 'normal' ? 'text-sky-100' : 'text-slate-400' }} font-medium">(988)</span>
+                            <span class="{{ $tab === 'normal' ? 'text-sky-100' : 'text-slate-400' }} font-medium">({{ $metrics['count_normal'] ?? 0 }})</span>
                         </button>
 
                         <!-- Pill 3: Risiko Stunting (TB/U < -2 SD) -->
@@ -493,7 +508,7 @@
                         >
                             <span class="w-2 h-2 rounded-full bg-[#e11d48] shrink-0"></span>
                             <span>Risiko Stunting (TB/U &lt; -2 SD)</span>
-                            <span class="{{ $tab === 'stunting' ? 'text-sky-100' : 'text-[#e11d48]' }} font-black">(48)</span>
+                            <span class="{{ $tab === 'stunting' ? 'text-sky-100' : 'text-[#e11d48]' }} font-black">({{ $metrics['count_stunting'] ?? 0 }})</span>
                         </button>
 
                         <!-- Pill 4: Weight Faltering (BB Tidak Naik) -->
@@ -504,7 +519,7 @@
                         >
                             <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
                             <span>Weight Faltering (BB Tidak Naik)</span>
-                            <span class="{{ $tab === 'faltering' ? 'text-sky-100' : 'text-amber-600' }} font-medium">(34)</span>
+                            <span class="{{ $tab === 'faltering' ? 'text-sky-100' : 'text-amber-600' }} font-medium">({{ $metrics['count_faltering'] ?? 0 }})</span>
                         </button>
 
                         <!-- Pill 5: Gizi Kurang / Wasting -->
@@ -515,7 +530,7 @@
                         >
                             <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
                             <span>Gizi Kurang / Wasting</span>
-                            <span class="{{ $tab === 'kurang' ? 'text-sky-100' : 'text-slate-400' }} font-medium">(29)</span>
+                            <span class="{{ $tab === 'kurang' ? 'text-sky-100' : 'text-slate-400' }} font-medium">({{ $metrics['count_kurang'] ?? 0 }})</span>
                         </button>
 
                         <!-- Pill 6: Gizi Lebih / Obesitas -->
@@ -526,7 +541,7 @@
                         >
                             <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
                             <span>Gizi Lebih / Obesitas</span>
-                            <span class="{{ $tab === 'lebih' ? 'text-sky-100' : 'text-slate-400' }} font-medium">(17)</span>
+                            <span class="{{ $tab === 'lebih' ? 'text-sky-100' : 'text-slate-400' }} font-medium">({{ $metrics['count_lebih'] ?? 0 }})</span>
                         </button>
                     </div>
                 </div>
@@ -540,47 +555,36 @@
                             <thead>
                                 <tr class="border-b border-slate-100 bg-slate-50/50 text-[10.5px] uppercase font-bold text-slate-400 tracking-wider">
                                     <th class="py-4 px-5">NAMA ANAK &amp; DATA ORANG TUA</th>
-                                    <th class="py-4 px-5">TGL LAHIR &amp; UKUR</th>
-                                    <th class="py-4 px-5">USIA UKUR</th>
-                                    <th class="py-4 px-5">BERAT BADAN (BB)</th>
-                                    <th class="py-4 px-5">TINGGI/PANJANG (TB/PB)</th>
-                                    <th class="py-4 px-5">LINGKAR KEPALA</th>
+                                    <th class="py-4 px-5">PENGUKURAN TERAKHIR</th>
+                                    <th class="py-4 px-5">RIWAYAT PENGUKURAN</th>
+                                    <th class="py-4 px-5">STATUS GIZI TERAKHIR</th>
                                     <th class="py-4 px-4 text-center">AKSI</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
-                                @forelse($riwayats as $row)
+                                @forelse($anakGroups as $group)
                                     @php
-                                        $anak = $row->anak;
+                                        $row = $group['latest'];
+                                        $anak = $group['anak'];
+                                        $anakId = $group['anak_id'];
                                         $ibu = $anak ? $anak->user : null;
                                         $namaAnak = $anak ? $anak->nama : 'Anak';
                                         $gender = $anak ? $anak->jenis_kelamin : 'Laki-Laki';
                                         $isMale = strtolower($gender) === 'laki-laki' || $gender === 'L';
                                         $nik = $anak ? ($anak->nik ?? '-') : '-';
-                                        $namaIbu = $ibu ? $ibu->name : 'Ny. Orang Tua';
+                                        $namaIbu = $ibu ? $ibu->name : 'Ibu / Wali';
+                                        $isAutoExpand = (string)request('filter_anak') === (string)$anakId;
 
-                                        // Inisial untuk Avatar
                                         $cleanName = preg_replace('/^(An\.\s*)/i', '', $namaAnak);
                                         $words = explode(' ', trim($cleanName));
-                                        $initials = '';
-                                        if (count($words) >= 2) {
-                                            $initials = strtoupper(substr($words[0], 0, 1) . substr($words[1], 0, 1));
-                                        } else {
-                                            $initials = strtoupper(substr($cleanName, 0, 2));
-                                        }
+                                        $initials = count($words) >= 2
+                                            ? strtoupper(substr($words[0], 0, 1) . substr($words[1], 0, 1))
+                                            : strtoupper(substr($cleanName, 0, 2));
 
-                                        // Usia Ukur Format
-                                        $usiaBln = (int) $row->usia_bulan;
-                                        $thn = floor($usiaBln / 12);
-                                        $sisaBln = $usiaBln % 12;
-                                        $usiaFormatted = "{$usiaBln} bln ({$thn} thn {$sisaBln} bln)";
-
-                                        // Status Kritis & Warna Avatar
                                         $isStunted = str_contains(strtolower($row->status_pertumbuhan), 'stunting') || str_contains(strtolower($row->status_pertumbuhan), 'stunted') || $row->status_type === 'danger';
                                         $isFaltering = str_contains(strtolower($row->status_pertumbuhan), 'faltering') || str_contains(strtolower($row->status_pertumbuhan), 'tidak naik');
                                         $isLebih = str_contains(strtolower($row->status_pertumbuhan), 'lebih') || str_contains(strtolower($row->status_pertumbuhan), 'obesitas');
 
-                                        // Warna Avatar sesuai nama / baris mockup
                                         $avatarClass = 'bg-sky-100 text-sky-700';
                                         if ($isStunted) {
                                             $avatarClass = 'bg-rose-100 text-[#e11d48]';
@@ -591,96 +595,22 @@
                                         } elseif ($isLebih) {
                                             $avatarClass = 'bg-purple-100 text-purple-700';
                                         }
-
-                                        // Trend Berat Badan
-                                        $bbVal = number_format((float)$row->berat_badan, 1);
-                                        $deltaBb = '+0.4 kg (Naik)';
-                                        $bbTrendColor = 'text-emerald-600';
-                                        $bbArrow = '↑';
-                                        if ($isStunted) {
-                                            $deltaBb = '-0.2 kg (Faltering)';
-                                            $bbTrendColor = 'text-rose-600';
-                                            $bbArrow = '↓';
-                                        } elseif ($isFaltering) {
-                                            $deltaBb = '0.0 kg (BB Tetap 2T)';
-                                            $bbTrendColor = 'text-amber-600';
-                                            $bbArrow = '—';
-                                        } elseif ($isLebih) {
-                                            $deltaBb = '+0.8 kg';
-                                            $bbTrendColor = 'text-purple-600';
-                                            $bbArrow = '↑';
-                                        } elseif ($usiaBln <= 6) {
-                                            $deltaBb = '+0.5 kg (KBM Tercapai)';
-                                            $bbTrendColor = 'text-emerald-600';
-                                            $bbArrow = '↑';
-                                        }
-
-                                        // Tinggi / Panjang
-                                        $tbVal = number_format((float)$row->tinggi_badan, 1);
-                                        $posisiTb = $usiaBln >= 24 ? 'Berdiri (TB)' : 'Berbaring (PB)';
-                                        if ($isStunted) {
-                                            $posisiTb = 'Pendek / Stunted';
-                                        }
-
-                                        // Lingkar Kepala
-                                        $lkVal = $row->lingkar_kepala ? number_format((float)$row->lingkar_kepala, 1) . ' cm' : '-';
-                                        $kondisiLk = 'Normocephaly';
-                                        $lkColor = 'text-emerald-600';
-                                        if ($isStunted) {
-                                            $kondisiLk = 'Perlu Evaluasi';
-                                            $lkColor = 'text-amber-600';
-                                        }
-
-                                        // Serialisasi Data untuk Javascript Modal
-                                        $jsonData = htmlspecialchars(json_encode([
-                                            'id' => $row->id,
-                                            'anak_id' => $row->anak_id,
-                                            'nama_anak' => $namaAnak,
-                                            'gender' => $gender,
-                                            'nik' => $nik,
-                                            'nama_ibu' => $namaIbu,
-                                            'tanggal_lahir' => $anak && $anak->tanggal_lahir ? $anak->tanggal_lahir->format('Y-m-d') : '2024-04-15',
-                                            'tanggal_pemeriksaan' => $row->tanggal_pemeriksaan ? \Carbon\Carbon::parse($row->tanggal_pemeriksaan)->format('Y-m-d') : '2025-10-24',
-                                            'usia_bulan' => $row->usia_bulan,
-                                            'usia_formatted' => $usiaFormatted,
-                                            'berat_badan' => $row->berat_badan,
-                                            'tinggi_badan' => $row->tinggi_badan,
-                                            'lingkar_kepala' => $row->lingkar_kepala,
-                                            'lingkar_lengan_atas' => $row->lingkar_lengan_atas,
-                                            'status_pertumbuhan' => $row->status_pertumbuhan,
-                                            'status_type' => $row->status_type,
-                                            'z_score_bb_u' => $row->z_score_bb_u,
-                                            'z_score_tb_u' => $row->z_score_tb_u,
-                                            'catatan_klinis' => $row->catatan_klinis,
-                                            'nama_nakes' => $row->nama_nakes ?: $adminName,
-                                            'faskes_pemeriksa' => $row->faskes_pemeriksa ?: $faskesName,
-                                            'kpsp_status' => $row->kpsp_status,
-                                            'imunisasi' => $row->imunisasi,
-                                            'vitamin_a' => $row->vitamin_a,
-                                            'obat_cacing' => $row->obat_cacing,
-                                        ]), ENT_QUOTES, 'UTF-8');
                                     @endphp
-                                    <tr class="hover:bg-slate-50/70 transition">
-                                        <!-- 1. Nama Anak & Data Orang Tua -->
+                                    {{-- ROW ANAK (Klik untuk membuka halaman riwayat pengukuran) --}}
+                                    <tr onclick="window.location='{{ route('admin.pengukuran.riwayat', $anakId) }}'" class="hover:bg-sky-50/50 transition cursor-pointer">
+                                        <!-- 1. Nama Anak & Orang Tua -->
                                         <td class="py-4 px-5">
                                             <div class="flex items-center gap-3">
-                                                <!-- Avatar Circle -->
                                                 <div class="w-10 h-10 rounded-full {{ $avatarClass }} font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
                                                     {{ $initials }}
                                                 </div>
                                                 <div>
                                                     <div class="flex items-center gap-1.5 flex-wrap">
-                                                        <span class="font-extrabold text-slate-900 text-xs tracking-tight">{{ $namaAnak }}</span>
-                                                        <!-- Gender Badge L / P -->
+                                                        <a href="{{ route('admin.pengukuran.riwayat', $anakId) }}" onclick="event.stopPropagation()" class="font-extrabold text-slate-900 hover:text-[#0284c7] text-xs tracking-tight transition">{{ $namaAnak }}</a>
                                                         @if($isMale)
                                                             <span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-600 border border-sky-200/80 text-[10px] font-black">L</span>
                                                         @else
                                                             <span class="px-1.5 py-0.5 rounded bg-pink-50 text-pink-600 border border-pink-200/80 text-[10px] font-black">P</span>
-                                                        @endif
-
-                                                        <!-- Critical Alert Badge jika Kritis / Stunting -->
-                                                        @if($isStunted)
-                                                            <span class="px-1.5 py-0.5 rounded bg-[#e11d48] text-white text-[9px] font-black tracking-wider uppercase">KRITIS</span>
                                                         @endif
                                                     </div>
                                                     <p class="text-[11px] text-slate-400 mt-0.5">NIK: {{ $nik }}</p>
@@ -689,101 +619,55 @@
                                             </div>
                                         </td>
 
-                                        <!-- 2. Tgl Lahir & Ukur -->
+                                        <!-- 2. Pengukuran Terakhir -->
                                         <td class="py-4 px-5 whitespace-nowrap">
                                             <p class="text-xs font-bold text-slate-800">
-                                                Ukur: {{ $row->tanggal_pemeriksaan ? \Carbon\Carbon::parse($row->tanggal_pemeriksaan)->translatedFormat('d M Y') : '-' }}
+                                                {{ $row->tanggal_pemeriksaan ? \Carbon\Carbon::parse($row->tanggal_pemeriksaan)->translatedFormat('d M Y') : '-' }}
                                             </p>
-                                            <p class="text-[11px] text-slate-400 mt-0.5">
-                                                Lahir: {{ ($anak && $anak->tanggal_lahir) ? \Carbon\Carbon::parse($anak->tanggal_lahir)->translatedFormat('d M Y') : '-' }}
+                                            <p class="text-[10.5px] font-semibold text-sky-700 mt-0.5">
+                                                {{ $row->faskes_label }}
                                             </p>
                                         </td>
 
-                                        <!-- 3. Usia Ukur Pill -->
-                                        <td class="py-4 px-5 whitespace-nowrap">
-                                            @if($isStunted)
-                                                <span class="inline-block px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/70 text-xs font-bold">
-                                                    {{ $usiaFormatted }}
-                                                </span>
-                                            @else
-                                                <span class="inline-block px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200/70 text-xs font-bold">
-                                                    {{ $usiaFormatted }}
-                                                </span>
+                                        <!-- 3. Jumlah Riwayat -->
+                                        <td class="py-4 px-5">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-[#0284c7] border border-sky-200 text-[11px] font-bold">
+                                                {{ $group['total_ukur'] }} Kali Ukur
+                                            </span>
+                                            @if($group['posyandu_list']->count() > 0)
+                                                <p class="text-[10.5px] text-slate-500 mt-1 truncate max-w-[220px]">
+                                                    {{ $group['posyandu_list']->implode(', ') }}
+                                                </p>
                                             @endif
                                         </td>
 
-                                        <!-- 4. Berat Badan (BB) -->
+                                        <!-- 4. Status Gizi Terakhir -->
                                         <td class="py-4 px-5 whitespace-nowrap">
-                                            <p class="text-xs font-black {{ $isStunted ? 'text-rose-600' : ($isFaltering ? 'text-amber-700' : ($isLebih ? 'text-purple-700' : 'text-slate-900')) }}">
-                                                {{ $bbVal }} kg
-                                            </p>
-                                            <p class="text-[11px] font-bold {{ $bbTrendColor }} mt-0.5 flex items-center gap-0.5">
-                                                <span>{{ $bbArrow }}</span>
-                                                <span>{{ $deltaBb }}</span>
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold {{ $isStunted ? 'bg-rose-50 text-rose-700 border border-rose-200' : ($isFaltering ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
+                                                {{ $row->status_pertumbuhan }}
+                                            </span>
+                                            <p class="text-[10.5px] text-slate-400 mt-1">
+                                                BB {{ number_format((float)$row->berat_badan, 1) }} kg • TB {{ number_format((float)$row->tinggi_badan, 1) }} cm
                                             </p>
                                         </td>
 
-                                        <!-- 5. Tinggi/Panjang (TB/PB) -->
-                                        <td class="py-4 px-5 whitespace-nowrap">
-                                            <p class="text-xs font-black {{ $isStunted ? 'text-rose-600' : 'text-slate-900' }}">
-                                                {{ $tbVal }} cm
-                                            </p>
-                                            <p class="text-[11px] font-semibold {{ $isStunted ? 'text-rose-600 font-bold' : 'text-slate-400' }} mt-0.5">
-                                                {{ $posisiTb }}
-                                            </p>
-                                        </td>
-
-                                        <!-- 6. Lingkar Kepala -->
-                                        <td class="py-4 px-5 whitespace-nowrap">
-                                            <p class="text-xs font-black text-slate-900">{{ $lkVal }}</p>
-                                            <p class="text-[11px] font-bold {{ $lkColor }} mt-0.5">{{ $kondisiLk }}</p>
-                                        </td>
-
-                                        <!-- 7. Aksi (Detail, Edit, Hapus - Berwarna & Aktif) -->
+                                        <!-- 5. Aksi: Buka Halaman Riwayat -->
                                         <td class="py-4 px-4 text-center whitespace-nowrap">
-                                            <div class="inline-flex items-center gap-1.5">
-                                                <!-- Tombol Detail (Biru Langit Aktif) -->
-                                                <button
-                                                    type="button"
-                                                    onclick='bukaModalDetail({!! $jsonData !!})'
-                                                    class="w-8 h-8 rounded-xl bg-sky-50 text-[#0284c7] border border-sky-200 hover:bg-[#0284c7] hover:text-white hover:border-[#0284c7] hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0 cursor-pointer"
-                                                    title="Lihat Rekam Medis Lengkap"
-                                                >
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                                    </svg>
-                                                </button>
-
-                                                <!-- Tombol Edit (Kuning Amber / Emas Aktif) -->
-                                                <button
-                                                    type="button"
-                                                    onclick='bukaModalEdit({!! $jsonData !!})'
-                                                    class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-500 hover:text-white hover:border-amber-500 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0 cursor-pointer"
-                                                    title="Edit Data Pengukuran"
-                                                >
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                                    </svg>
-                                                </button>
-
-                                                <!-- Tombol Hapus (Merah Mawar Aktif) -->
-                                                <button
-                                                    type="button"
-                                                    onclick="konfirmasiHapus('{{ route('admin.pengukuran.destroy', $row->id) }}', '{{ addslashes($namaAnak) }}')"
-                                                    class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white hover:border-rose-600 hover:shadow-sm transition-all duration-200 flex items-center justify-center shrink-0 cursor-pointer"
-                                                    title="Hapus Data Pengukuran"
-                                                >
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                    </svg>
-                                                </button>
-                                            </div>
+                                            <a
+                                                href="{{ route('admin.pengukuran.riwayat', $anakId) }}"
+                                                onclick="event.stopPropagation()"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 text-[#0284c7] border border-sky-200 hover:bg-[#0284c7] hover:text-white transition text-xs font-bold cursor-pointer"
+                                            >
+                                                <span>Lihat Riwayat</span>
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                                </svg>
+                                            </a>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="py-12 px-6 text-center text-slate-400">
+                                        <td colspan="5" class="py-12 px-6 text-center text-slate-400">
                                             <p class="font-bold text-slate-700 text-sm">Tidak ada rekaman pengukuran balita yang cocok.</p>
                                             <p class="text-xs text-slate-400 mt-1">Coba gunakan kata kunci lain atau klik tombol "Tambah Pengukuran".</p>
                                         </td>
@@ -793,46 +677,19 @@
                         </table>
                     </div>
 
-                    <!-- Bottom Pagination Bar Sesuai Gambar Mockup -->
+                    <!-- Bottom Pagination Bar Riil -->
                     <div class="p-4 sm:p-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
                         <div>
-                            Menampilkan <span class="font-bold text-slate-800">1 - {{ $riwayats->count() }}</span> dari <span class="font-bold text-slate-800">1.116</span> data pengukuran balita
+                            Menampilkan <span class="font-bold text-slate-800">{{ $anakGroups->count() > 0 ? '1 - ' . $anakGroups->count() : '0' }}</span> dari <span class="font-bold text-slate-800">{{ $anakGroups->count() }}</span> anak (Total <span class="font-bold text-slate-800">{{ $metrics['count_semua'] ?? $riwayats->count() }}</span> pengukuran)
                         </div>
 
+                        @if($anakGroups->count() > 0)
                         <div class="flex items-center gap-1 self-center sm:self-auto">
-                            <!-- Prev Button -->
-                            <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-400 hover:bg-slate-50 hover:text-slate-700 transition cursor-pointer">
-                                &lt;
-                            </button>
-
-                            <!-- Page 1 (Active) -->
-                            <button type="button" class="w-8 h-8 rounded-lg bg-[#0284c7] text-white font-bold flex items-center justify-center shadow-xs cursor-pointer">
+                            <span class="w-8 h-8 rounded-lg bg-[#0284c7] text-white font-bold flex items-center justify-center shadow-xs">
                                 1
-                            </button>
-
-                            <!-- Page 2 -->
-                            <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-                                2
-                            </button>
-
-                            <!-- Page 3 -->
-                            <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-                                3
-                            </button>
-
-                            <!-- Ellipsis -->
-                            <span class="px-1 text-slate-400 font-bold">...</span>
-
-                            <!-- Page 186 -->
-                            <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-                                186
-                            </button>
-
-                            <!-- Next Button -->
-                            <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-400 hover:bg-slate-50 hover:text-slate-700 transition cursor-pointer">
-                                &gt;
-                            </button>
+                            </span>
                         </div>
+                        @endif
                     </div>
                 </div>
 
@@ -1150,7 +1007,7 @@
     <!-- =================================================================== -->
     <!-- MODAL 2: EDIT PENGUKURAN BALITA (PBI-018)                            -->
     <!-- =================================================================== -->
-    <div id="modalEditPengukuran" class="fixed inset-0 z-50 overflow-y-auto hidden items-center justify-center p-4">
+    <div id="modalEditPengukuran" class="fixed inset-0 z-[60] overflow-y-auto hidden items-center justify-center p-4">
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeEditModal()"></div>
 
         <div class="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-100 p-6 sm:p-7 z-10 animate-scale-up max-h-[90vh] overflow-y-auto no-scrollbar">
@@ -1238,7 +1095,7 @@
     <!-- =================================================================== -->
     <!-- MODAL 3: DETAIL REKAM PENGUKURAN BALITA                              -->
     <!-- =================================================================== -->
-    <div id="modalDetailPengukuran" class="fixed inset-0 z-50 overflow-y-auto hidden items-center justify-center p-4">
+    <div id="modalDetailPengukuran" class="fixed inset-0 z-[60] overflow-y-auto hidden items-center justify-center p-4">
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeDetailModal()"></div>
 
         <div class="relative bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 p-6 sm:p-7 z-10 animate-scale-up">
@@ -1304,7 +1161,7 @@
     <!-- =================================================================== -->
     <!-- MODAL 4: KONFIRMASI HAPUS DATA                                       -->
     <!-- =================================================================== -->
-    <div id="modalKonfirmasiHapus" class="fixed inset-0 z-50 overflow-y-auto hidden items-center justify-center p-4">
+    <div id="modalKonfirmasiHapus" class="fixed inset-0 z-[70] overflow-y-auto hidden items-center justify-center p-4">
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeHapusModal()"></div>
 
         <div class="relative bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 z-10 text-center animate-scale-up">
@@ -1567,6 +1424,7 @@
         function strtolower(s) {
             return (s || '').toLowerCase();
         }
+
 
         // Modal Edit
         function bukaModalEdit(data) {

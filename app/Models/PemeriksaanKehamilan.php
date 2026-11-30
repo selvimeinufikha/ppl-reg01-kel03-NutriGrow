@@ -17,6 +17,7 @@ class PemeriksaanKehamilan extends Model
         'kehamilan_id',
         'user_id',
         'nakes_id',
+        'faskes_pemeriksa',
         'tgl_periksa',
         'jam_periksa',
         'usia_gestasi_minggu',
@@ -92,6 +93,37 @@ class PemeriksaanKehamilan extends Model
     public function nakes(): BelongsTo
     {
         return $this->belongsTo(User::class, 'nakes_id');
+    }
+
+    /**
+     * Nama posyandu/faskes pencatat pemeriksaan kehamilan ini.
+     */
+    public function getFaskesLabelAttribute(): string
+    {
+        return trim((string) ($this->faskes_pemeriksa ?: ($this->nakes?->faskes_name ?? ''))) ?: '-';
+    }
+
+    /**
+     * Cek apakah pengguna (nakes) berwenang mengubah/menghapus pemeriksaan ini.
+     * Hanya nakes dari unit posyandu/faskes yang sama yang dapat edit/hapus.
+     */
+    public function canBeModifiedBy(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
+            return false;
+        }
+
+        $recordFaskes = strtolower(trim((string) ($this->faskes_pemeriksa ?: ($this->nakes?->faskes_name ?? ''))));
+        $userFaskes = strtolower(trim((string) ($user->faskes_name ?? '')));
+
+        if ($recordFaskes !== '' && $userFaskes !== '') {
+            return $recordFaskes === $userFaskes;
+        }
+
+        return !empty($this->nakes_id) && (int) $this->nakes_id === (int) $user->id;
     }
 
     /**
