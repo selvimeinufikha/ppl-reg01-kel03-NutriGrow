@@ -65,4 +65,36 @@ class UserEdukasiGiziController extends Controller
             'anakCount'
         ));
     }
+
+    /**
+     * Membaca detail artikel edukasi gizi.
+     * Acceptance Criteria (PBI-051):
+     * 1. Halaman artikel menampilkan judul, isi lengkap, dan gambar sampul.
+     * 2. Artikel draft tidak dapat dibuka oleh pengguna (hanya terbit yang diizinkan).
+     */
+    public function show($id)
+    {
+        // Cari artikel berdasarkan ID
+        $artikel = Artikel::find($id);
+
+        // Jika tidak ditemukan atau berstatus draft, blokir akses pengguna
+        if (!$artikel || $artikel->status !== 'terbit') {
+            return redirect()->route('edukasi-gizi.index')->with('error', 'Artikel tidak ditemukan atau belum diterbitkan untuk publik.');
+        }
+
+        // Tingkatkan jumlah pembaca (views)
+        $artikel->increment('views');
+
+        // Ambil artikel terkait lainnya yang juga berstatus terbit
+        $relatedArtikels = Artikel::where('status', 'terbit')
+            ->where('id', '!=', $artikel->id)
+            ->where(function ($q) use ($artikel) {
+                $q->where('phase', $artikel->phase)
+                  ->orWhere('category', $artikel->category);
+            })
+            ->take(3)
+            ->get();
+
+        return view('DashboardPengguna.edukasi-gizi.show', compact('artikel', 'relatedArtikels'));
+    }
 }
