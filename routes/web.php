@@ -158,10 +158,17 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::delete('/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-destroy');
     Route::post('/pemeriksaan-kehamilan/{id}/delete', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-delete-post');
 
-    // Reminder Pemeriksaan Kehamilan
+    // Reminder Pemeriksaan (Kehamilan + Penimbangan & Imunisasi Anak)
     Route::get('/reminder-pemeriksaan', [ReminderPemeriksaanController::class, 'index'])->name('reminder-pemeriksaan.index');
     Route::post('/reminder-pemeriksaan/{id}/baca', [ReminderPemeriksaanController::class, 'markAsRead'])->whereNumber('id')->name('reminder-pemeriksaan.baca');
     Route::post('/reminder-pemeriksaan/{id}/selesai', [ReminderPemeriksaanController::class, 'markAsDone'])->whereNumber('id')->name('reminder-pemeriksaan.selesai');
+    Route::post('/reminder-pemeriksaan/anak/{id}/baca', [ReminderPemeriksaanController::class, 'markAnakAsRead'])->whereNumber('id')->name('reminder-pemeriksaan.anak.baca');
+    Route::post('/reminder-pemeriksaan/anak/{id}/selesai', [ReminderPemeriksaanController::class, 'markAnakAsDone'])->whereNumber('id')->name('reminder-pemeriksaan.anak.selesai');
+
+    // Alias kompatibilitas pengingat anak -> tergabung di Reminder Pemeriksaan
+    Route::get('/reminder-anak', fn () => redirect()->route('reminder-pemeriksaan.index', ['kategori' => 'anak']))->name('reminder-anak.index');
+    Route::post('/reminder-anak/{id}/baca', [ReminderPemeriksaanController::class, 'markAnakAsRead'])->whereNumber('id')->name('reminder-anak.baca');
+    Route::post('/reminder-anak/{id}/selesai', [ReminderPemeriksaanController::class, 'markAnakAsDone'])->whereNumber('id')->name('reminder-anak.selesai');
 
     // Rekam Medis: Riwayat Tumbuh Kembang Anak (PBI-016 / F-06)
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');

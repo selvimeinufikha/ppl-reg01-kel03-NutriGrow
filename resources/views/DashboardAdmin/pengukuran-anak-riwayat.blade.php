@@ -308,6 +308,26 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Klinis &amp; Rekomendasi</label>
                         <textarea name="catatan_klinis" rows="2" placeholder="Kenaikan BB sesuai KBM..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-800"></textarea>
                     </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kontrol Berikutnya</label>
+                        <input type="date" name="tgl_kontrol_berikutnya" min="{{ date('Y-m-d') }}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jam Kontrol (WIB)</label>
+                        <input type="time" name="waktu_kontrol_berikutnya" value="08:00" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Layanan Berikutnya</label>
+                        <select name="jenis_layanan_berikutnya" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+                            <option value="Penimbangan &amp; Imunisasi">Penimbangan &amp; Imunisasi</option>
+                            <option value="Penimbangan Posyandu">Penimbangan Posyandu</option>
+                            <option value="Imunisasi">Imunisasi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Vaksin / Imunisasi</label>
+                        <input type="text" name="rencana_imunisasi" placeholder="Contoh: Campak / MR" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+                    </div>
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
@@ -368,6 +388,26 @@
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Klinis &amp; Rekomendasi</label>
                         <textarea name="catatan_klinis" id="editCatatan" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-800"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kontrol Berikutnya</label>
+                        <input type="date" name="tgl_kontrol_berikutnya" id="editTglKontrol" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jam Kontrol (WIB)</label>
+                        <input type="time" name="waktu_kontrol_berikutnya" id="editWaktuKontrol" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Layanan Berikutnya</label>
+                        <select name="jenis_layanan_berikutnya" id="editJenisLayanan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+                            <option value="Penimbangan &amp; Imunisasi">Penimbangan &amp; Imunisasi</option>
+                            <option value="Penimbangan Posyandu">Penimbangan Posyandu</option>
+                            <option value="Imunisasi">Imunisasi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Vaksin / Imunisasi</label>
+                        <input type="text" name="rencana_imunisasi" id="editRencanaImunisasi" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800">
                     </div>
                 </div>
 
@@ -503,6 +543,10 @@
             document.getElementById('editTb').value = data.tinggi_badan;
             document.getElementById('editLk').value = data.lingkar_kepala || '';
             document.getElementById('editCatatan').value = data.catatan_klinis || '';
+            if (document.getElementById('editTglKontrol')) document.getElementById('editTglKontrol').value = data.tgl_kontrol_berikutnya || '';
+            if (document.getElementById('editWaktuKontrol')) document.getElementById('editWaktuKontrol').value = data.waktu_kontrol_berikutnya || '08:00';
+            if (document.getElementById('editJenisLayanan')) document.getElementById('editJenisLayanan').value = data.jenis_layanan_berikutnya || 'Penimbangan & Imunisasi';
+            if (document.getElementById('editRencanaImunisasi')) document.getElementById('editRencanaImunisasi').value = data.rencana_imunisasi || '';
 
             const m = document.getElementById('modalEditPengukuran');
             m.classList.remove('hidden');

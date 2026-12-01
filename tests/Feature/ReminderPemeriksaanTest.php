@@ -138,7 +138,7 @@ class ReminderPemeriksaanTest extends TestCase
         // Halaman user menampilkan jadwal pada daftar mendatang, bukan pengingat aktif
         $pageH5 = $this->actingAs($this->ibuA)->get(route('reminder-pemeriksaan.index'));
         $pageH5->assertOk();
-        $pageH5->assertSee('Tidak ada jadwal kontrol dalam rentang 3 hari ke depan.');
+        $pageH5->assertSee('Tidak ada jadwal kontrol dalam rentang pengingat aktif saat ini.');
         $pageH5->assertSee('7 Desember 2026');
 
         // 2. Pada H-2 (8 Des 2026): sebelum jadwal tiba -> command mengirim notifikasi & pengingat tampil aktif
@@ -213,7 +213,7 @@ class ReminderPemeriksaanTest extends TestCase
         // Ibu B tidak dapat melihat atau mengubah status pengingat milik Ibu A
         $pageIbuB = $this->actingAs($this->ibuB)->get(route('reminder-pemeriksaan.index'));
         $pageIbuB->assertOk();
-        $pageIbuB->assertSee('Belum ada pengingat jadwal kontrol pemeriksaan kehamilan.');
+        $pageIbuB->assertSee('Belum ada pengingat jadwal kontrol pemeriksaan kehamilan maupun penimbangan dan imunisasi anak.');
         $pageIbuB->assertDontSee('Kontrol dipercepat');
 
         $this->actingAs($this->ibuB)

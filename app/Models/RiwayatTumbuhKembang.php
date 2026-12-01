@@ -32,10 +32,15 @@ class RiwayatTumbuhKembang extends Model
         'imunisasi',
         'vitamin_a',
         'obat_cacing',
+        'tgl_kontrol_berikutnya',
+        'waktu_kontrol_berikutnya',
+        'jenis_layanan_berikutnya',
+        'rencana_imunisasi',
     ];
 
     protected $casts = [
         'tanggal_pemeriksaan' => 'date',
+        'tgl_kontrol_berikutnya' => 'date',
         'berat_badan' => 'float',
         'tinggi_badan' => 'float',
         'lingkar_kepala' => 'float',

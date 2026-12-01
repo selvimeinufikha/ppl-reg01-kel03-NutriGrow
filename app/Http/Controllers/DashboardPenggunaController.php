@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kehamilan;
+use App\Models\PengingatAnak;
 use App\Models\PengingatPemeriksaan;
 use App\Models\User;
+use App\Services\PengingatAnakService;
 use App\Services\PengingatPemeriksaanService;
 use App\Services\PregnancyCalculatorService;
 use Carbon\Carbon;
@@ -49,11 +51,14 @@ class DashboardPenggunaController extends Controller
 
         // Sinkronkan & ambil pengingat kontrol kehamilan aktif (H-3 s.d. Hari H) untuk pengguna
         $pengingatAktifDashboard = collect();
+        $pengingatAnakAktifDashboard = collect();
         $unreadReminderCount = 0;
         if ($user) {
-            $today = Carbon::now()->startOfDay();
+            $now = Carbon::now();
+            $today = $now->copy()->startOfDay();
             $todayDate = $today->format('Y-m-d');
             app(PengingatPemeriksaanService::class)->sinkronisasiDanKirim($today, $user->id);
+            app(PengingatAnakService::class)->sinkronisasiDanKirim($now, $user->id);
 
             $pengingatAktifDashboard = PengingatPemeriksaan::with(['pemeriksaan.nakes'])
                 ->where('user_id', $user->id)
@@ -63,9 +68,16 @@ class DashboardPenggunaController extends Controller
                 ->orderBy('tgl_kontrol', 'asc')
                 ->get();
 
-            $unreadReminderCount = $pengingatAktifDashboard
-                ->where('status_pengiriman', 'terkirim')
-                ->count();
+            $pengingatAnakAktifDashboard = PengingatAnak::with(['anak'])
+                ->where('user_id', $user->id)
+                ->whereIn('status_pengiriman', ['terkirim', 'dibaca'])
+                ->where('scheduled_notify_at', '<=', $now->format('Y-m-d H:i:s'))
+                ->whereDate('tgl_kontrol', '>=', $todayDate)
+                ->orderBy('tgl_kontrol', 'asc')
+                ->get();
+
+            $unreadReminderCount = $pengingatAktifDashboard->where('status_pengiriman', 'terkirim')->count()
+                + $pengingatAnakAktifDashboard->where('status_pengiriman', 'terkirim')->count();
         }
 
         if ($kehamilanAktif && $kehamilanAktif->hpht) {
@@ -139,6 +151,7 @@ class DashboardPenggunaController extends Controller
             'riwayatPemeriksaan' => $riwayatPemeriksaan,
             'pemeriksaanTerbaru' => $pemeriksaanTerbaru,
             'pengingatAktifDashboard' => $pengingatAktifDashboard,
+            'pengingatAnakAktifDashboard' => $pengingatAnakAktifDashboard,
             'unreadReminderCount' => $unreadReminderCount,
         ]);
     }

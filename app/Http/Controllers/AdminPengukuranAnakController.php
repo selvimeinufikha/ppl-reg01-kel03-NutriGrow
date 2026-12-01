@@ -6,6 +6,7 @@ use App\Models\Anak;
 use App\Models\FasilitasKesehatan;
 use App\Models\RiwayatTumbuhKembang;
 use App\Models\User;
+use App\Services\PengingatAnakService;
 use App\Services\StatusGiziCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -342,6 +343,10 @@ class AdminPengukuranAnakController extends Controller
             'z_score_bb_u' => $row->z_score_bb_u,
             'z_score_tb_u' => $row->z_score_tb_u,
             'catatan_klinis' => $row->catatan_klinis,
+            'tgl_kontrol_berikutnya' => $row->tgl_kontrol_berikutnya ? Carbon::parse($row->tgl_kontrol_berikutnya)->format('Y-m-d') : '',
+            'waktu_kontrol_berikutnya' => $row->waktu_kontrol_berikutnya ?: '08:00',
+            'jenis_layanan_berikutnya' => $row->jenis_layanan_berikutnya ?: 'Penimbangan & Imunisasi',
+            'rencana_imunisasi' => $row->rencana_imunisasi ?? '',
             'nama_nakes' => $row->nama_nakes ?: ($row->nakes?->name ?? $adminName),
             'faskes_pemeriksa' => $row->faskes_label,
             'can_modify' => $row->canBeModifiedBy($user),
@@ -410,6 +415,10 @@ class AdminPengukuranAnakController extends Controller
             'vitamin_a'           => ['nullable', 'string', 'max:255'],
             'obat_cacing'         => ['nullable', 'string', 'max:255'],
             'catatan_klinis'      => ['nullable', 'string', 'max:1000'],
+            'tgl_kontrol_berikutnya' => ['nullable', 'date', 'after_or_equal:tanggal_pemeriksaan'],
+            'waktu_kontrol_berikutnya' => ['nullable', 'date_format:H:i'],
+            'jenis_layanan_berikutnya' => ['nullable', 'string', 'max:100'],
+            'rencana_imunisasi'   => ['nullable', 'string', 'max:255'],
             'nama_nakes'          => ['nullable', 'string', 'max:255'],
             'faskes_pemeriksa'    => ['nullable', 'string', 'max:255'],
         ], [
@@ -464,6 +473,10 @@ class AdminPengukuranAnakController extends Controller
             'status_pertumbuhan'  => $statusPertumbuhan,
             'status_type'         => $statusType,
             'catatan_klinis'      => $validated['catatan_klinis'] ?? $giziData['rekomendasi'],
+            'tgl_kontrol_berikutnya' => $validated['tgl_kontrol_berikutnya'] ?? null,
+            'waktu_kontrol_berikutnya' => $validated['waktu_kontrol_berikutnya'] ?? (!empty($validated['tgl_kontrol_berikutnya']) ? '08:00' : null),
+            'jenis_layanan_berikutnya' => $validated['jenis_layanan_berikutnya'] ?? (!empty($validated['tgl_kontrol_berikutnya']) ? 'Penimbangan & Imunisasi' : null),
+            'rencana_imunisasi'   => $validated['rencana_imunisasi'] ?? null,
             'nama_nakes'          => $namaNakes,
             'faskes_pemeriksa'    => $faskes,
             'kpsp_status'         => $validated['kpsp_status'] ?? 'Sesuai Umur',
@@ -472,11 +485,18 @@ class AdminPengukuranAnakController extends Controller
             'obat_cacing'         => $validated['obat_cacing'] ?? '-',
         ]);
 
+        // Sinkronkan pengingat penimbangan & imunisasi anak jika ada jadwal kontrol berikutnya
+        $pengingatAnakService = app(PengingatAnakService::class);
+        $pengingatAnakService->sinkronisasiUntukPengukuran($riwayat);
+        if ($anak->user_id) {
+            $pengingatAnakService->kirimPengingatJatuhTempo(null, $anak->user_id);
+        }
+
         // PBI-018 AC #2: Perbarui status gizi anak dari catatan terbaru
         $latestRiwayat = RiwayatTumbuhKembang::where('anak_id', $anak->id)
             ->orderBy('tanggal_pemeriksaan', 'desc')
             ->first();
-        if ($latestRiwayat) {
+        if ($latestRiwayat && \Illuminate\Support\Facades\Schema::hasColumn('anaks', 'status_gizi')) {
             $anak->update(['status_gizi' => $latestRiwayat->status_pertumbuhan]);
         }
 
@@ -520,6 +540,10 @@ class AdminPengukuranAnakController extends Controller
             'vitamin_a' => ['nullable', 'string', 'max:255'],
             'obat_cacing' => ['nullable', 'string', 'max:255'],
             'catatan_klinis' => ['nullable', 'string', 'max:1000'],
+            'tgl_kontrol_berikutnya' => ['nullable', 'date', 'after_or_equal:tanggal_pemeriksaan'],
+            'waktu_kontrol_berikutnya' => ['nullable', 'date_format:H:i'],
+            'jenis_layanan_berikutnya' => ['nullable', 'string', 'max:100'],
+            'rencana_imunisasi' => ['nullable', 'string', 'max:255'],
             'nama_nakes' => ['nullable', 'string', 'max:255'],
             'faskes_pemeriksa' => ['nullable', 'string', 'max:255'],
         ], [
@@ -597,6 +621,10 @@ class AdminPengukuranAnakController extends Controller
             'status_pertumbuhan' => $statusPertumbuhan,
             'status_type'        => $statusType,
             'catatan_klinis'     => $validated['catatan_klinis'] ?? $giziData['rekomendasi'],
+            'tgl_kontrol_berikutnya' => $validated['tgl_kontrol_berikutnya'] ?? null,
+            'waktu_kontrol_berikutnya' => $validated['waktu_kontrol_berikutnya'] ?? (!empty($validated['tgl_kontrol_berikutnya']) ? '08:00' : null),
+            'jenis_layanan_berikutnya' => $validated['jenis_layanan_berikutnya'] ?? (!empty($validated['tgl_kontrol_berikutnya']) ? 'Penimbangan & Imunisasi' : null),
+            'rencana_imunisasi'  => $validated['rencana_imunisasi'] ?? null,
             'nama_nakes'         => $namaNakes,
             'faskes_pemeriksa'   => $faskes,
             'kpsp_status'        => $validated['kpsp_status'] ?? 'Sesuai Umur',
@@ -605,10 +633,19 @@ class AdminPengukuranAnakController extends Controller
             'obat_cacing'        => $validated['obat_cacing'] ?? '-',
         ]);
 
+        // Sinkronkan & kirim pengingat kontrol penimbangan/imunisasi anak bila langsung jatuh tempo
+        $pengingatAnakService = app(PengingatAnakService::class);
+        $pengingatAnakService->sinkronisasiUntukPengukuran($riwayat);
+        if ($anak->user_id) {
+            $pengingatAnakService->kirimPengingatJatuhTempo(null, $anak->user_id);
+        }
+
         // Perbarui status gizi anak
-        $anak->update([
-            'status_gizi' => $statusPertumbuhan,
-        ]);
+        if (\Illuminate\Support\Facades\Schema::hasColumn('anaks', 'status_gizi')) {
+            $anak->update([
+                'status_gizi' => $statusPertumbuhan,
+            ]);
+        }
 
         $umurLabel = $umurData['label'];
         $redirectAfterStore = str_contains((string) url()->previous(), '/pengukuran-anak/riwayat/')

@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('pengingat:kirim-pemeriksaan')->dailyAt('07:00');
+Schedule::command('pengingat:kirim-anak')->everyFiveMinutes();
