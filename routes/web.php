@@ -160,6 +160,10 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 
     // Reminder Pemeriksaan (Kehamilan + Penimbangan & Imunisasi Anak)
     Route::get('/reminder-pemeriksaan', [ReminderPemeriksaanController::class, 'index'])->name('reminder-pemeriksaan.index');
+    Route::get('/reminder-pemeriksaan/jadwal/{jenis}/{id}', [ReminderPemeriksaanController::class, 'show'])
+        ->whereIn('jenis', ['kehamilan', 'anak'])
+        ->whereNumber('id')
+        ->name('reminder-pemeriksaan.jadwal.show');
     Route::post('/reminder-pemeriksaan/{id}/baca', [ReminderPemeriksaanController::class, 'markAsRead'])->whereNumber('id')->name('reminder-pemeriksaan.baca');
     Route::post('/reminder-pemeriksaan/{id}/selesai', [ReminderPemeriksaanController::class, 'markAsDone'])->whereNumber('id')->name('reminder-pemeriksaan.selesai');
     Route::post('/reminder-pemeriksaan/anak/{id}/baca', [ReminderPemeriksaanController::class, 'markAnakAsRead'])->whereNumber('id')->name('reminder-pemeriksaan.anak.baca');

@@ -201,7 +201,7 @@
                                 {{ $jadwalTerdekatInfo['tanggal']->translatedFormat('j M Y') }}
                             </p>
                             <p class="text-[11px] font-bold text-brand-600 mt-1">
-                                {{ $jadwalTerdekatInfo['judul'] }} &bull; {{ $jadwalTerdekatInfo['label'] }}
+                                {{ $jadwalTerdekatInfo['jenis_pemeriksaan'] }} &bull; {{ $jadwalTerdekatInfo['label_sisa'] }}
                             </p>
                         @else
                             <p class="text-lg font-black text-slate-400 mt-1">Belum Dijadwalkan</p>
@@ -322,6 +322,10 @@
                                         </div>
 
                                         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                                            <a href="{{ route('reminder-pemeriksaan.jadwal.show', ['jenis' => 'kehamilan', 'id' => $item->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-brand-700 text-xs font-bold transition">
+                                                <span>Detail Jadwal</span>
+                                            </a>
+
                                             @if ($item->pemeriksaan_kehamilan_id)
                                                 <a href="{{ route('pemeriksaan-kehamilan.show', $item->pemeriksaan_kehamilan_id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-brand-700 text-xs font-bold transition">
                                                     <span>Detail Pemeriksaan</span>
@@ -410,6 +414,10 @@
                                         </div>
 
                                         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                                            <a href="{{ route('reminder-pemeriksaan.jadwal.show', ['jenis' => 'anak', 'id' => $itemAnak->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-brand-700 text-xs font-bold transition">
+                                                <span>Detail Jadwal</span>
+                                            </a>
+
                                             @if ($itemAnak->anak_id)
                                                 <a href="{{ route('tumbuh-kembang.index', ['anak_id' => $itemAnak->anak_id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-brand-700 text-xs font-bold transition">
                                                     <span>Lihat Tumbuh Kembang</span>
@@ -440,224 +448,117 @@
                 @endif
             </section>
 
-            <!-- 5. JADWAL KONTROL MENDATANG (KEHAMILAN + ANAK) -->
+            <!-- 5. DAFTAR JADWAL PEMERIKSAAN (FILTER: SEMUA, SEGERA, TERLEWAT, SELESAI) -->
             <section class="rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-                <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-extrabold text-sm sm:text-base text-slate-900">
-                            Jadwal Kontrol Mendatang
+                            Daftar Jadwal Pemeriksaan
                         </h2>
                         <p class="text-xs text-slate-500">
-                            Daftar jadwal pemeriksaan kehamilan dan penimbangan/imunisasi anak dari tenaga kesehatan sebelum waktu pengingat tiba.
+                            Seluruh jadwal pemeriksaan kehamilan serta penimbangan dan imunisasi anak dari tenaga kesehatan.
                         </p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200/80 text-[11px] font-bold">
-                        {{ $jumlahMendatangTampil }} Jadwal
-                    </span>
+
+                    <!-- Tab Filter Status: Semua, Segera, Terlewat, Selesai -->
+                    <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Filter status jadwal pemeriksaan">
+                        @php
+                            $tabs = [
+                                'semua' => ['label' => 'Semua', 'count' => $tabCounts['semua'] ?? 0],
+                                'segera' => ['label' => 'Segera', 'count' => $tabCounts['segera'] ?? 0],
+                                'terlewat' => ['label' => 'Terlewat', 'count' => $tabCounts['terlewat'] ?? 0],
+                                'selesai' => ['label' => 'Selesai', 'count' => $tabCounts['selesai'] ?? 0],
+                            ];
+                        @endphp
+                        @foreach ($tabs as $tabKey => $tabMeta)
+                            @php $isActiveTab = ($statusTab ?? 'semua') === $tabKey; @endphp
+                            <a
+                                href="{{ route('reminder-pemeriksaan.index', ['kategori' => $kategori, 'anak_id' => $anakFilter, 'status' => $tabKey]) }}"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition {{ $isActiveTab ? 'bg-gradient-to-r from-brand-600 to-rose-500 text-white shadow-xs' : 'bg-slate-50 hover:bg-pink-50 border border-slate-200 text-slate-600 hover:text-brand-700' }}"
+                            >
+                                <span>{{ $tabMeta['label'] }}</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $isActiveTab ? 'bg-white/25 text-white' : 'bg-white text-slate-500 border border-slate-200' }}">
+                                    {{ $tabMeta['count'] }}
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
 
-                @if ($jumlahMendatangTampil === 0)
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 text-xs text-slate-500">
-                        Belum ada jadwal kontrol mendatang yang menunggu waktu pengingat.
+                @if ($daftarJadwal->isEmpty())
+                    <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-6 text-center">
+                        <p class="text-sm font-bold text-slate-700">
+                            Belum ada pengingat jadwal pemeriksaan pada kategori ini.
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Jadwal kontrol kehamilan maupun penimbangan dan imunisasi anak akan tampil setelah diinput oleh tenaga kesehatan.
+                        </p>
                     </div>
                 @else
                     <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
                         <table class="min-w-full divide-y divide-slate-200/80 text-xs">
                             <thead class="bg-pink-50/70 text-slate-700 uppercase tracking-wider text-[11px] font-bold">
                                 <tr>
-                                    <th class="px-4 py-3 text-left">Kategori / Sasaran</th>
-                                    <th class="px-4 py-3 text-left">Tanggal Kontrol</th>
-                                    <th class="px-4 py-3 text-left">Waktu Pengingat Otomatis</th>
+                                    <th class="px-4 py-3 text-left">Jenis Pemeriksaan</th>
+                                    <th class="px-4 py-3 text-left">Tanggal &amp; Waktu</th>
+                                    <th class="px-4 py-3 text-left">Waktu Pengingat</th>
                                     <th class="px-4 py-3 text-left">Faskes / Pemeriksa</th>
                                     <th class="px-4 py-3 text-left">Status</th>
                                     <th class="px-4 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 bg-white">
-                                @if ($tampilKehamilan)
-                                    @foreach ($jadwalMendatang as $jadwal)
-                                        <tr class="hover:bg-pink-50/30 transition">
-                                            <td class="px-4 py-3.5">
-                                                <span class="px-2 py-0.5 rounded-full bg-rose-50 text-brand-700 border border-pink-200 font-bold text-[11px]">
-                                                    Kehamilan
+                                @foreach ($daftarJadwal as $row)
+                                    <tr class="hover:bg-pink-50/30 transition">
+                                        <td class="px-4 py-3.5">
+                                            <span class="px-2 py-0.5 rounded-full font-bold text-[11px] {{ $row['jenis'] === 'kehamilan' ? 'bg-rose-50 text-brand-700 border border-pink-200' : 'bg-sky-50 text-sky-700 border border-sky-200' }}">
+                                                {{ $row['jenis_pemeriksaan'] }}
+                                            </span>
+                                            <div class="font-bold text-slate-800 mt-1">{{ $row['sasaran'] }}</div>
+                                            @if (!empty($row['rencana_imunisasi']))
+                                                <div class="text-[11px] text-sky-700 font-semibold">Vaksin: {{ $row['rencana_imunisasi'] }}</div>
+                                            @endif
+                                        </td>
+                                        <td class="px-4 py-3.5 font-bold text-slate-900 whitespace-nowrap">
+                                            {{ $row['tanggal_formatted'] }}
+                                            <div class="text-[11px] font-semibold text-brand-600 mt-0.5">
+                                                Pukul {{ $row['waktu'] }} ({{ $row['label_sisa'] }})
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                                            {{ $row['waktu_pengingat'] }}
+                                        </td>
+                                        <td class="px-4 py-3.5 text-slate-700">
+                                            <div class="font-semibold">{{ $row['faskes'] }}</div>
+                                            <div class="text-[11px] text-slate-400">{{ $row['petugas'] }}</div>
+                                        </td>
+                                        <td class="px-4 py-3.5 whitespace-nowrap">
+                                            @if ($row['status_tab'] === 'segera')
+                                                <span class="px-2.5 py-1 rounded-full bg-rose-50 text-brand-700 border border-rose-200 font-bold text-[11px]">
+                                                    Segera
                                                 </span>
-                                                <div class="text-[11px] text-slate-500 mt-1">Pemeriksaan ANC Ibu</div>
-                                            </td>
-                                            <td class="px-4 py-3.5 font-bold text-slate-900 whitespace-nowrap">
-                                                {{ $jadwal->tgl_kontrol->translatedFormat('l, j F Y') }}
-                                                <div class="text-[11px] font-semibold text-brand-600 mt-0.5">
-                                                    {{ $jadwal->labelWaktuTersisa($today) }}
-                                                </div>
-                                            </td>
-                                            <td class="px-4 py-3.5 text-slate-600 whitespace-nowrap">
-                                                {{ $jadwal->tgl_mulai_pengingat->translatedFormat('j F Y') }}
-                                                <span class="text-slate-400">(H-{{ $jadwal->hari_sebelum }})</span>
-                                            </td>
-                                            <td class="px-4 py-3.5 text-slate-700">
-                                                <div class="font-semibold">{{ $jadwal->faskes_tujuan ?: 'Posyandu / Faskes' }}</div>
-                                                @if ($jadwal->nama_pemeriksa || $jadwal->pemeriksaan?->nakes)
-                                                    <div class="text-[11px] text-slate-400">{{ $jadwal->nama_pemeriksa ?: $jadwal->pemeriksaan->nakes->name }}</div>
-                                                @endif
-                                            </td>
-                                            <td class="px-4 py-3.5 whitespace-nowrap">
-                                                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-[11px]">
-                                                    Terjadwal
+                                            @elseif ($row['status_tab'] === 'terlewat')
+                                                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold text-[11px]">
+                                                    Terlewat
                                                 </span>
-                                            </td>
-                                            <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                                @if ($jadwal->pemeriksaan_kehamilan_id)
-                                                    <a href="{{ route('pemeriksaan-kehamilan.show', $jadwal->pemeriksaan_kehamilan_id) }}" class="inline-flex items-center px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-brand-700 font-bold transition">
-                                                        Lihat Pemeriksaan
-                                                    </a>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endif
-
-                                @if ($tampilAnak)
-                                    @foreach ($jadwalAnakMendatang as $jadwalAnak)
-                                        <tr class="hover:bg-pink-50/30 transition">
-                                            <td class="px-4 py-3.5">
-                                                <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[11px]">
-                                                    {{ $jadwalAnak->jenis_layanan }}
+                                            @else
+                                                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]">
+                                                    Selesai
                                                 </span>
-                                                <div class="font-bold text-slate-800 mt-1">{{ $jadwalAnak->anak?->nama ?? 'Anak' }}</div>
-                                                @if ($jadwalAnak->rencana_imunisasi)
-                                                    <div class="text-[11px] text-sky-700 font-semibold">Vaksin: {{ $jadwalAnak->rencana_imunisasi }}</div>
-                                                @endif
-                                            </td>
-                                            <td class="px-4 py-3.5 font-bold text-slate-900 whitespace-nowrap">
-                                                {{ $jadwalAnak->tgl_kontrol->translatedFormat('l, j F Y') }}
-                                                <div class="text-[11px] font-semibold text-brand-600 mt-0.5">
-                                                    Pukul {{ $jadwalAnak->waktu_kontrol }} WIB ({{ $jadwalAnak->labelWaktuTersisa($today) }})
-                                                </div>
-                                            </td>
-                                            <td class="px-4 py-3.5 text-slate-600 whitespace-nowrap">
-                                                {{ $jadwalAnak->scheduled_notify_at->translatedFormat('j M Y, H:i') }} WIB
-                                                <span class="text-slate-400">(H-{{ $jadwalAnak->hari_sebelum }})</span>
-                                            </td>
-                                            <td class="px-4 py-3.5 text-slate-700">
-                                                <div class="font-semibold">{{ $jadwalAnak->faskes_tujuan ?: 'Posyandu / Puskesmas' }}</div>
-                                                @if ($jadwalAnak->nama_pemeriksa)
-                                                    <div class="text-[11px] text-slate-400">{{ $jadwalAnak->nama_pemeriksa }}</div>
-                                                @endif
-                                            </td>
-                                            <td class="px-4 py-3.5 whitespace-nowrap">
-                                                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-[11px]">
-                                                    Terjadwal
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                                @if ($jadwalAnak->anak_id)
-                                                    <a href="{{ route('tumbuh-kembang.index', ['anak_id' => $jadwalAnak->anak_id]) }}" class="inline-flex items-center px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-brand-700 font-bold transition">
-                                                        Tumbuh Kembang
-                                                    </a>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endif
+                                            @endif
+                                        </td>
+                                        <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                                            <a href="{{ $row['detail_url'] }}" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-brand-700 font-bold transition">
+                                                Detail Jadwal
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
                 @endif
             </section>
-
-            <!-- 6. RIWAYAT PENGINGAT SEBELUMNYA -->
-            @php
-                $hasRiwayat = ($tampilKehamilan && $riwayatPengingat->isNotEmpty())
-                    || ($tampilAnak && $riwayatAnakPengingat->isNotEmpty());
-            @endphp
-            @if ($hasRiwayat)
-                <section class="rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-                    <h2 class="font-extrabold text-sm sm:text-base text-slate-900">
-                        Riwayat Pengingat Sebelumnya
-                    </h2>
-                    <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
-                        <table class="min-w-full divide-y divide-slate-200/80 text-xs">
-                            <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
-                                <tr>
-                                    <th class="px-4 py-3 text-left">Kategori / Sasaran</th>
-                                    <th class="px-4 py-3 text-left">Tanggal Kontrol</th>
-                                    <th class="px-4 py-3 text-left">Faskes</th>
-                                    <th class="px-4 py-3 text-left">Status</th>
-                                    <th class="px-4 py-3 text-right">Rujukan</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 bg-white">
-                                @if ($tampilKehamilan)
-                                    @foreach ($riwayatPengingat as $riwayat)
-                                        <tr>
-                                            <td class="px-4 py-3 font-bold text-slate-800 whitespace-nowrap">
-                                                Kehamilan (ANC)
-                                            </td>
-                                            <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">
-                                                {{ $riwayat->tgl_kontrol->translatedFormat('j F Y') }}
-                                            </td>
-                                            <td class="px-4 py-3 text-slate-600">
-                                                {{ $riwayat->faskes_tujuan ?: 'Posyandu / Faskes' }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap">
-                                                @if ($riwayat->status_pengiriman === 'selesai')
-                                                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px]">
-                                                        Selesai Kontrol
-                                                    </span>
-                                                @else
-                                                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold text-[11px]">
-                                                        Jadwal Terlewati
-                                                    </span>
-                                                @endif
-                                            </td>
-                                            <td class="px-4 py-3 text-right whitespace-nowrap">
-                                                @if ($riwayat->pemeriksaan_kehamilan_id)
-                                                    <a href="{{ route('pemeriksaan-kehamilan.show', $riwayat->pemeriksaan_kehamilan_id) }}" class="text-brand-700 font-bold hover:underline">
-                                                        Detail Pemeriksaan
-                                                    </a>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endif
-
-                                @if ($tampilAnak)
-                                    @foreach ($riwayatAnakPengingat as $riwayatAnak)
-                                        <tr>
-                                            <td class="px-4 py-3 font-bold text-slate-800 whitespace-nowrap">
-                                                {{ $riwayatAnak->anak?->nama ?? 'Anak' }} &bull; {{ $riwayatAnak->jenis_layanan }}
-                                            </td>
-                                            <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">
-                                                {{ $riwayatAnak->tgl_kontrol->translatedFormat('j F Y') }} &bull; {{ $riwayatAnak->waktu_kontrol }} WIB
-                                            </td>
-                                            <td class="px-4 py-3 text-slate-600">
-                                                {{ $riwayatAnak->faskes_tujuan ?: 'Posyandu / Puskesmas' }}
-                                            </td>
-                                            <td class="px-4 py-3 whitespace-nowrap">
-                                                @if ($riwayatAnak->status_pengiriman === 'selesai')
-                                                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px]">
-                                                        Selesai Kunjungan
-                                                    </span>
-                                                @else
-                                                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold text-[11px]">
-                                                        Jadwal Terlewati
-                                                    </span>
-                                                @endif
-                                            </td>
-                                            <td class="px-4 py-3 text-right whitespace-nowrap">
-                                                @if ($riwayatAnak->anak_id)
-                                                    <a href="{{ route('tumbuh-kembang.index', ['anak_id' => $riwayatAnak->anak_id]) }}" class="text-brand-700 font-bold hover:underline">
-                                                        Tumbuh Kembang
-                                                    </a>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endif
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            @endif
 
         </main>
     </div>
