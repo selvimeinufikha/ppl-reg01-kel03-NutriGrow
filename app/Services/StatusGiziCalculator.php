@@ -397,6 +397,42 @@ class StatusGiziCalculator
         ];
     }
 
+    /**
+     * Ambil kurva referensi standar WHO 2006 (-3SD, -2SD, -1SD, Median, +1SD, +2SD, +3SD)
+     * untuk BB/U dan TB/U berdasarkan usia (bulan) dan jenis kelamin.
+     */
+    public static function getWhoReferenceBands(int $usiaBulan, string $jenisKelamin = 'Laki-Laki'): array
+    {
+        $isLaki   = stripos($jenisKelamin, 'laki') !== false;
+        $usia     = min(60, max(0, $usiaBulan));
+        $tabelBBU = $isLaki ? self::$bbULakiLaki : self::$bbUPerempuan;
+        $tabelTBU = $isLaki ? self::$tbULakiLaki : self::$tbUPerempuan;
+
+        $bb = $tabelBBU[$usia] ?? $tabelBBU[60];
+        $tb = $tabelTBU[$usia] ?? $tabelTBU[60];
+
+        return [
+            'berat_badan' => [
+                'median'    => (float) $bb[0],
+                'minus_3sd' => (float) $bb[1],
+                'minus_2sd' => (float) $bb[2],
+                'minus_1sd' => (float) $bb[3],
+                'plus_1sd'  => (float) $bb[4],
+                'plus_2sd'  => (float) $bb[5],
+                'plus_3sd'  => (float) $bb[6],
+            ],
+            'tinggi_badan' => [
+                'median'    => (float) $tb[0],
+                'minus_3sd' => (float) $tb[1],
+                'minus_2sd' => (float) $tb[2],
+                'minus_1sd' => (float) $tb[3],
+                'plus_1sd'  => (float) $tb[4],
+                'plus_2sd'  => (float) $tb[5],
+                'plus_3sd'  => (float) $tb[6],
+            ],
+        ];
+    }
+
     // =========================================================================
     // PRIVATE HELPER METHODS
     // =========================================================================

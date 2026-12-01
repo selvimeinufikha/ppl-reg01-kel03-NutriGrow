@@ -357,8 +357,8 @@
             <!-- ========================================== -->
             <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs">
                 
-                <!-- Section Header with Legend -->
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                <!-- Section Header with Growth Status & Legend -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-2xl bg-rose-50 text-[#be185d] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -366,35 +366,97 @@
                             </svg>
                         </div>
                         <div>
-                            <h2 class="text-lg font-extrabold text-slate-900">Grafik Pertumbuhan Anak Berkala</h2>
+                            <h2 class="text-lg font-extrabold text-slate-900">Grafik Pertumbuhan Anak vs Kurva Standar WHO</h2>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                Perbandingan titik pengukuran aktual dengan standar kurva persentil median WHO &amp; Kemenkes RI.
+                                Perbandingan pengukuran aktual anak terhadap pita standar pertumbuhan WHO 2006 &amp; Permenkes No. 2/2020.
                             </p>
                         </div>
                     </div>
 
                     @if(!empty($catatanPemantauan))
-                        <!-- Legend -->
-                        <div class="flex items-center gap-4 text-xs font-semibold self-start md:self-center">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-3 h-3 rounded-full bg-[#be185d]"></span>
-                                <span class="text-slate-700">Hasil Anak</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-5 h-1 bg-sky-400 rounded-full"></span>
-                                <span class="text-slate-500">Median WHO (0 SD)</span>
-                            </div>
+                        @php
+                            $chartOverallType = $grafikPertumbuhan['status_type'] ?? 'normal';
+                            $chartOverallClass = match($chartOverallType) {
+                                'normal'  => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                'warning' => 'bg-amber-50 text-amber-800 border-amber-200',
+                                'danger'  => 'bg-rose-50 text-rose-700 border-rose-200',
+                                'info'    => 'bg-sky-50 text-sky-700 border-sky-200',
+                                default   => 'bg-slate-50 text-slate-700 border-slate-200',
+                            };
+                            $chartOverallDot = match($chartOverallType) {
+                                'normal'  => 'bg-emerald-500',
+                                'warning' => 'bg-amber-500',
+                                'danger'  => 'bg-rose-500',
+                                'info'    => 'bg-sky-500',
+                                default   => 'bg-slate-400',
+                            };
+                        @endphp
+                        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl border text-xs font-extrabold self-start lg:self-center {{ $chartOverallClass }}">
+                            <span class="w-2 h-2 rounded-full {{ $chartOverallDot }}"></span>
+                            <span>Status Pertumbuhan: {{ $grafikPertumbuhan['status_keseluruhan'] }}</span>
                         </div>
                     @endif
                 </div>
 
                 @if(!empty($catatanPemantauan))
+                    <!-- Legenda Warna & Keterangan Zona Kurva WHO -->
+                    <div class="mt-4 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold">
+                        <span class="text-slate-400 uppercase tracking-wider text-[10px] font-bold">Legenda Kurva &amp; Warna:</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-[#be185d]"></span>
+                            <span class="text-slate-700">Data Anak (BB)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-[#2563eb]"></span>
+                            <span class="text-slate-700">Data Anak (TB)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-5 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block"></span>
+                            <span class="text-emerald-700">Median WHO (0 SD / Ideal)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 rounded bg-emerald-200/70 border border-emerald-400"></span>
+                            <span class="text-emerald-800">Zona Normal (-2 SD s/d +2 SD)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 rounded bg-amber-200/70 border border-amber-500"></span>
+                            <span class="text-amber-800">Zona Perlu Pantauan (-3 SD s/d -2 SD)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-5 h-0.5 bg-rose-500 inline-block"></span>
+                            <span class="text-rose-700">Batas Kritis (-3 SD)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-5 h-0.5 border-t-2 border-dashed border-sky-500 inline-block"></span>
+                            <span class="text-sky-700">Batas Atas Normal (+2 SD)</span>
+                        </div>
+                    </div>
+
+                    @php
+                        $bbStatusType = $grafikPertumbuhan['berat_badan']['status_type'] ?? 'normal';
+                        $bbBadgeClass = match($bbStatusType) {
+                            'normal'  => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            'warning' => 'bg-amber-50 text-amber-800 border-amber-200',
+                            'danger'  => 'bg-rose-50 text-rose-700 border-rose-200',
+                            'info'    => 'bg-sky-50 text-sky-700 border-sky-200',
+                            default   => 'bg-slate-50 text-slate-600 border-slate-200',
+                        };
+                        $tbStatusType = $grafikPertumbuhan['tinggi_badan']['status_type'] ?? 'normal';
+                        $tbBadgeClass = match($tbStatusType) {
+                            'normal'  => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            'warning' => 'bg-amber-50 text-amber-800 border-amber-200',
+                            'danger'  => 'bg-rose-50 text-rose-700 border-rose-200',
+                            'info'    => 'bg-sky-50 text-sky-700 border-sky-200',
+                            default   => 'bg-slate-50 text-slate-600 border-slate-200',
+                        };
+                    @endphp
+
                     <!-- Dua Grafik Berdampingan (Side by Side) -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-5">
                         
                         <!-- Grafik 1: Berat Badan menurut Umur (BB/U) -->
                         <div class="bg-[#fafbfc] rounded-2xl p-4 sm:p-5 border border-slate-100 flex flex-col justify-between">
-                            <div class="flex items-center justify-between mb-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/>
@@ -402,19 +464,25 @@
                                     <span class="font-bold text-xs sm:text-sm text-slate-800">Berat Badan menurut Umur (BB/U)</span>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full bg-pink-50 text-[#be185d] text-[10px] font-bold">
-                                    Satuan: Kilogram (kg)
+                                    Sumbu Y: Berat Badan (kg)
                                 </span>
                             </div>
 
+                            <!-- Status Indikator BB/U -->
+                            <div class="mb-3 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] font-bold {{ $bbBadgeClass }}">
+                                <span>Status BB/U: {{ $grafikPertumbuhan['berat_badan']['status_label'] }}</span>
+                                <span class="font-extrabold">Z-Score: {{ $grafikPertumbuhan['berat_badan']['z_score'] }}</span>
+                            </div>
+
                             <!-- Canvas Chart BB -->
-                            <div class="relative w-full h-56 sm:h-64">
+                            <div class="relative w-full h-60 sm:h-72">
                                 <canvas id="chartBeratBadan"></canvas>
                             </div>
                         </div>
 
                         <!-- Grafik 2: Tinggi/Panjang Badan menurut Umur (TB/U) -->
                         <div class="bg-[#fafbfc] rounded-2xl p-4 sm:p-5 border border-slate-100 flex flex-col justify-between">
-                            <div class="flex items-center justify-between mb-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -422,24 +490,43 @@
                                     <span class="font-bold text-xs sm:text-sm text-slate-800">Tinggi/Panjang Badan menurut Umur (TB/U)</span>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">
-                                    Satuan: Sentimeter (cm)
+                                    Sumbu Y: Tinggi Badan (cm)
                                 </span>
                             </div>
 
+                            <!-- Status Indikator TB/U -->
+                            <div class="mb-3 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] font-bold {{ $tbBadgeClass }}">
+                                <span>Status TB/U: {{ $grafikPertumbuhan['tinggi_badan']['status_label'] }}</span>
+                                <span class="font-extrabold">Z-Score: {{ $grafikPertumbuhan['tinggi_badan']['z_score'] }}</span>
+                            </div>
+
                             <!-- Canvas Chart TB -->
-                            <div class="relative w-full h-56 sm:h-64">
+                            <div class="relative w-full h-60 sm:h-72">
                                 <canvas id="chartTinggiBadan"></canvas>
                             </div>
                         </div>
 
                     </div>
 
+                    <!-- Interpretasi & Rekomendasi Pertumbuhan -->
+                    @if(!empty($grafikPertumbuhan['rekomendasi']))
+                        <div class="mt-4 p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/70 flex items-start gap-2.5 text-xs text-slate-700">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <div>
+                                <span class="font-bold text-emerald-800">Interpretasi Pertumbuhan:</span>
+                                <span>{{ $grafikPertumbuhan['rekomendasi'] }}</span>
+                            </div>
+                        </div>
+                    @endif
+
                     <!-- Footer Note Info -->
-                    <div class="flex items-center gap-2 mt-5 text-[11px] text-slate-500">
+                    <div class="flex items-center gap-2 mt-4 text-[11px] text-slate-500">
                         <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        <span>Data grafik diperbarui otomatis setiap kali anak melakukan penimbangan dan pengukuran di Posyandu atau Puskesmas jejaring.</span>
+                        <span>Sumbu X menampilkan usia anak (bulan) saat pengukuran. Garis anak berada di zona hijau (-2 SD s/d +2 SD) menandakan pertumbuhan sesuai standar WHO.</span>
                     </div>
                 @else
                     <div class="py-10 text-center">
@@ -876,173 +963,176 @@
         });
 
         // ==========================================
-        // INISIALISASI CHART.JS (KURVA PERTUMBUHAN)
+        // INISIALISASI CHART.JS (KURVA PERTUMBUHAN WHO)
         // ==========================================
+        function renderGrowthChart(canvasId, labels, tanggalLabels, series, config) {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx || !labels || labels.length === 0) return;
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Batas Atas Normal (+2 SD)',
+                            data: series.who_plus2sd || [],
+                            borderColor: '#0ea5e9',
+                            borderDash: [4, 4],
+                            borderWidth: 1.5,
+                            backgroundColor: 'rgba(16, 185, 129, 0.10)',
+                            fill: '+2',
+                            tension: 0.35,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                        },
+                        {
+                            label: 'Median WHO (0 SD)',
+                            data: series.who_median || [],
+                            borderColor: '#059669',
+                            borderDash: [6, 4],
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.35,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                        },
+                        {
+                            label: 'Batas Bawah Normal (-2 SD)',
+                            data: series.who_minus2sd || [],
+                            borderColor: '#d97706',
+                            borderDash: [4, 4],
+                            borderWidth: 1.5,
+                            backgroundColor: 'rgba(245, 158, 11, 0.10)',
+                            fill: '+1',
+                            tension: 0.35,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                        },
+                        {
+                            label: 'Batas Kritis (-3 SD)',
+                            data: series.who_minus3sd || [],
+                            borderColor: '#e11d48',
+                            borderWidth: 1.5,
+                            fill: false,
+                            tension: 0.35,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                        },
+                        {
+                            label: config.childLabel,
+                            data: series.anak || [],
+                            borderColor: config.childColor,
+                            backgroundColor: '#ffffff',
+                            borderWidth: 3.5,
+                            fill: false,
+                            tension: 0.3,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: config.childColor,
+                            pointBorderWidth: 3,
+                            pointRadius: 5.5,
+                            pointHoverRadius: 8,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 14,
+                                boxHeight: 3,
+                                usePointStyle: false,
+                                font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' },
+                                color: '#475569',
+                                padding: 10,
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 11 },
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: {
+                                title: function(items) {
+                                    const idx = items[0]?.dataIndex ?? 0;
+                                    const tgl = (tanggalLabels && tanggalLabels[idx]) ? ' • ' + tanggalLabels[idx] : '';
+                                    return 'Usia ' + (items[0]?.label || '') + tgl;
+                                },
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + ' ' + config.unit;
+                                },
+                                afterBody: function(items) {
+                                    const idx = items[0]?.dataIndex ?? 0;
+                                    const status = series.status_list ? series.status_list[idx] : '';
+                                    return status ? ['', 'Status: ' + status] : [];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: config.yAxisTitle,
+                                font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
+                                color: '#475569',
+                            },
+                            ticks: {
+                                callback: function(value) { return value + ' ' + config.unit; },
+                                font: { family: 'Plus Jakarta Sans', size: 10 }
+                            },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Usia Anak (Bulan)',
+                                font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
+                                color: '#475569',
+                            },
+                            ticks: {
+                                font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             const labels = {!! json_encode($grafikPertumbuhan['labels']) !!};
-            const dataBBAnak = {!! json_encode($grafikPertumbuhan['berat_badan']['anak']) !!};
-            const dataBBWHO = {!! json_encode($grafikPertumbuhan['berat_badan']['who_median']) !!};
-
-            const dataTBAnak = {!! json_encode($grafikPertumbuhan['tinggi_badan']['anak']) !!};
-            const dataTBWHO = {!! json_encode($grafikPertumbuhan['tinggi_badan']['who_median']) !!};
+            const tanggalLabels = {!! json_encode($grafikPertumbuhan['tanggal'] ?? []) !!};
+            const seriesBB = {!! json_encode($grafikPertumbuhan['berat_badan']) !!};
+            const seriesTB = {!! json_encode($grafikPertumbuhan['tinggi_badan']) !!};
 
             if (!labels || labels.length === 0) {
                 return;
             }
 
-            // 1. Chart Berat Badan menurut Umur (BB/U)
-            const ctxBB = document.getElementById('chartBeratBadan');
-            if (ctxBB) {
-                const gradientBB = ctxBB.getContext('2d').createLinearGradient(0, 0, 0, 220);
-                gradientBB.addColorStop(0, 'rgba(190, 24, 93, 0.22)');
-                gradientBB.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+            renderGrowthChart('chartBeratBadan', labels, tanggalLabels, seriesBB, {
+                childLabel: 'Berat Badan Anak',
+                childColor: '#be185d',
+                unit: 'kg',
+                yAxisTitle: 'Berat Badan (kg)',
+            });
 
-                new Chart(ctxBB, {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [
-                            {
-                                label: 'Hasil Anak',
-                                data: dataBBAnak,
-                                borderColor: '#be185d',
-                                backgroundColor: gradientBB,
-                                borderWidth: 3,
-                                fill: true,
-                                tension: 0.35,
-                                pointBackgroundColor: '#ffffff',
-                                pointBorderColor: '#be185d',
-                                pointBorderWidth: 3,
-                                pointRadius: 5,
-                                pointHoverRadius: 7,
-                            },
-                            {
-                                label: 'Median WHO (0 SD)',
-                                data: dataBBWHO,
-                                borderColor: '#38bdf8',
-                                borderDash: [5, 5],
-                                borderWidth: 2,
-                                fill: false,
-                                tension: 0.35,
-                                pointRadius: 0,
-                                pointHoverRadius: 5,
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                backgroundColor: '#1e293b',
-                                titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
-                                bodyFont: { family: 'Plus Jakarta Sans', size: 11 },
-                                padding: 10,
-                                cornerRadius: 10,
-                                callbacks: {
-                                    label: function(context) {
-                                        return context.dataset.label + ': ' + context.parsed.y + ' kg';
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: false,
-                                ticks: {
-                                    callback: function(value) { return value + 'kg'; },
-                                    font: { family: 'Plus Jakarta Sans', size: 10 }
-                                },
-                                grid: { color: '#f1f5f9' }
-                            },
-                            x: {
-                                ticks: {
-                                    font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' }
-                                },
-                                grid: { display: false }
-                            }
-                        }
-                    }
-                });
-            }
-
-            // 2. Chart Tinggi Badan menurut Umur (TB/U)
-            const ctxTB = document.getElementById('chartTinggiBadan');
-            if (ctxTB) {
-                const gradientTB = ctxTB.getContext('2d').createLinearGradient(0, 0, 0, 220);
-                gradientTB.addColorStop(0, 'rgba(37, 99, 235, 0.20)');
-                gradientTB.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
-
-                new Chart(ctxTB, {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [
-                            {
-                                label: 'Hasil Anak',
-                                data: dataTBAnak,
-                                borderColor: '#2563eb',
-                                backgroundColor: gradientTB,
-                                borderWidth: 3,
-                                fill: true,
-                                tension: 0.35,
-                                pointBackgroundColor: '#ffffff',
-                                pointBorderColor: '#2563eb',
-                                pointBorderWidth: 3,
-                                pointRadius: 5,
-                                pointHoverRadius: 7,
-                            },
-                            {
-                                label: 'Median WHO (0 SD)',
-                                data: dataTBWHO,
-                                borderColor: '#93c5fd',
-                                borderDash: [5, 5],
-                                borderWidth: 2,
-                                fill: false,
-                                tension: 0.35,
-                                pointRadius: 0,
-                                pointHoverRadius: 5,
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                backgroundColor: '#1e293b',
-                                titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
-                                bodyFont: { family: 'Plus Jakarta Sans', size: 11 },
-                                padding: 10,
-                                cornerRadius: 10,
-                                callbacks: {
-                                    label: function(context) {
-                                        return context.dataset.label + ': ' + context.parsed.y + ' cm';
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: false,
-                                ticks: {
-                                    callback: function(value) { return value + 'cm'; },
-                                    font: { family: 'Plus Jakarta Sans', size: 10 }
-                                },
-                                grid: { color: '#f1f5f9' }
-                            },
-                            x: {
-                                ticks: {
-                                    font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' }
-                                },
-                                grid: { display: false }
-                            }
-                        }
-                    }
-                });
-            }
+            renderGrowthChart('chartTinggiBadan', labels, tanggalLabels, seriesTB, {
+                childLabel: 'Tinggi Badan Anak',
+                childColor: '#2563eb',
+                unit: 'cm',
+                yAxisTitle: 'Tinggi/Panjang Badan (cm)',
+            });
         });
 
         // ==========================================

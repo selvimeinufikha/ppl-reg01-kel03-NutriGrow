@@ -296,99 +296,137 @@ class TumbuhKembangAnakController extends Controller
     }
 
     /**
-     * Susun titik data grafik pertumbuhan (urut kronologis dari terlama ke terbaru).
+     * Susun titik data grafik pertumbuhan beserta pita kurva standar WHO (0 SD, ±2 SD, -3 SD)
+     * serta status pertumbuhan untuk BB/U dan TB/U (PBI-035).
      */
     private function buildGrafikPertumbuhan(?array $selectedAnak, array $catatanPemantauan): array
     {
         if (!$selectedAnak || empty($catatanPemantauan)) {
             return [
-                'labels'       => [],
-                'berat_badan'  => ['anak' => [], 'who_median' => []],
-                'tinggi_badan' => ['anak' => [], 'who_median' => []],
+                'labels'        => [],
+                'tanggal'       => [],
+                'berat_badan'   => [
+                    'anak'        => [],
+                    'who_median'  => [],
+                    'who_minus2sd'=> [],
+                    'who_minus3sd'=> [],
+                    'who_plus2sd' => [],
+                    'status_list' => [],
+                    'status_label'=> 'Data belum tersedia',
+                    'status_type' => 'neutral',
+                    'z_score'     => '-',
+                ],
+                'tinggi_badan'  => [
+                    'anak'        => [],
+                    'who_median'  => [],
+                    'who_minus2sd'=> [],
+                    'who_minus3sd'=> [],
+                    'who_plus2sd' => [],
+                    'status_list' => [],
+                    'status_label'=> 'Data belum tersedia',
+                    'status_type' => 'neutral',
+                    'z_score'     => '-',
+                ],
+                'status_keseluruhan' => 'Belum Ada Pengukuran',
+                'status_type'        => 'neutral',
+                'rekomendasi'        => '',
             ];
         }
 
-        $grafikLabels = [];
-        $grafikBB     = [];
-        $grafikTB     = [];
-        $grafikWHOBB  = [];
-        $grafikWHOTB  = [];
+        $grafikLabels   = [];
+        $grafikTanggal  = [];
+        $bbAnak         = [];
+        $bbMedian       = [];
+        $bbMinus2SD     = [];
+        $bbMinus3SD     = [];
+        $bbPlus2SD      = [];
+        $bbStatusList   = [];
+
+        $tbAnak         = [];
+        $tbMedian       = [];
+        $tbMinus2SD     = [];
+        $tbMinus3SD     = [];
+        $tbPlus2SD      = [];
+        $tbStatusList   = [];
 
         $catatanUrut = collect($catatanPemantauan)
             ->sortBy(fn ($item) => $item['raw_date'] . '-' . str_pad((string) $item['id'], 10, '0', STR_PAD_LEFT))
             ->values();
 
         foreach ($catatanUrut as $c) {
-            $grafikLabels[] = $c['usia_bulan_num'] . ' Bln';
-            $grafikBB[]     = $c['bb_num'];
-            $grafikTB[]     = $c['tb_num'];
-            $grafikWHOBB[]  = $this->getWhoMedianBB($c['usia_bulan_num'], $selectedAnak['jenis_kelamin']);
-            $grafikWHOTB[]  = $this->getWhoMedianTB($c['usia_bulan_num'], $selectedAnak['jenis_kelamin']);
+            $who = StatusGiziCalculator::getWhoReferenceBands(
+                (int) $c['usia_bulan_num'],
+                (string) $selectedAnak['jenis_kelamin']
+            );
+
+            $grafikLabels[]  = $c['usia_bulan_num'] . ' Bln';
+            $grafikTanggal[] = $c['tanggal'];
+
+            $bbAnak[]       = $c['bb_num'];
+            $bbMedian[]     = $who['berat_badan']['median'];
+            $bbMinus2SD[]   = $who['berat_badan']['minus_2sd'];
+            $bbMinus3SD[]   = $who['berat_badan']['minus_3sd'];
+            $bbPlus2SD[]    = $who['berat_badan']['plus_2sd'];
+            $bbStatusList[] = $c['status_bb_u'];
+
+            $tbAnak[]       = $c['tb_num'];
+            $tbMedian[]     = $who['tinggi_badan']['median'];
+            $tbMinus2SD[]   = $who['tinggi_badan']['minus_2sd'];
+            $tbMinus3SD[]   = $who['tinggi_badan']['minus_3sd'];
+            $tbPlus2SD[]    = $who['tinggi_badan']['plus_2sd'];
+            $tbStatusList[] = $c['status_tb_u'];
         }
+
+        $terbaru = $catatanUrut->last();
+        $bbZ     = explode(' (', $terbaru['z_score_bb_u'])[0] ?? '-';
+        $tbZ     = explode(' (', $terbaru['z_score_tb_u'])[0] ?? '-';
 
         return [
             'labels'       => $grafikLabels,
-            'berat_badan'  => ['anak' => $grafikBB, 'who_median' => $grafikWHOBB],
-            'tinggi_badan' => ['anak' => $grafikTB, 'who_median' => $grafikWHOTB],
+            'tanggal'      => $grafikTanggal,
+            'berat_badan'  => [
+                'anak'         => $bbAnak,
+                'who_median'   => $bbMedian,
+                'who_minus2sd' => $bbMinus2SD,
+                'who_minus3sd' => $bbMinus3SD,
+                'who_plus2sd'  => $bbPlus2SD,
+                'status_list'  => $bbStatusList,
+                'status_label' => $terbaru['status_bb_u'],
+                'status_type'  => $this->resolveIndikatorStatusType($terbaru['status_bb_u']),
+                'z_score'      => $bbZ,
+            ],
+            'tinggi_badan' => [
+                'anak'         => $tbAnak,
+                'who_median'   => $tbMedian,
+                'who_minus2sd' => $tbMinus2SD,
+                'who_minus3sd' => $tbMinus3SD,
+                'who_plus2sd'  => $tbPlus2SD,
+                'status_list'  => $tbStatusList,
+                'status_label' => $terbaru['status_tb_u'],
+                'status_type'  => $this->resolveIndikatorStatusType($terbaru['status_tb_u']),
+                'z_score'      => $tbZ,
+            ],
+            'status_keseluruhan' => $terbaru['status_badge'],
+            'status_type'        => $terbaru['status_type'],
+            'rekomendasi'        => $terbaru['rekomendasi'] ?? '',
         ];
     }
 
     /**
-     * Ambil median BB/U WHO sesuai jenis kelamin dan usia (bulan).
+     * Tentukan tipe warna status untuk indikator BB/U atau TB/U pada grafik.
      */
-    private function getWhoMedianBB(int $bulan, string $jenisKelamin): float
+    private function resolveIndikatorStatusType(string $label): string
     {
-        // Median BB perempuan & laki-laki WHO 2006 (bulan => median kg)
-        $medianPerempuan = [
-            0=>3.2,1=>4.2,2=>5.1,3=>5.8,4=>6.4,5=>6.9,6=>7.3,7=>7.6,8=>7.9,9=>8.2,
-            10=>8.5,11=>8.7,12=>8.9,13=>9.2,14=>9.4,15=>9.6,16=>9.8,17=>10.0,18=>10.2,
-            19=>10.4,20=>10.6,21=>10.9,22=>11.1,23=>11.3,24=>11.5,25=>11.7,26=>11.9,
-            27=>12.1,28=>12.3,29=>12.5,30=>12.7,31=>12.9,32=>13.1,33=>13.3,34=>13.5,
-            35=>13.7,36=>13.9,37=>14.1,38=>14.3,39=>14.5,40=>14.7,41=>14.9,42=>15.1,
-            43=>15.3,44=>15.5,45=>15.7,46=>16.0,47=>16.2,48=>16.4,49=>16.6,50=>16.8,
-            51=>17.1,52=>17.3,53=>17.5,54=>17.8,55=>18.0,56=>18.2,57=>18.5,58=>18.7,
-            59=>18.9,60=>19.2
-        ];
-        $medianLaki = [
-            0=>3.3,1=>4.5,2=>5.6,3=>6.4,4=>7.0,5=>7.5,6=>7.9,7=>8.3,8=>8.6,9=>8.9,
-            10=>9.2,11=>9.4,12=>9.6,13=>9.9,14=>10.1,15=>10.3,16=>10.5,17=>10.7,18=>10.9,
-            19=>11.1,20=>11.3,21=>11.5,22=>11.8,23=>12.0,24=>12.2,25=>12.4,26=>12.5,
-            27=>12.7,28=>12.9,29=>13.1,30=>13.3,31=>13.5,32=>13.7,33=>13.8,34=>14.0,
-            35=>14.2,36=>14.3,37=>14.5,38=>14.7,39=>14.9,40=>15.1,41=>15.3,42=>15.5,
-            43=>15.7,44=>15.8,45=>16.0,46=>16.2,47=>16.4,48=>16.6,49=>16.8,50=>17.0,
-            51=>17.2,52=>17.4,53=>17.5,54=>17.7,55=>17.9,56=>18.1,57=>18.3,58=>18.5,
-            59=>18.7,60=>18.9
-        ];
-        $b = min(60, max(0, $bulan));
-        $tabel = stripos($jenisKelamin, 'laki') !== false ? $medianLaki : $medianPerempuan;
-        return $tabel[$b] ?? 12.0;
-    }
-
-    /**
-     * Ambil median TB/U WHO sesuai jenis kelamin dan usia (bulan).
-     */
-    private function getWhoMedianTB(int $bulan, string $jenisKelamin): float
-    {
-        $medianPerempuan = [
-            0=>49.1,1=>53.7,2=>57.1,3=>59.8,4=>62.1,5=>64.0,6=>65.7,7=>67.3,8=>68.7,9=>70.1,
-            10=>71.5,11=>72.8,12=>74.0,13=>75.2,14=>76.4,15=>77.5,16=>78.6,17=>79.7,18=>80.7,
-            19=>81.7,20=>82.7,21=>83.7,22=>84.6,23=>85.5,24=>86.4,25=>87.4,26=>88.3,27=>89.1,
-            28=>89.9,29=>90.7,30=>91.5,31=>92.4,32=>93.2,33=>94.0,34=>94.7,35=>95.5,36=>96.1,
-            37=>96.9,38=>97.6,39=>98.4,40=>99.1,41=>99.9,42=>100.6,43=>101.4,44=>102.1,
-            45=>102.9,46=>103.6,47=>104.3,48=>105.0,49=>105.8,50=>106.5,51=>107.2,52=>107.9,
-            53=>108.7,54=>109.4,55=>110.1,56=>110.8,57=>111.5,58=>112.2,59=>112.9,60=>113.6
-        ];
-        $medianLaki = [
-            0=>49.9,1=>54.7,2=>58.4,3=>61.4,4=>63.9,5=>65.9,6=>67.6,7=>69.2,8=>70.6,9=>72.0,
-            10=>73.3,11=>74.5,12=>75.7,13=>76.9,14=>78.0,15=>79.1,16=>80.2,17=>81.2,18=>82.3,
-            19=>83.2,20=>84.2,21=>85.1,22=>86.0,23=>86.9,24=>87.8,25=>88.0,26=>88.8,27=>89.6,
-            28=>90.4,29=>91.2,30=>91.9,31=>92.7,32=>93.4,33=>94.2,34=>94.9,35=>95.6,36=>96.1,
-            37=>96.9,38=>97.6,39=>98.4,40=>99.1,41=>99.7,42=>100.4,43=>101.1,44=>101.8,
-            45=>102.5,46=>103.2,47=>103.8,48=>104.5,49=>105.2,50=>105.8,51=>106.5,52=>107.1,
-            53=>107.8,54=>108.4,55=>109.1,56=>109.7,57=>110.4,58=>111.0,59=>111.7,60=>112.0
-        ];
-        $b = min(60, max(0, $bulan));
-        $tabel = stripos($jenisKelamin, 'laki') !== false ? $medianLaki : $medianPerempuan;
-        return $tabel[$b] ?? 85.0;
+        $lower = strtolower($label);
+        if (str_contains($lower, 'buruk') || str_contains($lower, 'sangat pendek')) {
+            return 'danger';
+        }
+        if (str_contains($lower, 'kurang') || str_contains($lower, 'pendek')) {
+            return 'warning';
+        }
+        if (str_contains($lower, 'lebih') || str_contains($lower, 'tinggi')) {
+            return 'info';
+        }
+        return 'normal';
     }
 }
