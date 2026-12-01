@@ -16,6 +16,7 @@ use App\Http\Controllers\DashboardPenggunaController;
 use App\Http\Controllers\PasanganController;
 use App\Http\Controllers\KehamilanController;
 use App\Http\Controllers\PemeriksaanKehamilanController;
+use App\Http\Controllers\ReminderPemeriksaanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminPengukuranAnakController;
 use App\Http\Controllers\TumbuhKembangAnakController;
@@ -156,6 +157,11 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::match(['PUT', 'PATCH'], '/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-update');
     Route::delete('/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-destroy');
     Route::post('/pemeriksaan-kehamilan/{id}/delete', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-delete-post');
+
+    // Reminder Pemeriksaan Kehamilan
+    Route::get('/reminder-pemeriksaan', [ReminderPemeriksaanController::class, 'index'])->name('reminder-pemeriksaan.index');
+    Route::post('/reminder-pemeriksaan/{id}/baca', [ReminderPemeriksaanController::class, 'markAsRead'])->whereNumber('id')->name('reminder-pemeriksaan.baca');
+    Route::post('/reminder-pemeriksaan/{id}/selesai', [ReminderPemeriksaanController::class, 'markAsDone'])->whereNumber('id')->name('reminder-pemeriksaan.selesai');
 
     // Rekam Medis: Riwayat Tumbuh Kembang Anak (PBI-016 / F-06)
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');

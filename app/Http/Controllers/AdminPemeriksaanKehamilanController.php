@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kehamilan;
 use App\Models\PemeriksaanKehamilan;
 use App\Models\User;
+use App\Services\PengingatPemeriksaanService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -581,6 +582,11 @@ class AdminPemeriksaanKehamilanController extends Controller
             'tgl_kontrol_berikutnya' => $validated['tgl_kontrol_berikutnya'] ?? null,
         ]);
 
+        // Sinkronkan & picu pengingat kontrol kehamilan bila sudah memasuki masa H-3
+        $pengingatService = app(PengingatPemeriksaanService::class);
+        $pengingatService->sinkronisasiUntukPemeriksaan($pemeriksaan);
+        $pengingatService->kirimPengingatJatuhTempo(null, $pemeriksaan->user_id);
+
         $pesanSukses = "Rekam pemeriksaan kehamilan untuk {$kehamilan->ibu->name} berhasil disimpan!";
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -791,6 +797,11 @@ class AdminPemeriksaanKehamilanController extends Controller
             'catatan_klinis' => $validated['catatan_klinis'],
             'tgl_kontrol_berikutnya' => $validated['tgl_kontrol_berikutnya'],
         ]);
+
+        // Sinkronkan ulang pengingat jadwal kontrol kehamilan saat rekam pemeriksaan diperbarui
+        $pengingatService = app(PengingatPemeriksaanService::class);
+        $pengingatService->sinkronisasiUntukPemeriksaan($pemeriksaan);
+        $pengingatService->kirimPengingatJatuhTempo(null, $pemeriksaan->user_id);
 
         $namaIbu = $pemeriksaan->ibu ? $pemeriksaan->ibu->name : 'Pasien';
         $pesanSukses = "Perubahan rekam pemeriksaan kehamilan untuk {$namaIbu} berhasil disimpan!";
