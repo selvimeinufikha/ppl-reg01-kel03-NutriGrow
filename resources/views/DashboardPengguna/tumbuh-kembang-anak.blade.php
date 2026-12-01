@@ -87,7 +87,7 @@
                     <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
-                    <span>Faskes: Posyandu Mawar 1 &amp; Puskesmas Sejahtera</span>
+                    <span>Faskes: {{ $faskesHeader ?? 'Posyandu & Puskesmas Jejaring' }}</span>
                 </div>
 
                 <!-- Pill 3: Keluarga Pengguna -->
@@ -95,7 +95,7 @@
                     <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
-                    <span>Keluarga Sarah Rahmawati</span>
+                    <span>Keluarga {{ $userName }}</span>
                 </div>
             </div>
 
@@ -150,7 +150,7 @@
 
                 <div class="flex items-center gap-2 self-start md:self-center shrink-0 text-xs text-slate-600">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    <span class="font-medium">Data Terakhir Sinkron: <strong>Hari ini, 09:15 WIB</strong></span>
+                    <span class="font-medium">Status Data: <strong>{{ count($catatanPemantauan) }} Pengukuran Tercatat</strong></span>
                 </div>
             </div>
 
@@ -162,7 +162,7 @@
                 <nav class="flex items-center gap-2 text-xs text-slate-400 font-medium mb-2">
                     <a href="{{ route('dashboard.pengguna') }}" class="hover:text-slate-600 transition">Dashboard</a>
                     <span>&gt;</span>
-                    <a href="#data-anak" class="hover:text-slate-600 transition">Data Anak</a>
+                    <a href="{{ Route::has('data-anak.index') ? route('data-anak.index') : '#data-anak' }}" class="hover:text-slate-600 transition">Data Anak</a>
                     <span>&gt;</span>
                     <span class="text-slate-800 font-bold">Riwayat Tumbuh Kembang</span>
                 </nav>
@@ -171,52 +171,58 @@
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
                     <div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                            Riwayat Tumbuh Kembang Anak
+                            Riwayat Pengukuran &amp; Status Gizi Anak
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-                            Pantau grafik kenaikan berat badan, tinggi badan, lingkar kepala, serta capaian tonggak motorik buah hati Anda sesuai standar antropometri WHO dan Kemenkes RI.
+                            Pilih anak untuk melihat riwayat pengukuran berat badan, tinggi/panjang badan, lingkar kepala, serta status gizi dari waktu ke waktu sesuai standar Kemenkes RI.
                         </p>
                     </div>
 
                     <!-- Dropdown: Pilih Anak yang Dipantau -->
                     <div class="relative shrink-0">
-                        <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-pink-300 transition cursor-pointer" onclick="toggleChildDropdown()">
-                            <div class="w-8 h-8 rounded-full bg-pink-100 text-brand-600 flex items-center justify-center text-sm font-bold shrink-0">
-                                👶
+                        @if($selectedAnak)
+                            <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-pink-300 transition cursor-pointer" onclick="toggleChildDropdown()">
+                                <div class="w-8 h-8 rounded-full bg-pink-100 text-brand-600 flex items-center justify-center text-sm font-bold shrink-0">
+                                    👶
+                                </div>
+                                <div class="text-left">
+                                    <span class="text-[10px] font-medium text-slate-400 uppercase tracking-wider block">Pilih Anak yang Dipantau</span>
+                                    <span class="text-xs font-extrabold text-slate-900 block" id="selectedChildLabel">
+                                        {{ $selectedAnak['nama'] }} ({{ $selectedAnak['usia_bulan'] }} Bln)
+                                    </span>
+                                </div>
+                                <svg class="w-4 h-4 text-slate-400 ml-1 transition" id="childChevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
                             </div>
-                            <div class="text-left">
-                                <span class="text-[10px] font-medium text-slate-400 uppercase tracking-wider block">Pilih Anak yang Dipantau</span>
-                                <span class="text-xs font-extrabold text-slate-900 block" id="selectedChildLabel">
-                                    {{ $selectedAnak['nama'] }} ({{ $selectedAnak['usia_bulan'] }} Bln)
-                                </span>
-                            </div>
-                            <svg class="w-4 h-4 text-slate-400 ml-1 transition" id="childChevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </div>
 
-                        <!-- Dropdown Menu -->
-                        <div id="childDropdownMenu" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-30">
-                            <span class="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
-                                Daftar Buah Hati
-                            </span>
-                            @foreach($anakList as $anak)
-                                <a href="?anak_id={{ $anak['id'] }}" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-pink-50/70 transition {{ $anak['id'] == $selectedAnak['id'] ? 'bg-pink-50/90 font-bold text-brand-700' : 'text-slate-700' }}">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="w-7 h-7 rounded-full bg-pink-100 flex items-center justify-center text-xs">
-                                            👶
+                            <!-- Dropdown Menu -->
+                            <div id="childDropdownMenu" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-30">
+                                <span class="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                                    Daftar Buah Hati
+                                </span>
+                                @foreach($anakList as $anak)
+                                    <a href="?anak_id={{ $anak['id'] }}&sort={{ $sortOrder ?? 'desc' }}" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-pink-50/70 transition {{ $anak['id'] == $selectedAnak['id'] ? 'bg-pink-50/90 font-bold text-brand-700' : 'text-slate-700' }}">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-7 h-7 rounded-full bg-pink-100 flex items-center justify-center text-xs">
+                                                👶
+                                            </div>
+                                            <div>
+                                                <div class="text-xs font-bold leading-tight">{{ $anak['nama'] }}</div>
+                                                <div class="text-[10px] text-slate-400">{{ $anak['usia'] }} &bull; {{ $anak['jenis_kelamin'] }}</div>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <div class="text-xs font-bold leading-tight">{{ $anak['nama'] }}</div>
-                                            <div class="text-[10px] text-slate-400">{{ $anak['usia'] }} &bull; {{ $anak['jenis_kelamin'] }}</div>
-                                        </div>
-                                    </div>
-                                    @if($anak['id'] == $selectedAnak['id'])
-                                        <span class="text-brand-600 text-xs font-bold">&check;</span>
-                                    @endif
-                                </a>
-                            @endforeach
-                        </div>
+                                        @if($anak['id'] == $selectedAnak['id'])
+                                            <span class="text-brand-600 text-xs font-bold">&check;</span>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        @else
+                            <a href="{{ Route::has('data-anak.create') ? route('data-anak.create') : route('dashboard.pengguna') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition">
+                                <span>+ Tambah Data Anak</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -238,9 +244,26 @@
                         <div class="text-2xl font-black text-slate-900 tracking-tight">
                             {{ $ringkasanMetrik['usia_terkini']['nilai'] }}
                         </div>
+                        @php
+                            $uType = $ringkasanMetrik['usia_terkini']['status_type'] ?? 'neutral';
+                            $uDotColor = match($uType) {
+                                'normal'  => 'bg-emerald-500',
+                                'warning' => 'bg-amber-500',
+                                'danger'  => 'bg-rose-500',
+                                'info'    => 'bg-sky-500',
+                                default   => 'bg-slate-400',
+                            };
+                            $uTextColor = match($uType) {
+                                'normal'  => 'text-emerald-600',
+                                'warning' => 'text-amber-600',
+                                'danger'  => 'text-rose-600',
+                                'info'    => 'text-sky-600',
+                                default   => 'text-slate-500',
+                            };
+                        @endphp
                         <div class="flex items-center gap-1.5 mt-2">
-                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            <span class="text-xs font-bold text-rose-600">
+                            <span class="w-2 h-2 rounded-full {{ $uDotColor }}"></span>
+                            <span class="text-xs font-bold {{ $uTextColor }}">
                                 {{ $ringkasanMetrik['usia_terkini']['status'] }}
                             </span>
                         </div>
@@ -280,11 +303,16 @@
                     <div>
                         <div class="flex items-baseline gap-2">
                             <div class="text-2xl font-black text-slate-900 tracking-tight">
-                                {{ $ringkasanMetrik['berat_badan']['nilai'] }} <span class="text-lg font-bold">kg</span>
+                                {{ $ringkasanMetrik['berat_badan']['nilai'] }}
+                                @if(!empty($ringkasanMetrik['berat_badan']['satuan']))
+                                    <span class="text-lg font-bold">{{ $ringkasanMetrik['berat_badan']['satuan'] }}</span>
+                                @endif
                             </div>
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-extrabold text-[11px] border border-emerald-200/60">
-                                {{ $ringkasanMetrik['berat_badan']['z_score'] }}
-                            </span>
+                            @if(($ringkasanMetrik['berat_badan']['z_score'] ?? '-') !== '-')
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-extrabold text-[11px] border border-emerald-200/60">
+                                    {{ $ringkasanMetrik['berat_badan']['z_score'] }}
+                                </span>
+                            @endif
                         </div>
                         <div class="text-xs text-slate-500 mt-2 font-medium">
                             {{ $ringkasanMetrik['berat_badan']['keterangan'] }}
@@ -305,13 +333,18 @@
                     <div>
                         <div class="flex items-baseline gap-2">
                             <div class="text-2xl font-black text-slate-900 tracking-tight">
-                                {{ $ringkasanMetrik['tinggi_badan']['nilai'] }} <span class="text-lg font-bold">cm</span>
+                                {{ $ringkasanMetrik['tinggi_badan']['nilai'] }}
+                                @if(!empty($ringkasanMetrik['tinggi_badan']['satuan']))
+                                    <span class="text-lg font-bold">{{ $ringkasanMetrik['tinggi_badan']['satuan'] }}</span>
+                                @endif
                             </div>
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-extrabold text-[11px] border border-emerald-200/60">
-                                {{ $ringkasanMetrik['tinggi_badan']['z_score'] }}
-                            </span>
+                            @if(($ringkasanMetrik['tinggi_badan']['z_score'] ?? '-') !== '-')
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-extrabold text-[11px] border border-emerald-200/60">
+                                    {{ $ringkasanMetrik['tinggi_badan']['z_score'] }}
+                                </span>
+                            @endif
                         </div>
-                        <div class="text-xs font-bold text-emerald-600 mt-2">
+                        <div class="text-xs font-bold {{ ($ringkasanMetrik['tinggi_badan']['status_type'] ?? 'neutral') === 'neutral' ? 'text-slate-500 font-medium' : 'text-emerald-600' }} mt-2">
                             {{ $ringkasanMetrik['tinggi_badan']['keterangan'] }}
                         </div>
                     </div>
@@ -324,7 +357,7 @@
             <!-- ========================================== -->
             <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs">
                 
-                <!-- Section Header with Legend (Sesuai Screenshot 2) -->
+                <!-- Section Header with Legend -->
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-2xl bg-rose-50 text-[#be185d] flex items-center justify-center shrink-0">
@@ -340,131 +373,163 @@
                         </div>
                     </div>
 
-                    <!-- Legend -->
-                    <div class="flex items-center gap-4 text-xs font-semibold self-start md:self-center">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded-full bg-[#be185d]"></span>
-                            <span class="text-slate-700">Hasil Anak</span>
+                    @if(!empty($catatanPemantauan))
+                        <!-- Legend -->
+                        <div class="flex items-center gap-4 text-xs font-semibold self-start md:self-center">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-[#be185d]"></span>
+                                <span class="text-slate-700">Hasil Anak</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-5 h-1 bg-sky-400 rounded-full"></span>
+                                <span class="text-slate-500">Median WHO (0 SD)</span>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-5 h-1 bg-sky-400 rounded-full"></span>
-                            <span class="text-slate-500">Median WHO (0 SD)</span>
-                        </div>
-                    </div>
+                    @endif
                 </div>
 
-                <!-- Dua Grafik Berdampingan (Side by Side) -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-6">
+                @if(!empty($catatanPemantauan))
+                    <!-- Dua Grafik Berdampingan (Side by Side) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-6">
+                        
+                        <!-- Grafik 1: Berat Badan menurut Umur (BB/U) -->
+                        <div class="bg-[#fafbfc] rounded-2xl p-4 sm:p-5 border border-slate-100 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/>
+                                    </svg>
+                                    <span class="font-bold text-xs sm:text-sm text-slate-800">Berat Badan menurut Umur (BB/U)</span>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-pink-50 text-[#be185d] text-[10px] font-bold">
+                                    Satuan: Kilogram (kg)
+                                </span>
+                            </div>
+
+                            <!-- Canvas Chart BB -->
+                            <div class="relative w-full h-56 sm:h-64">
+                                <canvas id="chartBeratBadan"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Grafik 2: Tinggi/Panjang Badan menurut Umur (TB/U) -->
+                        <div class="bg-[#fafbfc] rounded-2xl p-4 sm:p-5 border border-slate-100 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                                    </svg>
+                                    <span class="font-bold text-xs sm:text-sm text-slate-800">Tinggi/Panjang Badan menurut Umur (TB/U)</span>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">
+                                    Satuan: Sentimeter (cm)
+                                </span>
+                            </div>
+
+                            <!-- Canvas Chart TB -->
+                            <div class="relative w-full h-56 sm:h-64">
+                                <canvas id="chartTinggiBadan"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Footer Note Info -->
+                    <div class="flex items-center gap-2 mt-5 text-[11px] text-slate-500">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Data grafik diperbarui otomatis setiap kali anak melakukan penimbangan dan pengukuran di Posyandu atau Puskesmas jejaring.</span>
+                    </div>
+                @else
+                    <div class="py-10 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">Grafik Pertumbuhan Belum Tersedia</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                            Grafik perkembangan berat dan tinggi badan akan muncul otomatis setelah tenaga kesehatan mencatat hasil pengukuran anak.
+                        </p>
+                    </div>
+                @endif
+
+            </div>
+
+            @if(!empty($catatanPemantauan))
+                <!-- ========================================== -->
+                <!-- 5. FILTER BAR PENCARIAN, PERIODE & URUTAN -->
+                <!-- ========================================== -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                     
-                    <!-- Grafik 1: Berat Badan menurut Umur (BB/U) -->
-                    <div class="bg-[#fafbfc] rounded-2xl p-4 sm:p-5 border border-slate-100 flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/>
-                                </svg>
-                                <span class="font-bold text-xs sm:text-sm text-slate-800">Berat Badan menurut Umur (BB/U)</span>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full bg-pink-50 text-[#be185d] text-[10px] font-bold">
-                                Satuan: Kilogram (kg)
-                            </span>
-                        </div>
-
-                        <!-- Canvas Chart BB -->
-                        <div class="relative w-full h-56 sm:h-64">
-                            <canvas id="chartBeratBadan"></canvas>
-                        </div>
+                    <!-- Input Cari Catatan -->
+                    <div class="relative flex-1">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input
+                            type="text"
+                            id="filterSearch"
+                            oninput="applyFilter()"
+                            placeholder="Cari catatan, faskes, atau hasil pemantauan..."
+                            class="w-full pl-11 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 transition"
+                        />
                     </div>
 
-                    <!-- Grafik 2: Tinggi/Panjang Badan menurut Umur (TB/U) -->
-                    <div class="bg-[#fafbfc] rounded-2xl p-4 sm:p-5 border border-slate-100 flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-                                </svg>
-                                <span class="font-bold text-xs sm:text-sm text-slate-800">Tinggi/Panjang Badan menurut Umur (TB/U)</span>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">
-                                Satuan: Sentimeter (cm)
-                            </span>
-                        </div>
-
-                        <!-- Canvas Chart TB -->
-                        <div class="relative w-full h-56 sm:h-64">
-                            <canvas id="chartTinggiBadan"></canvas>
-                        </div>
+                    <!-- Filter Periode -->
+                    <div class="w-full md:w-44">
+                        <select id="filterPeriode" onchange="applyFilter()" class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 cursor-pointer">
+                            <option value="semua">Semua Periode</option>
+                            @foreach($tahunOptions ?? [] as $thn)
+                                <option value="{{ $thn }}">Tahun {{ $thn }}</option>
+                            @endforeach
+                            <option value="6bulan">6 Bulan Terakhir</option>
+                        </select>
                     </div>
 
+                    <!-- Filter Status -->
+                    <div class="w-full md:w-44">
+                        <select id="filterStatus" onchange="applyFilter()" class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 cursor-pointer">
+                            <option value="semua">Semua Status</option>
+                            <option value="normal">Baik &amp; Normal</option>
+                            <option value="warning">Perlu Pantauan</option>
+                            <option value="danger">Perlu Rujukan / Intervensi</option>
+                            <option value="info">Risiko Gizi Lebih</option>
+                        </select>
+                    </div>
+
+                    <!-- Urutkan Tanggal Pengukuran -->
+                    <form method="GET" action="{{ url()->current() }}" class="w-full md:w-44">
+                        @if($selectedAnak)
+                            <input type="hidden" name="anak_id" value="{{ $selectedAnak['id'] }}">
+                        @endif
+                        <select name="sort" onchange="this.form.submit()" class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 cursor-pointer" title="Urutkan berdasarkan tanggal pengukuran">
+                            <option value="desc" {{ ($sortOrder ?? 'desc') === 'desc' ? 'selected' : '' }}>Terbaru ke Terlama</option>
+                            <option value="asc" {{ ($sortOrder ?? 'desc') === 'asc' ? 'selected' : '' }}>Terlama ke Terbaru</option>
+                        </select>
+                    </form>
+
+                    <!-- Tombol Reset Filter -->
+                    <button type="button" onclick="resetFilter()" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition cursor-pointer shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Reset Filter</span>
+                    </button>
+
                 </div>
-
-                <!-- Footer Note Info -->
-                <div class="flex items-center gap-2 mt-5 text-[11px] text-slate-500">
-                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Data grafik diperbarui otomatis setiap kali anak melakukan penimbangan dan pengukuran di Posyandu atau Puskesmas jejaring.</span>
-                </div>
-
-            </div>
-
-            <!-- ========================================== -->
-            <!-- 5. FILTER BAR PENCARIAN & PERIODE         -->
-            <!-- ========================================== -->
-            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-                
-                <!-- Input Cari Catatan -->
-                <div class="relative flex-1">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                    <input
-                        type="text"
-                        id="filterSearch"
-                        oninput="applyFilter()"
-                        placeholder="Cari catatan, faskes, atau hasil pemantauan..."
-                        class="w-full pl-11 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 transition"
-                    />
-                </div>
-
-                <!-- Filter Periode -->
-                <div class="w-full md:w-48">
-                    <select id="filterPeriode" onchange="applyFilter()" class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 cursor-pointer">
-                        <option value="semua">Semua Periode</option>
-                        <option value="2024">Tahun 2024</option>
-                        <option value="2023">Tahun 2023</option>
-                        <option value="6bulan">6 Bulan Terakhir</option>
-                    </select>
-                </div>
-
-                <!-- Filter Status -->
-                <div class="w-full md:w-48">
-                    <select id="filterStatus" onchange="applyFilter()" class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 cursor-pointer">
-                        <option value="semua">Semua Status</option>
-                        <option value="normal">Pertumbuhan Baik &amp; Normal</option>
-                        <option value="warning">Perlu Pantauan Berat (Kuning)</option>
-                    </select>
-                </div>
-
-                <!-- Tombol Reset Filter -->
-                <button type="button" onclick="resetFilter()" class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition cursor-pointer shrink-0">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    <span>Reset Filter</span>
-                </button>
-
-            </div>
+            @endif
 
             <!-- ========================================== -->
             <!-- 6. DAFTAR CATATAN PEMANTAUAN BERKALA      -->
             <!-- ========================================== -->
             <div class="space-y-4">
                 
-                <!-- Section Header List (Sesuai Screenshot 3) -->
+                <!-- Section Header List -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Daftar Catatan Pemantauan Berkala</h3>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Daftar Riwayat Pengukuran Anak</h3>
                         <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-brand-700 text-xs font-extrabold" id="badgeTotalCatatan">
                             {{ count($catatanPemantauan) }} Catatan
                         </span>
@@ -479,50 +544,159 @@
                     </div>
                 </div>
 
-                <!-- Empty State jika hasil filter kosong -->
-                <div id="emptyFilterState" class="hidden bg-white rounded-3xl p-10 border border-slate-200/80 text-center">
-                    <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
-                        🔍
+                @if(!$selectedAnak)
+                    <!-- Empty State: Orang Tua belum memiliki data anak terdaftar -->
+                    <div class="bg-white rounded-3xl p-10 border border-slate-200/80 text-center shadow-2xs">
+                        <div class="w-14 h-14 rounded-full bg-rose-50 text-brand-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+                            👶
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-base">Data anak dan riwayat pengukuran belum tersedia</h4>
+                        <p class="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
+                            Silakan tambahkan data anak terlebih dahulu agar riwayat pengukuran dan status gizi anak dapat ditampilkan.
+                        </p>
+                        @if(Route::has('data-anak.create'))
+                            <a href="{{ route('data-anak.create') }}" class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-2xl bg-brand-600 text-white font-bold text-xs shadow-xs hover:bg-brand-700 transition">
+                                <span>+ Tambah Data Anak</span>
+                            </a>
+                        @endif
                     </div>
-                    <h4 class="font-bold text-slate-800 text-sm">Tidak ada catatan yang sesuai filter</h4>
-                    <p class="text-xs text-slate-500 mt-1">Coba gunakan kata kunci pencarian lain atau klik tombol reset filter.</p>
-                    <button type="button" onclick="resetFilter()" class="mt-4 px-4 py-2 rounded-xl bg-pink-500 text-white font-bold text-xs shadow-xs hover:bg-pink-600 transition">
-                        Reset Filter
-                    </button>
-                </div>
+                @elseif(empty($catatanPemantauan))
+                    <!-- PBI-034 AC #2: Empty State jika belum ada pengukuran -->
+                    <div id="emptyRiwayatState" class="bg-white rounded-3xl p-10 border border-slate-200/80 text-center shadow-2xs">
+                        <div class="w-14 h-14 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-base">Data riwayat pengukuran belum tersedia</h4>
+                        <p class="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
+                            Belum ada catatan pengukuran untuk <strong>{{ $selectedAnak['nama'] }}</strong>. Riwayat berat badan, tinggi/panjang badan, lingkar kepala, dan status gizi akan muncul di sini setelah dicatat oleh tenaga kesehatan.
+                        </p>
+                    </div>
+                @else
+                    <!-- Empty State jika hasil filter pencarian kosong -->
+                    <div id="emptyFilterState" class="hidden bg-white rounded-3xl p-10 border border-slate-200/80 text-center">
+                        <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
+                            🔍
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm">Tidak ada catatan yang sesuai filter</h4>
+                        <p class="text-xs text-slate-500 mt-1">Coba gunakan kata kunci pencarian lain atau klik tombol reset filter.</p>
+                        <button type="button" onclick="resetFilter()" class="mt-4 px-4 py-2 rounded-xl bg-pink-500 text-white font-bold text-xs shadow-xs hover:bg-pink-600 transition">
+                            Reset Filter
+                        </button>
+                    </div>
 
-                <!-- LIST RECORD CARDS -->
-                <div class="space-y-4" id="catatanContainer">
-                    @foreach($catatanPemantauan as $item)
-                        <div class="catatan-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs hover:shadow-md transition relative flex flex-col justify-between"
-                             data-tanggal="{{ $item['tanggal'] }}"
-                             data-raw-date="{{ $item['raw_date'] }}"
-                             data-status="{{ $item['status_type'] }}"
-                             data-search="{{ strtolower($item['tanggal'] . ' ' . $item['catatan'] . ' ' . $item['tenaga_kesehatan'] . ' ' . $item['faskes'] . ' ' . $item['status_badge']) }}">
-                            
-                            <div>
-                                <!-- Top Row: Tanggal, Usia, Status Badge -->
-                                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                                    <div class="flex items-center gap-2.5 flex-wrap">
-                                        <span class="font-extrabold text-base text-slate-900">{{ $item['tanggal'] }}</span>
-                                        <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200/60">
-                                            Usia: {{ $item['usia'] }}
-                                        </span>
-                                        @if($item['status_type'] === 'normal')
-                                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200/60 flex items-center gap-1">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                                {{ $item['status_badge'] }}
+                    <!-- LIST RECORD CARDS -->
+                    <div class="space-y-4" id="catatanContainer">
+                        @foreach($catatanPemantauan as $item)
+                            @php
+                                $badgeClass = match($item['status_type']) {
+                                    'normal'  => 'bg-emerald-50 text-emerald-700 border-emerald-200/60',
+                                    'warning' => 'bg-amber-50 text-amber-700 border-amber-200/60',
+                                    'danger'  => 'bg-rose-50 text-rose-700 border-rose-200/60',
+                                    'info'    => 'bg-sky-50 text-sky-700 border-sky-200/60',
+                                    default   => 'bg-slate-50 text-slate-700 border-slate-200/60',
+                                };
+                                $dotClass = match($item['status_type']) {
+                                    'normal'  => 'bg-emerald-500',
+                                    'warning' => 'bg-amber-500',
+                                    'danger'  => 'bg-rose-500',
+                                    'info'    => 'bg-sky-500',
+                                    default   => 'bg-slate-400',
+                                };
+                            @endphp
+                            <div class="catatan-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs hover:shadow-md transition relative flex flex-col justify-between"
+                                 data-tanggal="{{ $item['tanggal'] }}"
+                                 data-raw-date="{{ $item['raw_date'] }}"
+                                 data-status="{{ $item['status_type'] }}"
+                                 data-search="{{ strtolower($item['tanggal'] . ' ' . $item['catatan'] . ' ' . $item['tenaga_kesehatan'] . ' ' . $item['faskes'] . ' ' . $item['status_badge']) }}">
+                                
+                                <div>
+                                    <!-- Top Row: Tanggal, Usia, Status Gizi Badge -->
+                                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                        <div class="flex items-center gap-2.5 flex-wrap">
+                                            <span class="font-extrabold text-base text-slate-900">{{ $item['tanggal'] }}</span>
+                                            <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200/60">
+                                                Usia: {{ $item['usia'] }}
                                             </span>
-                                        @else
-                                            <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold border border-amber-200/60 flex items-center gap-1">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                {{ $item['status_badge'] }}
+                                            <span class="px-2.5 py-0.5 rounded-full {{ $badgeClass }} text-xs font-bold border flex items-center gap-1.5">
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
+                                                <span>Status Gizi: {{ $item['status_badge'] }}</span>
                                             </span>
-                                        @endif
+                                        </div>
+
+                                        <!-- Tombol Lihat Detail di Kanan Atas Desktop -->
+                                        <button type="button" onclick="showDetailModal({{ json_encode($item) }})" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-50/80 hover:bg-sky-100 text-sky-700 font-bold text-xs transition border border-sky-200/60 cursor-pointer">
+                                            <span>Lihat Detail</span>
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                            </svg>
+                                        </button>
                                     </div>
 
-                                    <!-- Tombol Lihat Detail di Kanan Atas Desktop -->
-                                    <button type="button" onclick="showDetailModal({{ json_encode($item) }})" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-50/80 hover:bg-sky-100 text-sky-700 font-bold text-xs transition border border-sky-200/60 cursor-pointer">
+                                    <!-- Metric Pills: Berat Badan, Tinggi/Panjang Badan, Lingkar Kepala, LiLA -->
+                                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                                        <!-- BB Pill -->
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pink-50/70 border border-pink-200/60 text-slate-800 text-xs font-semibold">
+                                            <svg class="w-3.5 h-3.5 text-pink-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
+                                            </svg>
+                                            <span>Berat Badan (BB): <strong>{{ $item['bb'] }}</strong></span>
+                                        </div>
+
+                                        <!-- TB Pill -->
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-50/70 border border-sky-200/60 text-slate-800 text-xs font-semibold">
+                                            <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/>
+                                            </svg>
+                                            <span>Tinggi/Panjang Badan (TB): <strong>{{ $item['tb'] }}</strong></span>
+                                        </div>
+
+                                        <!-- LK Pill -->
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-50/70 border border-purple-200/60 text-slate-800 text-xs font-semibold">
+                                            <svg class="w-3.5 h-3.5 text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            <span>Lingkar Kepala (LK): <strong>{{ $item['lk'] }}</strong></span>
+                                        </div>
+
+                                        <!-- LiLA Pill -->
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100/80 border border-slate-200 text-slate-800 text-xs font-semibold">
+                                            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            <span>LiLA: <strong>{{ $item['lila'] }}</strong></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Paragraf Catatan Tumbuh Kembang -->
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                        {{ $item['catatan'] }}
+                                    </p>
+                                </div>
+
+                                <!-- Footer Row: Tenaga Medis & Faskes -->
+                                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
+                                    <div class="flex items-center gap-4 flex-wrap">
+                                        <!-- Nakes -->
+                                        <div class="flex items-center gap-1.5">
+                                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                            </svg>
+                                            <span class="font-medium text-slate-700">{{ $item['tenaga_kesehatan'] }}</span>
+                                        </div>
+
+                                        <!-- Faskes -->
+                                        <div class="flex items-center gap-1.5">
+                                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                            </svg>
+                                            <span class="font-medium text-slate-500">{{ $item['faskes'] }}</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tombol Lihat Detail di Mobile -->
+                                    <button type="button" onclick="showDetailModal({{ json_encode($item) }})" class="sm:hidden flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-50 text-sky-700 font-bold text-xs border border-sky-200">
                                         <span>Lihat Detail</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -530,79 +704,10 @@
                                     </button>
                                 </div>
 
-                                <!-- Metric Pills: BB, TB, LK, LiLA (Sesuai Mockup) -->
-                                <div class="flex flex-wrap items-center gap-2 mb-3">
-                                    <!-- BB Pill -->
-                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pink-50/70 border border-pink-200/60 text-slate-800 text-xs font-semibold">
-                                        <svg class="w-3.5 h-3.5 text-pink-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
-                                        </svg>
-                                        <span>BB: <strong>{{ $item['bb'] }}</strong></span>
-                                    </div>
-
-                                    <!-- TB Pill -->
-                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-50/70 border border-sky-200/60 text-slate-800 text-xs font-semibold">
-                                        <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/>
-                                        </svg>
-                                        <span>TB: <strong>{{ $item['tb'] }}</strong></span>
-                                    </div>
-
-                                    <!-- LK Pill -->
-                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-50/70 border border-purple-200/60 text-slate-800 text-xs font-semibold">
-                                        <svg class="w-3.5 h-3.5 text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                        <span>LK: <strong>{{ $item['lk'] }}</strong></span>
-                                    </div>
-
-                                    <!-- LiLA Pill -->
-                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100/80 border border-slate-200 text-slate-800 text-xs font-semibold">
-                                        <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                        <span>LiLA: <strong>{{ $item['lila'] }}</strong></span>
-                                    </div>
-                                </div>
-
-                                <!-- Paragraf Catatan Tumbuh Kembang -->
-                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                                    {{ $item['catatan'] }}
-                                </p>
                             </div>
-
-                            <!-- Footer Row: Tenaga Medis & Faskes -->
-                            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
-                                <div class="flex items-center gap-4 flex-wrap">
-                                    <!-- Nakes -->
-                                    <div class="flex items-center gap-1.5">
-                                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                        </svg>
-                                        <span class="font-medium text-slate-700">{{ $item['tenaga_kesehatan'] }}</span>
-                                    </div>
-
-                                    <!-- Faskes -->
-                                    <div class="flex items-center gap-1.5">
-                                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                                        </svg>
-                                        <span class="font-medium text-slate-500">{{ $item['faskes'] }}</span>
-                                    </div>
-                                </div>
-
-                                <!-- Tombol Lihat Detail di Mobile -->
-                                <button type="button" onclick="showDetailModal({{ json_encode($item) }})" class="sm:hidden flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-50 text-sky-700 font-bold text-xs border border-sky-200">
-                                    <span>Lihat Detail</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                                    </svg>
-                                </button>
-                            </div>
-
-                        </div>
-                    @endforeach
-                </div>
+                        @endforeach
+                    </div>
+                @endif
 
             </div>
 
@@ -781,6 +886,10 @@
             const dataTBAnak = {!! json_encode($grafikPertumbuhan['tinggi_badan']['anak']) !!};
             const dataTBWHO = {!! json_encode($grafikPertumbuhan['tinggi_badan']['who_median']) !!};
 
+            if (!labels || labels.length === 0) {
+                return;
+            }
+
             // 1. Chart Berat Badan menurut Umur (BB/U)
             const ctxBB = document.getElementById('chartBeratBadan');
             if (ctxBB) {
@@ -840,10 +949,8 @@
                         },
                         scales: {
                             y: {
-                                min: 5,
-                                max: 15,
+                                beginAtZero: false,
                                 ticks: {
-                                    stepSize: 3,
                                     callback: function(value) { return value + 'kg'; },
                                     font: { family: 'Plus Jakarta Sans', size: 10 }
                                 },
@@ -919,10 +1026,8 @@
                         },
                         scales: {
                             y: {
-                                min: 60,
-                                max: 100,
+                                beginAtZero: false,
                                 ticks: {
-                                    stepSize: 10,
                                     callback: function(value) { return value + 'cm'; },
                                     font: { family: 'Plus Jakarta Sans', size: 10 }
                                 },
@@ -943,10 +1048,17 @@
         // ==========================================
         // FILTER & SEARCH CATATAN BERKALA
         // ==========================================
+        const SIX_MONTHS_AGO_DATE = "{{ $sixMonthsAgoDate ?? now()->subMonths(6)->format('Y-m-d') }}";
+
         function applyFilter() {
-            const query = (document.getElementById('filterSearch').value || '').toLowerCase().trim();
-            const periode = document.getElementById('filterPeriode').value;
-            const status = document.getElementById('filterStatus').value;
+            const searchEl = document.getElementById('filterSearch');
+            const periodeEl = document.getElementById('filterPeriode');
+            const statusEl = document.getElementById('filterStatus');
+            if (!searchEl || !periodeEl || !statusEl) return;
+
+            const query = (searchEl.value || '').toLowerCase().trim();
+            const periode = periodeEl.value;
+            const status = statusEl.value;
 
             const cards = document.querySelectorAll('.catatan-card');
             let visibleCount = 0;
@@ -964,13 +1076,10 @@
 
                 // Cek Periode
                 let matchPeriode = true;
-                if (periode === '2024') {
-                    matchPeriode = rawDate.startsWith('2024');
-                } else if (periode === '2023') {
-                    matchPeriode = rawDate.startsWith('2023');
-                } else if (periode === '6bulan') {
-                    // 6 bulan terakhir dari Mei 2024 (November 2023 - Mei 2024)
-                    matchPeriode = rawDate >= '2023-11-01';
+                if (periode === '6bulan') {
+                    matchPeriode = rawDate >= SIX_MONTHS_AGO_DATE;
+                } else if (periode !== 'semua') {
+                    matchPeriode = rawDate.startsWith(periode);
                 }
 
                 if (matchSearch && matchStatus && matchPeriode) {
@@ -999,9 +1108,12 @@
         }
 
         function resetFilter() {
-            document.getElementById('filterSearch').value = '';
-            document.getElementById('filterPeriode').value = 'semua';
-            document.getElementById('filterStatus').value = 'semua';
+            const searchEl = document.getElementById('filterSearch');
+            const periodeEl = document.getElementById('filterPeriode');
+            const statusEl = document.getElementById('filterStatus');
+            if (searchEl) searchEl.value = '';
+            if (periodeEl) periodeEl.value = 'semua';
+            if (statusEl) statusEl.value = 'semua';
             applyFilter();
         }
 
