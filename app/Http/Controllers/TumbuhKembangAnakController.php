@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Anak;
 use App\Models\RiwayatTumbuhKembang;
 use App\Services\StatusGiziCalculator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\View\View;
 use Carbon\Carbon;
 
 class TumbuhKembangAnakController extends Controller
@@ -79,6 +81,66 @@ class TumbuhKembangAnakController extends Controller
     }
 
     /**
+     * Menampilkan halaman Detail Hasil Pengukuran Anak (PBI-036 / F-12).
+     * URL: GET /tumbuh-kembang-anak/{id}
+     * Aktor: Orang Tua Balita (hanya untuk anak milik akun sendiri).
+     */
+    public function show(int $id): View|JsonResponse
+    {
+        $user     = Auth::user();
+        $userName = $user ? $user->name : 'Orang Tua';
+        $userId   = $user ? 'NGW-' . str_pad($user->id, 5, '0', STR_PAD_LEFT) . '-JKT' : '-';
+
+        Carbon::setLocale('id');
+        $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
+        $today          = Carbon::now()->format('Y-m-d');
+
+        // 1. Ambil detail pengukuran berdasarkan ID beserta data anak & pemeriksa
+        $riwayat = RiwayatTumbuhKembang::with(['anak', 'nakes'])->findOrFail($id);
+
+        // 2. AC #2: Batasi akses detail hanya untuk orang tua pemilik data anak
+        if (!$riwayat->anak || !$user || (int) $riwayat->anak->user_id !== (int) $user->id) {
+            abort(403, 'Akses ditolak. Anda hanya berhak melihat detail hasil pengukuran anak milik akun keluarga Anda sendiri.');
+        }
+
+        $anakModel   = $riwayat->anak;
+        $tglLahirRaw = $anakModel->tanggal_lahir ? $anakModel->tanggal_lahir->format('Y-m-d') : $today;
+
+        $anak = [
+            'id'            => $anakModel->id,
+            'nama'          => $anakModel->nama,
+            'nik'           => $anakModel->nik ?? '-',
+            'jenis_kelamin' => $anakModel->jenis_kelamin,
+            'tanggal_lahir' => $anakModel->tanggal_lahir
+                ? $anakModel->tanggal_lahir->translatedFormat('d F Y')
+                : '-',
+            'tgl_lahir_raw' => $tglLahirRaw,
+        ];
+
+        $detail = $this->formatMeasurementItem($riwayat, $tglLahirRaw, (string) $anakModel->jenis_kelamin);
+        $whoRef = StatusGiziCalculator::getWhoReferenceBands((int) $detail['usia_bulan_num'], (string) $anakModel->jenis_kelamin);
+
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'anak'    => $anak,
+                'data'    => $detail,
+                'who_ref' => $whoRef,
+            ]);
+        }
+
+        return view('DashboardPengguna.tumbuh-kembang-detail', compact(
+            'user',
+            'userName',
+            'userId',
+            'tanggalHariIni',
+            'anak',
+            'detail',
+            'whoRef'
+        ));
+    }
+
+    /**
      * Ambil daftar anak milik pengguna (orang tua balita) dari tabel anaks.
      */
     private function getDaftarAnakPengguna($user, string $today): array
@@ -131,54 +193,65 @@ class TumbuhKembangAnakController extends Controller
 
         $catatan = [];
         foreach ($dbRiwayat as $r) {
-            $tgl          = Carbon::parse($r->tanggal_pemeriksaan);
-            $tglRaw       = $tgl->format('Y-m-d');
-            $umurSaatUkur = StatusGiziCalculator::hitungUmur($selectedAnak['tgl_lahir_raw'], $tglRaw);
-
-            $giziCalc = StatusGiziCalculator::hitungStatusGizi(
-                $umurSaatUkur['bulan'],
-                (float) $r->berat_badan,
-                (float) $r->tinggi_badan,
-                $selectedAnak['jenis_kelamin']
+            $catatan[] = $this->formatMeasurementItem(
+                $r,
+                (string) $selectedAnak['tgl_lahir_raw'],
+                (string) $selectedAnak['jenis_kelamin']
             );
-
-            $statusGizi = $giziCalc['status_pertumbuhan'];
-            $statusType = $giziCalc['status_type'];
-
-            $catatan[] = [
-                'id'               => $r->id,
-                'tanggal'          => $tgl->translatedFormat('d F Y'),
-                'raw_date'         => $tglRaw,
-                'usia'             => $umurSaatUkur['label'],
-                'usia_bulan_num'   => $umurSaatUkur['bulan'],
-                'status_badge'     => $statusGizi,
-                'status_type'      => $statusType,
-                'status_bb_u'      => $giziCalc['status_bb_u'],
-                'status_tb_u'      => $giziCalc['status_tb_u'],
-                'bb'               => number_format((float) $r->berat_badan, 1) . ' kg',
-                'tb'               => number_format((float) $r->tinggi_badan, 1) . ' cm',
-                'lk'               => $r->lingkar_kepala !== null ? number_format((float) $r->lingkar_kepala, 1) . ' cm' : '-',
-                'lila'             => $r->lingkar_lengan_atas !== null ? number_format((float) $r->lingkar_lengan_atas, 1) . ' cm' : '-',
-                'bb_num'           => (float) $r->berat_badan,
-                'tb_num'           => (float) $r->tinggi_badan,
-                'lk_num'           => $r->lingkar_kepala !== null ? (float) $r->lingkar_kepala : null,
-                'lila_num'         => $r->lingkar_lengan_atas !== null ? (float) $r->lingkar_lengan_atas : null,
-                'catatan'          => $r->catatan_klinis ?: $giziCalc['rekomendasi'],
-                'tenaga_kesehatan' => $r->nama_nakes ?: ($r->nakes?->name ?? 'Tenaga Kesehatan'),
-                'faskes'           => $r->faskes_label,
-                'z_score_bb_u'     => $giziCalc['z_score_bb_u'] . ' (' . $giziCalc['status_bb_u'] . ')',
-                'z_score_tb_u'     => $giziCalc['z_score_tb_u'] . ' (' . $giziCalc['status_tb_u'] . ')',
-                'z_score_bb_tb'    => $giziCalc['z_score_bb_u'],
-                'rekomendasi'      => $giziCalc['rekomendasi'],
-                'referensi'        => $giziCalc['referensi'],
-                'kpsp_status'      => $r->kpsp_status ?: 'Belum tercatat',
-                'imunisasi'        => $r->imunisasi ?: '-',
-                'vit_a'            => $r->vitamin_a ?: '-',
-                'obat_cacing'      => $r->obat_cacing ?: '-',
-            ];
         }
 
         return $catatan;
+    }
+
+    /**
+     * Format satu catatan pengukuran beserta hasil perhitungan umur & status gizi (Permenkes No.2/2020).
+     */
+    private function formatMeasurementItem(RiwayatTumbuhKembang $r, string $tglLahirRaw, string $jenisKelamin): array
+    {
+        $tgl          = Carbon::parse($r->tanggal_pemeriksaan);
+        $tglRaw       = $tgl->format('Y-m-d');
+        $umurSaatUkur = StatusGiziCalculator::hitungUmur($tglLahirRaw, $tglRaw);
+
+        $giziCalc = StatusGiziCalculator::hitungStatusGizi(
+            $umurSaatUkur['bulan'],
+            (float) $r->berat_badan,
+            (float) $r->tinggi_badan,
+            $jenisKelamin
+        );
+
+        return [
+            'id'                 => $r->id,
+            'tanggal'            => $tgl->translatedFormat('d F Y'),
+            'raw_date'           => $tglRaw,
+            'usia'               => $umurSaatUkur['label'],
+            'usia_bulan_num'     => $umurSaatUkur['bulan'],
+            'status_badge'       => $giziCalc['status_pertumbuhan'],
+            'status_type'        => $giziCalc['status_type'],
+            'status_bb_u'        => $giziCalc['status_bb_u'],
+            'status_tb_u'        => $giziCalc['status_tb_u'],
+            'z_score_bb_u_raw'   => $giziCalc['z_score_bb_u'],
+            'z_score_tb_u_raw'   => $giziCalc['z_score_tb_u'],
+            'bb'                 => number_format((float) $r->berat_badan, 1) . ' kg',
+            'tb'                 => number_format((float) $r->tinggi_badan, 1) . ' cm',
+            'lk'                 => $r->lingkar_kepala !== null ? number_format((float) $r->lingkar_kepala, 1) . ' cm' : '-',
+            'lila'               => $r->lingkar_lengan_atas !== null ? number_format((float) $r->lingkar_lengan_atas, 1) . ' cm' : '-',
+            'bb_num'             => (float) $r->berat_badan,
+            'tb_num'             => (float) $r->tinggi_badan,
+            'lk_num'             => $r->lingkar_kepala !== null ? (float) $r->lingkar_kepala : null,
+            'lila_num'           => $r->lingkar_lengan_atas !== null ? (float) $r->lingkar_lengan_atas : null,
+            'catatan'            => $r->catatan_klinis ?: $giziCalc['rekomendasi'],
+            'tenaga_kesehatan'   => $r->nama_nakes ?: ($r->nakes?->name ?? 'Tenaga Kesehatan'),
+            'faskes'             => $r->faskes_label,
+            'z_score_bb_u'       => $giziCalc['z_score_bb_u'] . ' (' . $giziCalc['status_bb_u'] . ')',
+            'z_score_tb_u'       => $giziCalc['z_score_tb_u'] . ' (' . $giziCalc['status_tb_u'] . ')',
+            'z_score_bb_tb'      => $giziCalc['z_score_bb_u'],
+            'rekomendasi'        => $giziCalc['rekomendasi'],
+            'referensi'          => $giziCalc['referensi'],
+            'kpsp_status'        => $r->kpsp_status ?: 'Belum tercatat',
+            'imunisasi'          => $r->imunisasi ?: '-',
+            'vit_a'              => $r->vitamin_a ?: '-',
+            'obat_cacing'        => $r->obat_cacing ?: '-',
+        ];
     }
 
     /**

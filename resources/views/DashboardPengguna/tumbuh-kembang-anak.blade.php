@@ -713,12 +713,12 @@
                                         </div>
 
                                         <!-- Tombol Lihat Detail di Kanan Atas Desktop -->
-                                        <button type="button" onclick="showDetailModal({{ json_encode($item) }})" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-50/80 hover:bg-sky-100 text-sky-700 font-bold text-xs transition border border-sky-200/60 cursor-pointer">
+                                        <a href="{{ route('tumbuh-kembang.show', $item['id']) }}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-50/80 hover:bg-sky-100 text-sky-700 font-bold text-xs transition border border-sky-200/60">
                                             <span>Lihat Detail</span>
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                             </svg>
-                                        </button>
+                                        </a>
                                     </div>
 
                                     <!-- Metric Pills: Berat Badan, Tinggi/Panjang Badan, Lingkar Kepala, LiLA -->
@@ -783,12 +783,12 @@
                                     </div>
 
                                     <!-- Tombol Lihat Detail di Mobile -->
-                                    <button type="button" onclick="showDetailModal({{ json_encode($item) }})" class="sm:hidden flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-50 text-sky-700 font-bold text-xs border border-sky-200">
+                                    <a href="{{ route('tumbuh-kembang.show', $item['id']) }}" class="sm:hidden flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-50 text-sky-700 font-bold text-xs border border-sky-200">
                                         <span>Lihat Detail</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                         </svg>
-                                    </button>
+                                    </a>
                                 </div>
 
                             </div>
