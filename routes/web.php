@@ -19,6 +19,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminPengukuranAnakController;
 use App\Http\Controllers\TumbuhKembangAnakController;
 use App\Http\Controllers\AnakController;
+use App\Http\Controllers\RisikoStuntingController;
 use App\Services\StatusGiziCalculator;
 use App\Models\Anak;
 use App\Http\Controllers\InformasiNutrisiController;
@@ -143,6 +144,10 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');
     Route::get('/riwayat-tumbuh-kembang', [TumbuhKembangAnakController::class, 'index'])->name('riwayat-tumbuh-kembang');
     Route::get('/dashboard-pengguna/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('dashboard.tumbuh-kembang');
+
+    // Nutrisi & Pantauan: Lihat Kategori Risiko Stunting Anak (PBI-046)
+    Route::get('/risiko-stunting', [RisikoStuntingController::class, 'index'])->name('risiko-stunting.index');
+    Route::get('/dashboard-pengguna/risiko-stunting', [RisikoStuntingController::class, 'index'])->name('dashboard.risiko-stunting');
 });
 
 // =========================================================================
