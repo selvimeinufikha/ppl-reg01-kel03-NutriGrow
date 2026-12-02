@@ -126,6 +126,13 @@
         <!-- SCROLLABLE MAIN CONTENT -->
         <main class="flex-1 overflow-y-auto no-scrollbar p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
 
+            @if (session('error'))
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold flex items-center justify-between">
+                    <span>{{ session('error') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 font-bold">✕</button>
+                </div>
+            @endif
+
             <!-- BANNER MODE PENGGUNA (SESUAI MOCKUP GAMBAR KANAN) -->
             <div class="bg-gradient-to-r from-pink-50 via-rose-50 to-white border border-pink-200/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-2xs">
                 <div class="flex items-start gap-3">
@@ -421,14 +428,13 @@
                                         <span>Petunjuk Arah</span>
                                     </a>
 
-                                    <button type="button" 
-                                            onclick="showFaskesDetail({{ json_encode($item) }})"
-                                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition cursor-pointer">
+                                    <a href="{{ route('layanan-kesehatan.show', array_filter(['id' => $item->id, 'lat' => $userLat, 'lng' => $userLng])) }}" 
+                                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition cursor-pointer">
                                         <span>Lihat Detail</span>
                                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                                         </svg>
-                                    </button>
+                                    </a>
                                 </div>
                             </div>
                         @endforeach

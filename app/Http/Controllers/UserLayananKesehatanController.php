@@ -100,6 +100,46 @@ class UserLayananKesehatanController extends Controller
     }
 
     /**
+     * Menampilkan detail fasilitas kesehatan berdasarkan ID.
+     * Acceptance Criteria (PBI-053):
+     * 1. Detail memuat alamat, jam layanan, kontak, dan tautan peta.
+     * 2. Data yang tampil berasal dari data layanan kesehatan yang dikelola admin.
+     */
+    public function show(Request $request, $id)
+    {
+        $fasilitas = FasilitasKesehatan::where('status', 'aktif')->find($id);
+
+        if (!$fasilitas) {
+            return redirect()->route('layanan-kesehatan.index')
+                ->with('error', 'Data fasilitas kesehatan tidak ditemukan atau sedang tidak aktif.');
+        }
+
+        $userLat = $request->query('lat');
+        $userLng = $request->query('lng');
+        $distanceFormatted = null;
+
+        if (is_numeric($userLat) && is_numeric($userLng) && is_numeric($fasilitas->latitude) && is_numeric($fasilitas->longitude)) {
+            $distance = $this->calculateDistance(
+                (float) $userLat,
+                (float) $userLng,
+                (float) $fasilitas->latitude,
+                (float) $fasilitas->longitude
+            );
+            $distanceFormatted = number_format($distance, 1, ',', '.') . ' km dari lokasi Anda';
+        }
+
+        $mapsSearchUrl = "https://www.google.com/maps/search/?api=1&query={$fasilitas->latitude},{$fasilitas->longitude}";
+        $mapsDirectionsUrl = "https://www.google.com/maps/dir/?api=1&destination={$fasilitas->latitude},{$fasilitas->longitude}";
+
+        return view('DashboardPengguna.layanan-kesehatan.show', compact(
+            'fasilitas',
+            'distanceFormatted',
+            'mapsSearchUrl',
+            'mapsDirectionsUrl'
+        ));
+    }
+
+    /**
      * Menghitung jarak antara dua koordinat geografis menggunakan rumus Haversine (dalam kilometer).
      */
     private function calculateDistance(float $lat1, float $lon1, float $lat2, float $lon2): float
