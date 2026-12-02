@@ -241,14 +241,44 @@
                 </div>
             </div>
 
-            <!-- SEARCH BAR & FILTER FASILITAS -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
-                <form id="filter-form" action="{{ route('layanan-kesehatan.index') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-3">
+            <!-- SEARCH BAR & FILTER FASILITAS + WILAYAH ALTERNATIF -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
+                @if ($geoDenied && $locationMode === 'profile')
+                    <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-start sm:items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center flex-shrink-0 text-[11px] font-bold">i</span>
+                            <span>
+                                Izin lokasi GPS tidak aktif/ditolak. Pencarian otomatis dialihkan menggunakan <strong>alamat profil Anda</strong> ({{ $profileAddressLabel }}).
+                            </span>
+                        </div>
+                        <button type="button" onclick="focusManualWilayah()" class="text-brand-600 font-bold hover:underline self-start sm:self-auto flex-shrink-0 cursor-pointer">
+                            Ganti Wilayah Manual
+                        </button>
+                    </div>
+                @elseif ($geoDenied && !$hasProfileAddress && empty($filterWilayah))
+                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-start sm:items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center flex-shrink-0 text-[11px] font-bold">!</span>
+                            <span>
+                                Izin lokasi ditolak dan alamat di profil Anda belum dilengkapi. Silakan pilih atau ketik <strong>Wilayah Alternatif</strong> di bawah ini untuk tetap mencari layanan kesehatan.
+                            </span>
+                        </div>
+                        @if (Route::has('profil.edit'))
+                            <a href="{{ route('profil.edit') }}" class="text-brand-600 font-bold hover:underline self-start sm:self-auto flex-shrink-0">
+                                Lengkapi Alamat Profil →
+                            </a>
+                        @endif
+                    </div>
+                @endif
+
+                <form id="filter-form" action="{{ route('layanan-kesehatan.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 items-center gap-3">
                     <input type="hidden" name="lat" id="form-lat" value="{{ request('lat') }}">
                     <input type="hidden" name="lng" id="form-lng" value="{{ request('lng') }}">
+                    <input type="hidden" name="use_profile" id="form-use-profile" value="{{ $locationMode === 'profile' ? '1' : '' }}">
+                    <input type="hidden" name="geo_denied" id="form-geo-denied" value="{{ $geoDenied ? '1' : '' }}">
 
                     <!-- Search Input -->
-                    <div class="relative flex-1 w-full">
+                    <div class="relative sm:col-span-4 w-full">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -257,12 +287,34 @@
                         <input type="text" 
                                name="q" 
                                value="{{ request('q') }}" 
-                               placeholder="Cari nama fasilitas atau layanan kesehatan..." 
+                               placeholder="Cari nama faskes atau layanan..." 
                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-xs sm:text-sm text-slate-700 placeholder-slate-400 bg-slate-50/50">
                     </div>
 
+                    <!-- Wilayah Alternatif Manual -->
+                    <div class="relative sm:col-span-3 w-full">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            </svg>
+                        </div>
+                        <input type="text" 
+                               id="input-wilayah"
+                               name="wilayah" 
+                               list="wilayah-options-list"
+                               value="{{ request('wilayah') }}" 
+                               oninput="clearCoordsOnManual()"
+                               placeholder="Wilayah / Kecamatan..." 
+                               class="w-full pl-10 pr-3 py-2.5 rounded-xl border {{ $geoDenied && !$hasProfileAddress && empty($filterWilayah) ? 'border-amber-400 ring-2 ring-amber-400/30' : 'border-slate-200' }} focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-xs sm:text-sm text-slate-700 placeholder-slate-400 bg-slate-50/50">
+                        <datalist id="wilayah-options-list">
+                            @foreach ($wilayahOptions as $opt)
+                                <option value="{{ $opt }}">
+                            @endforeach
+                        </datalist>
+                    </div>
+
                     <!-- Dropdown Jenis Faskes -->
-                    <div class="w-full sm:w-48">
+                    <div class="sm:col-span-3 w-full">
                         <select name="jenis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-xs sm:text-sm text-slate-700 bg-white">
                             <option value="">Semua Fasilitas</option>
                             <option value="puskesmas" {{ request('jenis') === 'puskesmas' ? 'selected' : '' }}>Puskesmas</option>
@@ -273,27 +325,37 @@
                     </div>
 
                     <!-- Actions: Cari & Reset -->
-                    <div class="flex items-center gap-2 w-full sm:w-auto">
-                        <button type="submit" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-sm transition">
+                    <div class="sm:col-span-2 flex items-center gap-2 w-full">
+                        <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
                             Cari
                         </button>
-                        <a href="{{ route('layanan-kesehatan.index') }}" class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-xs flex items-center gap-1.5 transition">
+                        <a href="{{ route('layanan-kesehatan.index') }}" class="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-xs flex items-center justify-center gap-1 transition" title="Reset Filter">
                             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                             </svg>
-                            <span>Reset</span>
+                            <span class="sm:hidden lg:inline">Reset</span>
                         </a>
                     </div>
                 </form>
 
-                <!-- Status Geolocation Bar -->
-                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full {{ $hasLocation ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
-                        @if ($hasLocation)
-                            <span class="text-emerald-700 font-semibold">Lokasi terdeteksi (Hasil diurutkan dari jarak terdekat)</span>
+                <!-- Status Geolocation & Lokasi Alternatif Bar -->
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="w-2 h-2 rounded-full {{ $hasLocation ? 'bg-emerald-500' : ($locationMode !== 'none' ? 'bg-sky-500' : 'bg-slate-300') }}"></span>
+                        @if ($locationMode === 'geolocation')
+                            <span class="text-emerald-700 font-semibold">Lokasi GPS terdeteksi (Hasil diurutkan dari jarak terdekat)</span>
+                        @elseif ($locationMode === 'manual')
+                            <span class="text-sky-700 font-semibold">Pencarian wilayah alternatif: "{{ $filterWilayah }}"</span>
+                        @elseif ($locationMode === 'profile')
+                            <span class="text-sky-700 font-semibold">Menggunakan alamat profil Anda ({{ $profileAddressLabel }})</span>
                         @else
-                            <span>Lokasi belum diaktifkan. Klik tombol <strong>"Cari Fasilitas Terdekat"</strong> untuk menghitung jarak.</span>
+                            <span>Lokasi belum diaktifkan. Klik <strong>"Cari Fasilitas Terdekat"</strong> atau pilih wilayah manual.</span>
+                        @endif
+
+                        @if ($hasProfileAddress && $locationMode !== 'profile')
+                            <button type="button" onclick="searchByProfileAddress()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-brand-700 font-bold text-[11px] transition cursor-pointer">
+                                <span>Pakai Alamat Profil</span>
+                            </button>
                         @endif
                     </div>
                     <div class="text-[11px] text-slate-400 flex items-center gap-1">
@@ -317,20 +379,53 @@
                 </div>
 
                 @if ($fasilitas->isEmpty())
-                    <!-- EMPTY STATE: KOSONGAN (Sesuai Permintaan User: No Dummy Data) -->
-                    <div class="bg-white rounded-3xl border border-dashed border-slate-200 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-2xs">
-                        <div class="w-16 h-16 rounded-full bg-pink-50 text-brand-600 flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                            </svg>
+                    @if ($isFiltered)
+                        <!-- EMPTY STATE: TIDAK ADA LAYANAN DALAM JANGKAUAN WILAYAH ALTERNATIF / PENCARIAN -->
+                        <div class="bg-white rounded-3xl border border-rose-100 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-2xs">
+                            <div class="w-16 h-16 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <h4 class="text-base sm:text-lg font-extrabold text-slate-800">
+                                Tidak Ada Layanan Kesehatan dalam Jangkauan
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed max-w-md mx-auto">
+                                @if ($locationMode === 'profile')
+                                    Belum ada fasilitas kesehatan aktif yang terdaftar di sekitar alamat profil Anda (<strong class="text-slate-700">{{ $profileAddressLabel }}</strong>).
+                                @elseif ($locationMode === 'manual')
+                                    Belum ada fasilitas kesehatan aktif yang sesuai dengan wilayah alternatif <strong class="text-slate-700">"{{ $filterWilayah }}"</strong>.
+                                @else
+                                    Data fasilitas kesehatan yang sesuai dengan kata kunci atau filter Anda tidak ditemukan.
+                                @endif
+                                Silakan coba wilayah lain atau tampilkan semua fasilitas.
+                            </p>
+                            <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                                <button type="button" onclick="focusManualWilayah()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition cursor-pointer">
+                                    Ubah Wilayah Pencarian
+                                </button>
+                                <a href="{{ route('layanan-kesehatan.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-sm transition">
+                                    <span>Tampilkan Semua Fasilitas</span>
+                                </a>
+                            </div>
                         </div>
-                        <h4 class="text-base sm:text-lg font-extrabold text-slate-800">
-                            Belum Ada Fasilitas Kesehatan Terdaftar
-                        </h4>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed max-w-md mx-auto">
-                            Saat ini belum ada data fasilitas kesehatan yang tersimpan di dalam sistem. Anda dapat menambahkan fasilitas kesehatan baru secara manual melalui Portal Admin.
-                        </p>
-                    </div>
+                    @else
+                        <!-- EMPTY STATE: KOSONGAN (Sesuai Permintaan User: No Dummy Data) -->
+                        <div class="bg-white rounded-3xl border border-dashed border-slate-200 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-2xs">
+                            <div class="w-16 h-16 rounded-full bg-pink-50 text-brand-600 flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                </svg>
+                            </div>
+                            <h4 class="text-base sm:text-lg font-extrabold text-slate-800">
+                                Belum Ada Fasilitas Kesehatan Terdaftar
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed max-w-md mx-auto">
+                                Saat ini belum ada data fasilitas kesehatan yang tersimpan di dalam sistem. Anda dapat menambahkan fasilitas kesehatan baru secara manual melalui Portal Admin.
+                            </p>
+                        </div>
+                    @endif
                 @else
                     <!-- GRID KARTU FASILITAS KESEHATAN -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -482,8 +577,10 @@
         </div>
     </div>
 
-    <!-- SCRIPT GEOLOCATION & MODAL -->
+    <!-- SCRIPT GEOLOCATION, FALLBACK WILAYAH ALTERNATIF & MODAL -->
     <script>
+        const hasProfileAddress = @json($hasProfileAddress);
+
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             if (sidebar) {
@@ -491,11 +588,50 @@
             }
         }
 
+        function clearCoordsOnManual() {
+            document.getElementById('form-lat').value = '';
+            document.getElementById('form-lng').value = '';
+            document.getElementById('form-use-profile').value = '';
+        }
+
+        function focusManualWilayah() {
+            clearCoordsOnManual();
+            const input = document.getElementById('input-wilayah');
+            if (input) {
+                input.focus();
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function searchByProfileAddress() {
+            document.getElementById('form-lat').value = '';
+            document.getElementById('form-lng').value = '';
+            document.getElementById('input-wilayah').value = '';
+            document.getElementById('form-use-profile').value = '1';
+            document.getElementById('form-geo-denied').value = '1';
+            document.getElementById('filter-form').submit();
+        }
+
+        function handleGeolocationFallback() {
+            document.getElementById('form-lat').value = '';
+            document.getElementById('form-lng').value = '';
+            document.getElementById('form-geo-denied').value = '1';
+
+            if (hasProfileAddress) {
+                document.getElementById('input-wilayah').value = '';
+                document.getElementById('form-use-profile').value = '1';
+            } else {
+                document.getElementById('form-use-profile').value = '';
+            }
+
+            document.getElementById('filter-form').submit();
+        }
+
         // Permintaan izin lokasi (Geolocation)
         function requestUserLocation() {
             const btnText = document.getElementById('btn-geo-text');
             if (!navigator.geolocation) {
-                alert('Browser Anda tidak mendukung deteksi lokasi (Geolocation).');
+                handleGeolocationFallback();
                 return;
             }
 
@@ -508,21 +644,15 @@
 
                     document.getElementById('form-lat').value = lat;
                     document.getElementById('form-lng').value = lng;
+                    document.getElementById('form-use-profile').value = '';
+                    document.getElementById('form-geo-denied').value = '';
 
                     // Submit form dengan koordinat pengguna untuk menghitung jarak terdekat
                     document.getElementById('filter-form').submit();
                 },
                 function (error) {
                     if (btnText) btnText.textContent = 'Cari Fasilitas Terdekat';
-                    let errorMsg = 'Izin akses lokasi ditolak atau tidak dapat diakses.';
-                    if (error.code === error.PERMISSION_DENIED) {
-                        errorMsg = 'Akses lokasi ditolak. Harap izinkan akses lokasi di browser untuk mencari fasilitas terdekat.';
-                    } else if (error.code === error.POSITION_UNAVAILABLE) {
-                        errorMsg = 'Informasi lokasi saat ini tidak tersedia.';
-                    } else if (error.code === error.TIMEOUT) {
-                        errorMsg = 'Waktu permintaan lokasi telah habis.';
-                    }
-                    alert(errorMsg);
+                    handleGeolocationFallback();
                 },
                 {
                     enableHighAccuracy: true,
