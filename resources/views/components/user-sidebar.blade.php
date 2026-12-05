@@ -126,6 +126,14 @@
                     <span>Rekomendasi Hasil Periksa</span>
                 </a>
 
+                <!-- Rekomendasi MPASI & Gizi Anak (PBI-045) -->
+                <a href="{{ Route::has('rekomendasi-mpasi.index') ? route('rekomendasi-mpasi.index') : route('dashboard.pengguna') . '#tumbuh-kembang' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'rekomendasi-mpasi' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
+                    <svg class="w-4 h-4 transition-colors {{ ($active ?? '') === 'rekomendasi-mpasi' ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Rekomendasi MPASI Anak</span>
+                </a>
+
                 <!-- Rekomendasi Nutrisi (Katalog) -->
                 <a href="{{ Route::has('informasi-nutrisi.index') ? route('informasi-nutrisi.index') : route('dashboard.pengguna') . '#rekomendasi-nutrisi' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ in_array(($active ?? ''), ['rekomendasi-nutrisi', 'nutrisi']) ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
                     <svg class="w-4 h-4 transition-colors {{ in_array(($active ?? ''), ['rekomendasi-nutrisi', 'nutrisi']) ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

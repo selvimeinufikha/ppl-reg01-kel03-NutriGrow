@@ -187,7 +187,12 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    @if(Route::has('rekomendasi-mpasi.index'))
+                        <a href="{{ route('rekomendasi-mpasi.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-pink-50 hover:bg-pink-100 border border-pink-200 text-brand-700 font-bold text-xs transition">
+                            <span>🥣 Rekomendasi MPASI &amp; Gizi</span>
+                        </a>
+                    @endif
                     <button type="button" onclick="openModalTambah()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-800 hover:bg-brand-900 text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-900/20 transition transform hover:-translate-y-0.5 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
