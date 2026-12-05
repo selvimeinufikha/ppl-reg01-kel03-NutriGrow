@@ -502,10 +502,20 @@
                                         <!-- 6. AKSI -->
                                         <td class="px-5 py-4 text-center whitespace-nowrap">
                                             <div class="inline-flex items-center justify-center gap-1.5">
-                                                <!-- Lihat Detail Profil Modal -->
+                                                <!-- Halaman Detail Data Pengguna untuk Pemeriksaan (PBI-056) -->
+                                                <a href="{{ route('admin.pengguna.show', $pengguna->id) }}"
+                                                   title="Lihat Data Pengguna untuk Pemeriksaan"
+                                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284c7] border border-sky-200/80 text-[11px] font-bold transition">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                                    </svg>
+                                                    <span>Pemeriksaan</span>
+                                                </a>
+
+                                                <!-- Pratinjau Cepat Detail Profil Modal -->
                                                 <button type="button"
                                                         onclick="openDetailModal({{ $pengguna->id }})"
-                                                        title="Lihat Detail Profil & Keluarga"
+                                                        title="Pratinjau Cepat Profil & Keluarga"
                                                         class="p-2 rounded-xl text-slate-500 hover:text-[#0284c7] hover:bg-sky-50 transition cursor-pointer">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -731,8 +741,14 @@
 
                     <p id="modalKehamilanEmpty" class="hidden text-xs text-slate-500 italic">Tidak ada data kehamilan aktif untuk pengguna ini.</p>
 
-                    <div class="flex justify-end pt-1">
-                        <a href="{{ Route::has('admin.pemeriksaan.index') ? route('admin.pemeriksaan.index') : '#' }}"
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                        <a id="modalAncHistoryBtn"
+                           href="{{ Route::has('admin.pemeriksaan.index') ? route('admin.pemeriksaan.index') : '#' }}"
+                           class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-rose-50 text-[#be123c] border border-rose-200 text-xs font-bold transition">
+                            <span>Lihat Riwayat ANC</span>
+                        </a>
+                        <a id="modalAncBtn"
+                           href="{{ Route::has('admin.pemeriksaan.index') ? route('admin.pemeriksaan.index') : '#' }}"
                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#be123c] hover:bg-[#9f1239] text-white text-xs font-bold shadow-2xs transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -772,6 +788,17 @@
                         <span>Pembaruan Terakhir:</span>
                         <span id="modalDiperbaruiPada" class="font-semibold text-slate-800">-</span>
                     </div>
+                </div>
+
+                <div class="flex justify-end pt-1">
+                    <a id="modalFullDetailLink"
+                       href="#"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-2xs transition">
+                        <span>Buka Halaman Data Pemeriksaan Lengkap</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
                 </div>
 
             </div>
@@ -837,6 +864,9 @@
 
     <script>
         const penggunaDetails = @json($penggunaDetails);
+        const basePemeriksaanUrl = @json(Route::has('admin.pemeriksaan.index') ? route('admin.pemeriksaan.index') : '#');
+        const basePengukuranUrl = @json(Route::has('admin.pengukuran.index') ? route('admin.pengukuran.index') : '#');
+        const basePenggunaUrl = @json(route('admin.pengguna.index'));
 
         function openDetailModal(userId) {
             const data = penggunaDetails[userId];
@@ -845,6 +875,11 @@
             document.getElementById('modalAvatar').textContent = data.inisial || '--';
             document.getElementById('modalUserName').textContent = data.name || '-';
             document.getElementById('modalUserSubtitle').textContent = (data.kategori_label || 'Pengguna') + ' • ' + (data.faskes_name || 'Puskesmas');
+
+            const fullDetailLink = document.getElementById('modalFullDetailLink');
+            if (fullDetailLink) {
+                fullDetailLink.href = `${basePenggunaUrl}/${encodeURIComponent(data.id)}`;
+            }
 
             const badge = document.getElementById('modalVerifikasiBadge');
             badge.textContent = data.status_verifikasi;
@@ -880,6 +915,8 @@
             const kehamilanGrid = document.getElementById('modalKehamilanGrid');
             const kehamilanEmpty = document.getElementById('modalKehamilanEmpty');
             const risikoBadge = document.getElementById('modalRisikoBadge');
+            const ancBtn = document.getElementById('modalAncBtn');
+            const ancHistoryBtn = document.getElementById('modalAncHistoryBtn');
             if (data.kehamilan_aktif) {
                 kehamilanGrid.classList.remove('hidden');
                 kehamilanEmpty.classList.add('hidden');
@@ -893,10 +930,27 @@
                 } else {
                     risikoBadge.classList.add('hidden');
                 }
+                if (ancBtn && basePemeriksaanUrl !== '#') {
+                    ancBtn.classList.remove('hidden');
+                    ancBtn.href = `${basePemeriksaanUrl}?kehamilan_id=${encodeURIComponent(data.kehamilan_aktif.id)}&open_modal=1`;
+                }
+                if (ancHistoryBtn && basePemeriksaanUrl !== '#') {
+                    ancHistoryBtn.classList.remove('hidden');
+                    ancHistoryBtn.href = `${basePemeriksaanUrl}?kehamilan_id=${encodeURIComponent(data.kehamilan_aktif.id)}`;
+                }
             } else {
                 kehamilanGrid.classList.add('hidden');
                 kehamilanEmpty.classList.remove('hidden');
                 risikoBadge.classList.add('hidden');
+                if (ancBtn) ancBtn.classList.add('hidden');
+                if (ancHistoryBtn) {
+                    if ((data.total_anc_count || 0) > 0 && basePemeriksaanUrl !== '#') {
+                        ancHistoryBtn.classList.remove('hidden');
+                        ancHistoryBtn.href = `${basePemeriksaanUrl}?user_id=${encodeURIComponent(data.id)}`;
+                    } else {
+                        ancHistoryBtn.classList.add('hidden');
+                    }
+                }
             }
 
             // Anak & Balita
@@ -911,6 +965,8 @@
                 anakList.forEach(function (anak) {
                     const card = document.createElement('div');
                     card.className = 'bg-white rounded-2xl p-3.5 border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    const riwayatHref = basePengukuranUrl !== '#' ? `${basePengukuranUrl}?filter_anak=${encodeURIComponent(anak.id)}` : '#';
+                    const catatHref = basePengukuranUrl !== '#' ? `${basePengukuranUrl}?anak_id=${encodeURIComponent(anak.id)}&open_modal=1` : '#';
                     card.innerHTML = `
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-9 h-9 rounded-full bg-sky-100 text-[#0284c7] flex items-center justify-center font-extrabold text-xs shrink-0">${escapeHtml(anak.inisial)}</div>
@@ -924,10 +980,16 @@
                                 </div>
                             </div>
                         </div>
-                        <a href="{{ Route::has('admin.pengukuran.index') ? route('admin.pengukuran.index') : '#' }}"
-                           class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0369a1] hover:bg-[#075985] text-white text-[11px] font-bold shrink-0 transition">
-                            <span>+ Catat Pengukuran Balita</span>
-                        </a>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <a href="${riwayatHref}"
+                               class="inline-flex items-center justify-center px-3 py-2 rounded-full bg-white hover:bg-sky-50 text-[#0369a1] border border-sky-200 text-[11px] font-bold transition">
+                                <span>Riwayat (${escapeHtml(anak.riwayat_count ?? 0)})</span>
+                            </a>
+                            <a href="${catatHref}"
+                               class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0369a1] hover:bg-[#075985] text-white text-[11px] font-bold transition">
+                                <span>+ Catat Pengukuran Balita</span>
+                            </a>
+                        </div>
                     `;
                     anakContainer.appendChild(card);
                 });

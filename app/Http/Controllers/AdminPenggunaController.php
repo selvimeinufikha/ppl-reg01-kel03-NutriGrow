@@ -113,11 +113,12 @@ class AdminPenggunaController extends Controller
             })
             ->count();
 
-        // Query daftar akun pengguna dengan relasi keluarga
+        // Query daftar akun pengguna dengan relasi keluarga & rekam pemeriksaan
         $query = $this->basePenggunaQuery()->with([
             'pasangan',
             'kehamilanAktif.pemeriksaanTerbaru',
-            'kehamilans',
+            'kehamilans.pemeriksaans.nakes',
+            'pemeriksaanKehamilans.kehamilan',
             'anaks.riwayatTumbuhKembang',
         ]);
 
@@ -211,23 +212,57 @@ class AdminPenggunaController extends Controller
     }
 
     /**
-     * Ambil detail akun pengguna tertentu (JSON) untuk Modal Detail Profil Pasien.
+     * PBI-056: Tampilkan detail data pengguna untuk pemeriksaan (HTML view)
+     * atau kembalikan JSON untuk Modal Pratinjau Cepat.
      */
-    public function show(int $id): JsonResponse|RedirectResponse
+    public function show(Request $request, int $id): View|JsonResponse|RedirectResponse
     {
         if ($redirect = $this->ensureStaffOrAdmin()) {
             return $redirect;
         }
 
+        /** @var User $admin */
+        $admin = Auth::user();
+        Carbon::setLocale('id');
+
         $user = $this->basePenggunaQuery()
-            ->with(['pasangan', 'kehamilanAktif.pemeriksaanTerbaru', 'kehamilans', 'anaks.riwayatTumbuhKembang'])
+            ->with([
+                'pasangan',
+                'kehamilanAktif.pemeriksaanTerbaru',
+                'kehamilans.pemeriksaans.nakes',
+                'pemeriksaanKehamilans.kehamilan',
+                'pemeriksaanKehamilans.nakes',
+                'anaks.riwayatTumbuhKembang',
+            ])
             ->findOrFail($id);
 
-        $faskesName = Auth::user()->faskes_name ?: 'Puskesmas Gambir';
+        $faskesName = $admin->faskes_name ?: 'Puskesmas Gambir';
+        $detail = $this->formatUserDetailPayload($user, $faskesName);
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $this->formatUserDetailPayload($user, $faskesName),
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'data' => $detail,
+            ]);
+        }
+
+        $riwayatAnc = $user->kehamilans
+            ->flatMap(fn ($k) => $k->pemeriksaans)
+            ->merge($user->pemeriksaanKehamilans)
+            ->unique('id')
+            ->sortByDesc(fn ($p) => ($p->tgl_periksa ? $p->tgl_periksa->format('Y-m-d') : '0000-00-00') . '-' . str_pad((string) $p->id, 8, '0', STR_PAD_LEFT))
+            ->values();
+
+        return view('DashboardAdmin.pengguna.show', [
+            'admin' => $admin,
+            'adminName' => $admin->name ?: 'dr. Siti Nurhaliza, Sp.A',
+            'adminEmail' => $admin->email,
+            'adminRole' => $admin->role_label ?? 'Administrator Faskes',
+            'faskesName' => $faskesName,
+            'tanggalHariIni' => Carbon::now()->translatedFormat('l, j F Y'),
+            'pengguna' => $user,
+            'detail' => $detail,
+            'riwayatAnc' => $riwayatAnc,
         ]);
     }
 
@@ -436,7 +471,7 @@ class AdminPenggunaController extends Controller
             ];
         }
 
-        // Data Kehamilan Aktif
+        // Data Kehamilan Aktif & Ringkasan Pemeriksaan ANC
         $kehamilanData = null;
         if ($item->kehamilanAktif) {
             $k = $item->kehamilanAktif;
@@ -445,23 +480,45 @@ class AdminPenggunaController extends Controller
             if ($usiaMinggu === null && $k->hpht) {
                 $usiaMinggu = (int) floor(Carbon::parse($k->hpht)->diffInDays(Carbon::now()) / 7);
             }
+            $trimester = $pemeriksaan?->trimester ?? ($usiaMinggu !== null ? ($usiaMinggu <= 13 ? 1 : ($usiaMinggu <= 27 ? 2 : 3)) : null);
 
             $kehamilanData = [
+                'id' => $k->id,
+                'gravida' => $k->gravida ?: 'G1P0A0',
                 'gestasi' => $usiaMinggu !== null ? "{$usiaMinggu} Minggu" : '-',
+                'trimester' => $trimester ? "Trimester {$trimester}" : '-',
                 'hpht' => $k->hpht ? Carbon::parse($k->hpht)->translatedFormat('d F Y') : '-',
                 'hpl' => $k->hpl ? Carbon::parse($k->hpl)->translatedFormat('d M Y') : '-',
                 'kunjungan_terakhir' => $pemeriksaan && $pemeriksaan->tgl_periksa
                     ? Carbon::parse($pemeriksaan->tgl_periksa)->translatedFormat('d M Y')
                     : 'Belum ada ANC',
+                'jadwal_kontrol' => $pemeriksaan && $pemeriksaan->tgl_kontrol_berikutnya
+                    ? Carbon::parse($pemeriksaan->tgl_kontrol_berikutnya)->translatedFormat('d M Y')
+                    : '-',
+                'bb_terakhir' => $pemeriksaan && $pemeriksaan->berat_badan
+                    ? number_format((float) $pemeriksaan->berat_badan, 1) . ' kg'
+                    : '-',
+                'tekanan_darah_terakhir' => $pemeriksaan && $pemeriksaan->tekanan_darah
+                    ? $pemeriksaan->tekanan_darah . ' mmHg'
+                    : '-',
+                'lila_terakhir' => $pemeriksaan && $pemeriksaan->lila
+                    ? number_format((float) $pemeriksaan->lila, 1) . ' cm'
+                    : '-',
+                'hb_terakhir' => $pemeriksaan && $pemeriksaan->hb
+                    ? number_format((float) $pemeriksaan->hb, 1) . ' g/dL'
+                    : '-',
                 'risiko_label' => $pemeriksaan && $pemeriksaan->kesimpulan_risiko && strtolower($pemeriksaan->kesimpulan_risiko) !== 'normal'
                     ? $pemeriksaan->kesimpulan_risiko
                     : null,
             ];
         }
 
-        // Data Anak & Balita
+        // Data Anak & Balita beserta Ringkasan Pengukuran Terbaru
         $anakList = [];
+        $totalPengukuranCount = 0;
         foreach ($item->anaks as $anak) {
+            $riwayatCount = $anak->riwayatTumbuhKembang->count();
+            $totalPengukuranCount += $riwayatCount;
             $riwayatTerbaru = $anak->riwayatTumbuhKembang->first();
             $anakWords = preg_split('/\s+/', trim($anak->nama ?? 'A'));
             $anakInisial = '';
@@ -480,6 +537,7 @@ class AdminPenggunaController extends Controller
                 'nama' => $anak->nama,
                 'inisial' => $anakInisial ?: 'A',
                 'jenis_kelamin' => $jk,
+                'tanggal_lahir' => $anak->tanggal_lahir ? Carbon::parse($anak->tanggal_lahir)->translatedFormat('d M Y') : '-',
                 'usia' => $anak->usia_bulan > 0 ? "{$anak->usia_bulan} Bulan" : $anak->usia_formatted,
                 'nik' => $anak->nik ?: '-',
                 'bb' => $riwayatTerbaru && $riwayatTerbaru->berat_badan
@@ -491,8 +549,18 @@ class AdminPenggunaController extends Controller
                 'status_gizi' => $riwayatTerbaru && $riwayatTerbaru->status_pertumbuhan
                     ? $riwayatTerbaru->status_pertumbuhan
                     : ($anak->status_gizi ?: 'Belum diukur'),
+                'tanggal_ukur_terakhir' => $riwayatTerbaru && $riwayatTerbaru->tanggal_pemeriksaan
+                    ? Carbon::parse($riwayatTerbaru->tanggal_pemeriksaan)->translatedFormat('d M Y')
+                    : 'Belum pernah diukur',
+                'riwayat_count' => $riwayatCount,
             ];
         }
+
+        $totalAncCount = $item->kehamilans
+            ->flatMap(fn ($k) => $k->pemeriksaans)
+            ->merge($item->pemeriksaanKehamilans)
+            ->unique('id')
+            ->count();
 
         return [
             'id' => $item->id,
@@ -513,6 +581,8 @@ class AdminPenggunaController extends Controller
             'pasangan' => $pasanganData,
             'kehamilan_aktif' => $kehamilanData,
             'anaks' => $anakList,
+            'total_anc_count' => $totalAncCount,
+            'total_pengukuran_count' => $totalPengukuranCount,
             'terdaftar_pada' => $item->created_at ? Carbon::parse($item->created_at)->translatedFormat('d F Y, H:i') . ' WIB' : '-',
             'diperbarui_pada' => $item->updated_at ? Carbon::parse($item->updated_at)->translatedFormat('d F Y, H:i') . ' WIB' : '-',
         ];

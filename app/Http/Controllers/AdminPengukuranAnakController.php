@@ -93,10 +93,36 @@ class AdminPengukuranAnakController extends Controller
             });
         }
 
-        // Filter Spesifik Anak (jika dipanggil dari link riwayat anak tertentu)
+        // Filter Spesifik Anak atau Pengguna / Orang Tua (PBI-056)
         $filterAnakId = $request->query('filter_anak');
+        $filterUserId = $request->query('user_id');
+        $preselectAnakId = $request->query('anak_id') ?: $filterAnakId;
+        $selectedFilterInfo = null;
+
         if ($filterAnakId) {
             $query->where('anak_id', $filterAnakId);
+            $anakObj = Anak::with('user')->find($filterAnakId);
+            if ($anakObj) {
+                $selectedFilterInfo = [
+                    'type' => 'anak',
+                    'user_id' => $anakObj->user_id,
+                    'nama' => $anakObj->nama,
+                    'sub' => 'Ibu/Wali: ' . ($anakObj->user ? $anakObj->user->name : '-'),
+                ];
+            }
+        } elseif ($filterUserId) {
+            $query->whereHas('anak', function ($qa) use ($filterUserId) {
+                $qa->where('user_id', $filterUserId);
+            });
+            $userObj = User::find($filterUserId);
+            if ($userObj) {
+                $selectedFilterInfo = [
+                    'type' => 'user',
+                    'user_id' => $userObj->id,
+                    'nama' => $userObj->name,
+                    'sub' => 'Seluruh Anak / Balita Terdaftar',
+                ];
+            }
         }
 
         $riwayats = $query->get();
@@ -136,6 +162,9 @@ class AdminPengukuranAnakController extends Controller
             'statusNormalCount',
             'statusPerluPantauanCount',
             'filterAnakId',
+            'filterUserId',
+            'preselectAnakId',
+            'selectedFilterInfo',
             'tab',
             'metrics'
         ));

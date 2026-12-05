@@ -570,10 +570,17 @@
                                 <span class="text-sky-700 font-semibold ml-1">({{ $selectedPasienInfo['gravida'] }} • NIK: {{ $selectedPasienInfo['nik'] }})</span>
                             </div>
                         </div>
-                        <a href="{{ route('admin.pemeriksaan.index') }}" class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-sky-700 font-bold hover:bg-sky-100 transition shrink-0 self-start sm:self-auto flex items-center gap-1">
-                            <span>✕</span>
-                            <span>Tampilkan Semua Pasien</span>
-                        </a>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+                            @if(!empty($selectedPasienInfo['user_id']) && Route::has('admin.pengguna.show'))
+                                <a href="{{ route('admin.pengguna.show', $selectedPasienInfo['user_id']) }}" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700 transition flex items-center gap-1">
+                                    <span>Lihat Data Pengguna</span>
+                                </a>
+                            @endif
+                            <a href="{{ route('admin.pemeriksaan.index') }}" class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-sky-700 font-bold hover:bg-sky-100 transition flex items-center gap-1">
+                                <span>✕</span>
+                                <span>Tampilkan Semua Pasien</span>
+                            </a>
+                        </div>
                     </div>
                     @endif
 
@@ -2725,6 +2732,17 @@
                         return false;
                     }
                 });
+            }
+
+            // PBI-056: Auto-buka modal tambah pemeriksaan jika dipanggil dari halaman Data Pengguna
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselectKehamilanId = urlParams.get('kehamilan_id');
+            if (urlParams.get('open_modal') === '1') {
+                const selectEl = document.getElementById('inputKehamilanId');
+                if (selectEl && preselectKehamilanId) {
+                    selectEl.value = preselectKehamilanId;
+                }
+                openTambahModal();
             }
         });
     </script>
