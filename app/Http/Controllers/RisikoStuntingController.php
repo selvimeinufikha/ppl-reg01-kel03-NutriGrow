@@ -3,24 +3,133 @@
 namespace App\Http\Controllers;
 
 use App\Models\Anak;
+use App\Models\InformasiNutrisi;
 use App\Services\StatusGiziCalculator;
 use App\Services\StuntingRiskCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class RisikoStuntingController extends Controller
 {
     /**
      * Tampilkan halaman Lihat Kategori Risiko Stunting Anak (PBI-046).
-     *
-     * Query mengambil:
-     * - Daftar anak milik pengguna aktif
-     * - Riwayat pengukuran pertumbuhan (TB, BB, tanggal ukur)
-     * - Data kelahiran (berat lahir, panjang lahir)
-     * - Kondisi ibu saat hamil (relasi kehamilan & pemeriksaan kehamilan)
      */
     public function index(Request $request)
+    {
+        $context = $this->resolveUserChildrenAndSelected($request);
+
+        if (!$context['selectedAnak']) {
+            return view('DashboardPengguna.risiko-stunting', [
+                'user'              => $context['user'],
+                'namaKeluarga'      => $context['namaKeluarga'],
+                'tanggalHariIni'    => $context['tanggalHariIni'],
+                'faskesInfo'        => $context['faskesInfo'],
+                'anaks'             => collect(),
+                'selectedAnak'      => null,
+                'assessment'        => null,
+                'rentang'           => 'semua',
+                'grafikPertumbuhan' => null,
+            ]);
+        }
+
+        $selectedAnak = $context['selectedAnak'];
+        $riwayats     = $selectedAnak->riwayatTumbuhKembang;
+        $assessment   = StuntingRiskCalculator::evaluasiRisiko($selectedAnak, $riwayats);
+
+        $rentang = $request->query('rentang', 'semua');
+        if (!in_array($rentang, ['6_bulan', '1_tahun', 'semua'], true)) {
+            $rentang = 'semua';
+        }
+
+        $grafikPertumbuhan = $this->buildGrafikPertumbuhan($selectedAnak, $riwayats, $rentang);
+
+        return view('DashboardPengguna.risiko-stunting', [
+            'user'              => $context['user'],
+            'namaKeluarga'      => $context['namaKeluarga'],
+            'tanggalHariIni'    => $context['tanggalHariIni'],
+            'faskesInfo'        => $context['faskesInfo'],
+            'anaks'             => $context['anaks'],
+            'selectedAnak'      => $selectedAnak,
+            'assessment'        => $assessment,
+            'rentang'           => $rentang,
+            'grafikPertumbuhan' => $grafikPertumbuhan,
+        ]);
+    }
+
+    /**
+     * Tampilkan halaman detail hasil penilaian risiko, alasan, & saran tindak lanjut (PBI-047).
+     */
+    public function detail(Request $request, ?int $anak = null)
+    {
+        $context = $this->resolveUserChildrenAndSelected($request, $anak);
+        $selectedAnak = $context['selectedAnak'];
+
+        if (!$selectedAnak) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success'                    => false,
+                    'message'                    => 'Data anak belum tersedia. Silakan tambahkan data anak terlebih dahulu.',
+                    'keterangan_peringatan_dini' => StuntingRiskCalculator::getKeteranganPeringatanDini(),
+                ], 404);
+            }
+
+            return view('DashboardPengguna.risiko-stunting-detail', [
+                'user'                     => $context['user'],
+                'namaKeluarga'             => $context['namaKeluarga'],
+                'tanggalHariIni'           => $context['tanggalHariIni'],
+                'faskesInfo'               => $context['faskesInfo'],
+                'anaks'                    => collect(),
+                'selectedAnak'             => null,
+                'assessment'               => null,
+                'rekomendasiNutrisi'       => collect(),
+                'keteranganPeringatanDini' => StuntingRiskCalculator::getKeteranganPeringatanDini(),
+            ]);
+        }
+
+        $assessment = StuntingRiskCalculator::evaluasiRisiko(
+            $selectedAnak,
+            $selectedAnak->riwayatTumbuhKembang
+        );
+
+        $rekomendasiNutrisi = $this->getRelevantNutritionRecommendations($assessment['kategori_key']);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success'                    => true,
+                'anak'                       => [
+                    'id'            => $selectedAnak->id,
+                    'nama'          => $selectedAnak->nama,
+                    'usia'          => $selectedAnak->usia_formatted,
+                    'jenis_kelamin' => $selectedAnak->jenis_kelamin,
+                ],
+                'kategori_risiko'            => $assessment['kategori_label'],
+                'kategori_key'               => $assessment['kategori_key'],
+                'alasan_penilaian'           => $assessment['alasan_penilaian'],
+                'saran_tindak_lanjut'        => $assessment['saran_tindak_lanjut'],
+                'keterangan_peringatan_dini' => $assessment['keterangan_peringatan_dini'],
+                'rekomendasi_nutrisi'        => $rekomendasiNutrisi,
+            ]);
+        }
+
+        return view('DashboardPengguna.risiko-stunting-detail', [
+            'user'                     => $context['user'],
+            'namaKeluarga'             => $context['namaKeluarga'],
+            'tanggalHariIni'           => $context['tanggalHariIni'],
+            'faskesInfo'               => $context['faskesInfo'],
+            'anaks'                    => $context['anaks'],
+            'selectedAnak'             => $selectedAnak,
+            'assessment'               => $assessment,
+            'rekomendasiNutrisi'       => $rekomendasiNutrisi,
+            'keteranganPeringatanDini' => $assessment['keterangan_peringatan_dini'],
+        ]);
+    }
+
+    /**
+     * Ambil daftar anak milik pengguna aktif beserta anak yang dipilih.
+     */
+    private function resolveUserChildrenAndSelected(Request $request, ?int $routeAnakId = null): array
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
@@ -30,7 +139,6 @@ class RisikoStuntingController extends Controller
         $namaKeluarga   = $user?->name ?: 'Keluarga NutriGrow';
         $faskesInfo     = 'Posyandu Mawar 1 & Puskesmas Sejahtera';
 
-        // 1. Query data anak beserta relasi pengukuran, kehamilan, dan pemeriksaan kehamilan
         $anaks = Anak::with([
             'kehamilan.pemeriksaans' => function ($q) {
                 $q->orderBy('tgl_periksa', 'desc');
@@ -43,50 +151,52 @@ class RisikoStuntingController extends Controller
             ->orderBy('tanggal_lahir', 'desc')
             ->get();
 
-        // Jika pengguna belum memiliki data anak sama sekali
-        if ($anaks->isEmpty()) {
-            return view('DashboardPengguna.risiko-stunting', [
-                'user'              => $user,
-                'namaKeluarga'      => $namaKeluarga,
-                'tanggalHariIni'    => $tanggalHariIni,
-                'faskesInfo'        => $faskesInfo,
-                'anaks'             => collect(),
-                'selectedAnak'      => null,
-                'assessment'        => null,
-                'rentang'           => 'semua',
-                'grafikPertumbuhan' => null,
-            ]);
+        $selectedId = $routeAnakId ?? $request->query('anak_id');
+        $selectedAnak = null;
+
+        if ($anaks->isNotEmpty()) {
+            $selectedAnak = $selectedId
+                ? ($anaks->firstWhere('id', (int) $selectedId) ?? $anaks->first())
+                : $anaks->first();
         }
 
-        // 2. Pilih profil anak (berdasarkan ?anak_id=... atau anak pertama milik user)
-        $selectedAnakId = $request->query('anak_id');
-        $selectedAnak   = $selectedAnakId
-            ? ($anaks->firstWhere('id', (int) $selectedAnakId) ?? $anaks->first())
-            : $anaks->first();
+        return [
+            'user'           => $user,
+            'namaKeluarga'   => $namaKeluarga,
+            'tanggalHariIni' => $tanggalHariIni,
+            'faskesInfo'     => $faskesInfo,
+            'anaks'          => $anaks,
+            'selectedAnak'   => $selectedAnak,
+        ];
+    }
 
-        // 3. Hitung indikator pertumbuhan & tentukan kategori risiko stunting
-        $riwayats   = $selectedAnak->riwayatTumbuhKembang;
-        $assessment = StuntingRiskCalculator::evaluasiRisiko($selectedAnak, $riwayats);
-
-        // 4. Filter rentang grafik pertumbuhan (6 bulan, 1 tahun, semua data)
-        $rentang = $request->query('rentang', 'semua');
-        if (!in_array($rentang, ['6_bulan', '1_tahun', 'semua'], true)) {
-            $rentang = 'semua';
+    /**
+     * Ambil rekomendasi nutrisi terkait dari katalog InformasiNutrisi bila tersedia.
+     */
+    private function getRelevantNutritionRecommendations(string $kategoriKey)
+    {
+        if (!Schema::hasTable('informasi_nutrisis')) {
+            return collect();
         }
 
-        $grafikPertumbuhan = $this->buildGrafikPertumbuhan($selectedAnak, $riwayats, $rentang);
+        $query = InformasiNutrisi::query();
 
-        return view('DashboardPengguna.risiko-stunting', [
-            'user'              => $user,
-            'namaKeluarga'      => $namaKeluarga,
-            'tanggalHariIni'    => $tanggalHariIni,
-            'faskesInfo'        => $faskesInfo,
-            'anaks'             => $anaks,
-            'selectedAnak'      => $selectedAnak,
-            'assessment'        => $assessment,
-            'rentang'           => $rentang,
-            'grafikPertumbuhan' => $grafikPertumbuhan,
-        ]);
+        if ($kategoriKey === StuntingRiskCalculator::KATEGORI_RISIKO_TINGGI) {
+            $query->where(function ($q) {
+                $q->where('kategori_kondisi', 'Pencegahan Stunting')
+                    ->orWhere('kategori_fase', 'Tumbuh Kembang Anak');
+            });
+        } else {
+            $query->whereIn('kategori_fase', ['Tumbuh Kembang Anak', 'Ibu Menyusui']);
+        }
+
+        $items = $query->orderBy('created_at', 'desc')->take(3)->get();
+
+        if ($items->isEmpty()) {
+            $items = InformasiNutrisi::orderBy('created_at', 'desc')->take(3)->get();
+        }
+
+        return $items;
     }
 
     /**
@@ -108,7 +218,6 @@ class RisikoStuntingController extends Controller
             $filtered = $recent->isNotEmpty() ? $recent : $filtered->take(12);
         }
 
-        // Urutkan dari terlama ke terbaru untuk kurva waktu
         $chronological = $filtered->sortBy(function ($item) {
             return ($item->tanggal_pemeriksaan ? $item->tanggal_pemeriksaan->format('Y-m-d') : '0000-00-00')
                 . '-' . str_pad((string) $item->id, 6, '0', STR_PAD_LEFT);
@@ -121,7 +230,7 @@ class RisikoStuntingController extends Controller
         $bbSd2Pos    = [];
         $tbAnak      = [];
         $tbMedian    = [];
-        $tbStunting  = []; // Garis batas stunting -2 SD
+        $tbStunting  = [];
         $tbSd2Pos    = [];
 
         $tglLahir = $anak->tanggal_lahir ? $anak->tanggal_lahir->format('Y-m-d') : null;

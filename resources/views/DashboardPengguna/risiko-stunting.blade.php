@@ -391,7 +391,10 @@
                                     {{ $assessment['deskripsi_ringkasan'] }}
                                 </p>
                                 <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                                    <a href="{{ route('tumbuh-kembang.index', ['anak_id' => $selectedAnak->id]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-bold text-xs shadow-xs transition">
+                                    <a href="{{ route('risiko-stunting.detail', ['anak' => $selectedAnak->id]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-bold text-xs shadow-xs transition">
+                                        <span>Lihat Alasan &amp; Saran Tindak Lanjut</span>
+                                    </a>
+                                    <a href="{{ route('tumbuh-kembang.index', ['anak_id' => $selectedAnak->id]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs transition">
                                         <span>Lihat Riwayat Pertumbuhan</span>
                                     </a>
                                     <a href="{{ route('informasi-nutrisi.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs transition">
@@ -431,12 +434,13 @@
                     </div>
 
                     <!-- DISCLAIMER BOX -->
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 flex items-start gap-2.5 text-[11px] text-slate-500 leading-relaxed">
-                        <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <div class="rounded-2xl bg-sky-50/70 border border-sky-200/80 p-3.5 flex items-start gap-2.5 text-[11px] text-slate-600 leading-relaxed">
+                        <svg class="w-4 h-4 text-sky-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         <span>
-                            <strong class="text-slate-700">Catatan Penting NutriGrow:</strong> Indikasi pemantauan ini dihitung otomatis berdasarkan standar KMS, Permenkes RI No. 2 Tahun 2020, &amp; Standar WHO 2006 dengan mempertimbangkan TB/U, BB/U, berat/panjang lahir, dan kondisi ibu saat hamil. Halaman ini berfungsi sebagai skrining peringatan dini keluarga dan <strong class="text-slate-700">bukan diagnosis klinis definitif</strong>.
+                            <strong class="text-sky-900">{{ $assessment['keterangan_peringatan_dini']['judul'] ?? 'Hasil ini merupakan peringatan dini, bukan diagnosis medis.' }}</strong>
+                            Indikasi pemantauan ini dihitung otomatis berdasarkan standar KMS, Permenkes RI No. 2 Tahun 2020, &amp; Standar WHO 2006 dengan mempertimbangkan TB/U, BB/U, berat/panjang lahir, dan kondisi ibu saat hamil.
                         </span>
                     </div>
                 </div>

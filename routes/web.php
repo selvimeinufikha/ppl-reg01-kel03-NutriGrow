@@ -145,9 +145,11 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/riwayat-tumbuh-kembang', [TumbuhKembangAnakController::class, 'index'])->name('riwayat-tumbuh-kembang');
     Route::get('/dashboard-pengguna/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('dashboard.tumbuh-kembang');
 
-    // Nutrisi & Pantauan: Lihat Kategori Risiko Stunting Anak (PBI-046)
+    // Nutrisi & Pantauan: Lihat Kategori Risiko Stunting Anak (PBI-046) & Alasan/Saran Detail (PBI-047)
     Route::get('/risiko-stunting', [RisikoStuntingController::class, 'index'])->name('risiko-stunting.index');
+    Route::get('/risiko-stunting/detail/{anak?}', [RisikoStuntingController::class, 'detail'])->name('risiko-stunting.detail');
     Route::get('/dashboard-pengguna/risiko-stunting', [RisikoStuntingController::class, 'index'])->name('dashboard.risiko-stunting');
+    Route::get('/dashboard-pengguna/risiko-stunting/detail/{anak?}', [RisikoStuntingController::class, 'detail'])->name('dashboard.risiko-stunting.detail');
 });
 
 // =========================================================================

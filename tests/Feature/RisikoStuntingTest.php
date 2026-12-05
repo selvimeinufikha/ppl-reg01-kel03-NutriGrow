@@ -299,4 +299,133 @@ class RisikoStuntingTest extends TestCase
         $otherResponse->assertDontSee('Siti Zahra');
         $otherResponse->assertSee('Data Anak &amp; Pengukuran Belum Tersedia', false);
     }
+
+    // ─── PBI-047: Alasan Risiko & Saran Tindak Lanjut ────────────────────────
+
+    /**
+     * PBI-047 Acceptance Criteria:
+     * - Hasil menampilkan alasan penilaian dan saran tindak lanjut.
+     * - Hasil diberi keterangan sebagai peringatan dini, bukan diagnosis medis.
+     */
+    public function test_halaman_detail_menampilkan_alasan_risiko_saran_tindak_lanjut_dan_keterangan_peringatan_dini(): void
+    {
+        $anak = Anak::create([
+            'user_id'       => $this->user->id,
+            'nama'          => 'Tariq Ramadhan',
+            'jenis_kelamin' => 'Laki-laki',
+            'tanggal_lahir' => Carbon::now()->subMonths(18)->format('Y-m-d'),
+            'berat_lahir'   => 3.10,
+            'panjang_lahir' => 49.0,
+        ]);
+
+        // TB/U di bawah -2 SD => Risiko Tinggi
+        RiwayatTumbuhKembang::create([
+            'anak_id'             => $anak->id,
+            'tanggal_pemeriksaan' => Carbon::now()->format('Y-m-d'),
+            'usia_bulan'          => 18,
+            'berat_badan'         => 9.3,
+            'tinggi_badan'        => 73.2,
+            'faskes_pemeriksa'    => 'Posyandu Melati 1',
+        ]);
+
+        $response = $this->actingAs($this->user)->get(route('risiko-stunting.detail', ['anak' => $anak->id]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Detail Alasan Risiko &amp; Saran Tindak Lanjut', false);
+        $response->assertSee('Alasan Penilaian Risiko');
+        $response->assertSee('Saran Tindak Lanjut');
+        $response->assertSee('Hasil ini merupakan peringatan dini, bukan diagnosis medis.');
+        $response->assertSee('Peringatan Dini • Bukan Diagnosis Medis');
+        $response->assertSee('Konsultasi &amp; Evaluasi Klinis Segera ke Puskesmas / Dokter Anak', false);
+        $response->assertSee('Intervensi Nutrisi Tinggi Protein Hewani &amp; Energi Padat Gizi', false);
+    }
+
+    /**
+     * PBI-047: Saran tindak lanjut menyesuaikan kategori Waspada dan Risiko Rendah.
+     */
+    public function test_saran_tindak_lanjut_menyesuaikan_kategori_waspada_dan_normal(): void
+    {
+        $anakWaspada = Anak::create([
+            'user_id'       => $this->user->id,
+            'nama'          => 'Kiki Amalia',
+            'jenis_kelamin' => 'Perempuan',
+            'tanggal_lahir' => Carbon::now()->subMonths(18)->format('Y-m-d'),
+            'berat_lahir'   => 2.35, // BBLR => Waspada
+            'panjang_lahir' => 49.0,
+        ]);
+
+        RiwayatTumbuhKembang::create([
+            'anak_id'             => $anakWaspada->id,
+            'tanggal_pemeriksaan' => Carbon::now()->format('Y-m-d'),
+            'usia_bulan'          => 18,
+            'berat_badan'         => 10.0,
+            'tinggi_badan'        => 80.5,
+        ]);
+
+        $waspadaRes = $this->actingAs($this->user)->get(route('risiko-stunting.detail', ['anak' => $anakWaspada->id]));
+        $waspadaRes->assertStatus(200);
+        $waspadaRes->assertSee('Evaluasi Pola Makan &amp; Konsultasi Gizi di Posyandu / Puskesmas', false);
+        $waspadaRes->assertSee('Pendampingan Kejar Tumbuh (Catch-Up Growth) Riwayat Lahir');
+
+        $anakNormal = Anak::create([
+            'user_id'       => $this->user->id,
+            'nama'          => 'Laila Sari',
+            'jenis_kelamin' => 'Perempuan',
+            'tanggal_lahir' => Carbon::now()->subMonths(18)->format('Y-m-d'),
+            'berat_lahir'   => 3.20,
+            'panjang_lahir' => 50.0,
+        ]);
+
+        RiwayatTumbuhKembang::create([
+            'anak_id'             => $anakNormal->id,
+            'tanggal_pemeriksaan' => Carbon::now()->format('Y-m-d'),
+            'usia_bulan'          => 18,
+            'berat_badan'         => 10.3,
+            'tinggi_badan'        => 81.0,
+        ]);
+
+        $normalRes = $this->actingAs($this->user)->get(route('risiko-stunting.detail', ['anak' => $anakNormal->id]));
+        $normalRes->assertStatus(200);
+        $normalRes->assertSee('Pertahankan Gizi Seimbang &amp; Protein Hewani Harian', false);
+        $normalRes->assertSee('Hasil ini merupakan peringatan dini, bukan diagnosis medis.');
+    }
+
+    /**
+     * PBI-047: Endpoint JSON mengembalikan alasan penilaian, saran tindak lanjut, dan keterangan peringatan dini.
+     */
+    public function test_endpoint_json_detail_risiko_mengembalikan_alasan_saran_dan_peringatan_dini(): void
+    {
+        $anak = Anak::create([
+            'user_id'       => $this->user->id,
+            'nama'          => 'Farhan Hakim',
+            'jenis_kelamin' => 'Laki-laki',
+            'tanggal_lahir' => Carbon::now()->subMonths(12)->format('Y-m-d'),
+            'berat_lahir'   => 3.10,
+            'panjang_lahir' => 49.0,
+        ]);
+
+        RiwayatTumbuhKembang::create([
+            'anak_id'             => $anak->id,
+            'tanggal_pemeriksaan' => Carbon::now()->format('Y-m-d'),
+            'usia_bulan'          => 12,
+            'berat_badan'         => 9.6,
+            'tinggi_badan'        => 75.7,
+        ]);
+
+        $response = $this->actingAs($this->user)
+            ->getJson(route('risiko-stunting.detail', ['anak' => $anak->id]));
+
+        $response->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('keterangan_peringatan_dini.judul', 'Hasil ini merupakan peringatan dini, bukan diagnosis medis.')
+            ->assertJsonStructure([
+                'success',
+                'anak' => ['id', 'nama', 'usia', 'jenis_kelamin'],
+                'kategori_risiko',
+                'kategori_key',
+                'alasan_penilaian' => ['ringkasan', 'skor_risiko', 'pemicu_utama', 'rincian'],
+                'saran_tindak_lanjut',
+                'keterangan_peringatan_dini' => ['badge', 'judul', 'isi'],
+            ]);
+    }
 }
