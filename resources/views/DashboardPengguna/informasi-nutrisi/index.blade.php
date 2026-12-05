@@ -121,6 +121,14 @@
                                 🛡️ Bebas Stunting
                             </span>
                         </div>
+                        @auth
+                        <div class="pt-2">
+                            <a href="{{ route('rekomendasi-nutrisi.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#b8235a] to-[#e11d48] hover:opacity-95 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition">
+                                <span>🥗 Cek Rekomendasi Personal Berdasarkan Fase &amp; Subjek</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                        @endauth
                     </div>
 
                     <!-- Right Illustration Banner -->

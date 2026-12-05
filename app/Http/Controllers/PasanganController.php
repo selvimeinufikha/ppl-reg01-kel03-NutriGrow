@@ -67,7 +67,11 @@ class PasanganController extends Controller
             'tanggal_lahir.required'   => 'Tanggal lahir wajib diisi.',
             'tanggal_lahir.date'       => 'Format tanggal lahir tidak valid.',
             'tanggal_lahir.before'     => 'Tanggal lahir harus sebelum hari ini.',
+            'pekerjaan.max'            => 'Pekerjaan maksimal 255 karakter.',
             'golongan_darah.in'        => 'Golongan darah harus A, B, AB, atau O.',
+            'no_telepon.max'           => 'No. telepon maksimal 20 karakter.',
+            'nik.max'                  => 'NIK maksimal 20 karakter.',
+            'alamat.max'               => 'Alamat maksimal 500 karakter.',
             'status_pasangan.in'       => 'Status pasangan tidak valid.',
         ]);
 
@@ -79,8 +83,10 @@ class PasanganController extends Controller
         ];
 
         $validated['user_id'] = Auth::id();
+        $validated['nama'] = trim($validated['nama']);
         $validated['status_pasangan'] = !empty($validated['status_pasangan']) ? $validated['status_pasangan'] : 'suami';
         $validated['nama_lengkap'] = $validated['nama'];
+        $validated['pekerjaan'] = isset($validated['pekerjaan']) ? (trim($validated['pekerjaan']) ?: null) : null;
         $validated['no_telepon'] = isset($validated['no_telepon']) ? (trim($validated['no_telepon']) ?: null) : null;
         $validated['nik'] = isset($validated['nik']) ? (trim($validated['nik']) ?: null) : null;
         $validated['alamat'] = isset($validated['alamat']) ? (trim($validated['alamat']) ?: null) : null;
@@ -185,7 +191,11 @@ class PasanganController extends Controller
             'tanggal_lahir.required'   => 'Tanggal lahir wajib diisi.',
             'tanggal_lahir.date'       => 'Format tanggal lahir tidak valid.',
             'tanggal_lahir.before'     => 'Tanggal lahir harus sebelum hari ini.',
+            'pekerjaan.max'            => 'Pekerjaan maksimal 255 karakter.',
             'golongan_darah.in'        => 'Golongan darah harus A, B, AB, atau O.',
+            'no_telepon.max'           => 'No. telepon maksimal 20 karakter.',
+            'nik.max'                  => 'NIK maksimal 20 karakter.',
+            'alamat.max'               => 'Alamat maksimal 500 karakter.',
             'status_pasangan.in'       => 'Status pasangan tidak valid.',
         ]);
 
@@ -196,8 +206,10 @@ class PasanganController extends Controller
             'calon_istri' => 'Calon Istri',
         ];
 
+        $validated['nama'] = trim($validated['nama']);
         $validated['status_pasangan'] = !empty($validated['status_pasangan']) ? $validated['status_pasangan'] : ($pasangan->status_pasangan ?: 'suami');
         $validated['nama_lengkap'] = $validated['nama'];
+        $validated['pekerjaan'] = isset($validated['pekerjaan']) ? (trim($validated['pekerjaan']) ?: null) : null;
         $validated['no_telepon'] = isset($validated['no_telepon']) ? (trim($validated['no_telepon']) ?: null) : null;
         $validated['nik'] = isset($validated['nik']) ? (trim($validated['nik']) ?: null) : null;
         $validated['alamat'] = isset($validated['alamat']) ? (trim($validated['alamat']) ?: null) : null;

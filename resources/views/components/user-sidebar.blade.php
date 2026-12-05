@@ -110,7 +110,15 @@
                 NUTRISI &amp; PANTAUAN
             </span>
             <nav class="space-y-1">
-                <!-- Rekomendasi Nutrisi -->
+                <!-- Rekomendasi Gizi Berdasarkan Fase (PBI-043) -->
+                <a href="{{ Route::has('rekomendasi-nutrisi.index') ? route('rekomendasi-nutrisi.index') : route('dashboard.pengguna') . '#rekomendasi-nutrisi' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'rekomendasi-gizi-fase' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
+                    <svg class="w-4 h-4 transition-colors {{ ($active ?? '') === 'rekomendasi-gizi-fase' ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    <span>Rekomendasi Gizi Fase</span>
+                </a>
+
+                <!-- Rekomendasi Nutrisi (Katalog) -->
                 <a href="{{ Route::has('informasi-nutrisi.index') ? route('informasi-nutrisi.index') : route('dashboard.pengguna') . '#rekomendasi-nutrisi' }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl {{ in_array(($active ?? ''), ['rekomendasi-nutrisi', 'nutrisi']) ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
                     <svg class="w-4 h-4 transition-colors {{ in_array(($active ?? ''), ['rekomendasi-nutrisi', 'nutrisi']) ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>

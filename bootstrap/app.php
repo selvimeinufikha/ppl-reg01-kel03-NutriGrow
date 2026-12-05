@@ -26,7 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->respond(function ($response, Throwable $exception, $request) {
             if ($response->getStatusCode() === 419) {
                 return back()->with([
-                    'login_error' => 'Sesi formulir kedaluwarsa (CSRF token refreshed). Silakan masukkan kembali kata sandi dan klik Masuk.',
+                    'login_error' => 'Sesi formulir kedaluwarsa (CSRF token refreshed). Silakan coba kirim ulang formulir.',
+                    'error' => 'Sesi formulir kedaluwarsa. Silakan ulangi pengisian dan klik simpan kembali.',
                 ])->withInput($request->except('password', '_token'));
             }
             return $response;
