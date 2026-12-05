@@ -428,4 +428,144 @@ class RisikoStuntingTest extends TestCase
                 'keterangan_peringatan_dini' => ['badge', 'judul', 'isi'],
             ]);
     }
+
+    // ─── PBI-048: Peringatan Risiko & Rekomendasi Layanan ────────────────────
+
+    /**
+     * PBI-048 Acceptance Criteria #1 & #2:
+     * - Notifikasi dikirim saat risiko sedang (Waspada) terdeteksi.
+     * - Peringatan menyediakan tautan ke fitur layanan kesehatan terdekat.
+     */
+    public function test_notifikasi_dikirim_saat_risiko_sedang_dan_menyediakan_tautan_layanan(): void
+    {
+        $anak = Anak::create([
+            'user_id'       => $this->user->id,
+            'nama'          => 'Naufal Azka',
+            'jenis_kelamin' => 'Laki-laki',
+            'tanggal_lahir' => Carbon::now()->subMonths(18)->format('Y-m-d'),
+            'berat_lahir'   => 2.30, // BBLR => Waspada (risiko sedang)
+            'panjang_lahir' => 48.5,
+        ]);
+
+        RiwayatTumbuhKembang::create([
+            'anak_id'             => $anak->id,
+            'tanggal_pemeriksaan' => Carbon::now()->format('Y-m-d'),
+            'usia_bulan'          => 18,
+            'berat_badan'         => 9.9,
+            'tinggi_badan'        => 82.0,
+        ]);
+
+        $response = $this->actingAs($this->user)->get(route('risiko-stunting.index', ['anak_id' => $anak->id]));
+
+        $expectedLayananUrl = route('layanan-kesehatan.index', [
+            'anak_id'  => $anak->id,
+            'kategori' => 'waspada',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee('Peringatan Risiko Sedang (Waspada)');
+        $response->assertSee('Cari Layanan Kesehatan Terdekat');
+        $response->assertSee($expectedLayananUrl);
+
+        // Pastikan notifikasi tersimpan di database user (1 notifikasi)
+        $this->assertEquals(1, $this->user->unreadNotifications()->count());
+
+        // Refresh ulang tidak membuat duplikasi notifikasi
+        $this->actingAs($this->user)->get(route('risiko-stunting.index', ['anak_id' => $anak->id]));
+        $this->assertEquals(1, $this->user->unreadNotifications()->count());
+    }
+
+    /**
+     * PBI-048 Acceptance Criteria #1 & #2:
+     * - Notifikasi dikirim saat risiko tinggi terdeteksi dan muncul di dashboard pengguna.
+     */
+    public function test_notifikasi_dikirim_saat_risiko_tinggi_dan_tampil_di_dashboard(): void
+    {
+        $anak = Anak::create([
+            'user_id'       => $this->user->id,
+            'nama'          => 'Zahra Melati',
+            'jenis_kelamin' => 'Perempuan',
+            'tanggal_lahir' => Carbon::now()->subMonths(18)->format('Y-m-d'),
+            'berat_lahir'   => 3.00,
+            'panjang_lahir' => 49.0,
+        ]);
+
+        // TB/U di bawah -2 SD => Risiko Tinggi
+        RiwayatTumbuhKembang::create([
+            'anak_id'             => $anak->id,
+            'tanggal_pemeriksaan' => Carbon::now()->format('Y-m-d'),
+            'usia_bulan'          => 18,
+            'berat_badan'         => 8.8,
+            'tinggi_badan'        => 72.0,
+        ]);
+
+        $this->actingAs($this->user)->get(route('risiko-stunting.index', ['anak_id' => $anak->id]))
+            ->assertStatus(200)
+            ->assertSee('Peringatan Risiko Tinggi');
+
+        $this->assertEquals(1, $this->user->unreadNotifications()->count());
+
+        // Notifikasi tampil di Dashboard Pengguna beserta tautan layanan kesehatan terdekat
+        $dashboardRes = $this->actingAs($this->user)->get(route('dashboard.pengguna'));
+        $dashboardRes->assertStatus(200);
+        $dashboardRes->assertSee('Peringatan Dini: Risiko Tinggi Stunting Terdeteksi pada Zahra Melati');
+        $dashboardRes->assertSee('Cari Layanan Kesehatan Terdekat');
+    }
+
+    /**
+     * PBI-048: Notifikasi TIDAK dikirim jika kategori adalah Risiko Rendah (Normal).
+     */
+    public function test_notifikasi_tidak_dikirim_saat_risiko_rendah(): void
+    {
+        $anak = Anak::create([
+            'user_id'       => $this->user->id,
+            'nama'          => 'Bagas Pratama',
+            'jenis_kelamin' => 'Laki-laki',
+            'tanggal_lahir' => Carbon::now()->subMonths(18)->format('Y-m-d'),
+            'berat_lahir'   => 3.20,
+            'panjang_lahir' => 50.0,
+        ]);
+
+        RiwayatTumbuhKembang::create([
+            'anak_id'             => $anak->id,
+            'tanggal_pemeriksaan' => Carbon::now()->format('Y-m-d'),
+            'usia_bulan'          => 18,
+            'berat_badan'         => 11.0,
+            'tinggi_badan'        => 82.5,
+        ]);
+
+        $this->actingAs($this->user)->get(route('risiko-stunting.index', ['anak_id' => $anak->id]))
+            ->assertStatus(200)
+            ->assertDontSee('Peringatan Risiko Tinggi')
+            ->assertDontSee('Peringatan Risiko Sedang (Waspada)');
+
+        $this->assertEquals(0, $this->user->unreadNotifications()->count());
+    }
+
+    /**
+     * PBI-048: Tautan menuju halaman layanan kesehatan terdekat berfungsi dengan baik.
+     */
+    public function test_tautan_layanan_kesehatan_terdekat_dapat_diakses_dan_menampilkan_faskes(): void
+    {
+        $anak = Anak::create([
+            'user_id'       => $this->user->id,
+            'nama'          => 'Citra Lestari',
+            'jenis_kelamin' => 'Perempuan',
+            'tanggal_lahir' => Carbon::now()->subMonths(12)->format('Y-m-d'),
+            'berat_lahir'   => 2.25,
+            'panjang_lahir' => 48.5,
+        ]);
+
+        $response = $this->actingAs($this->user)->get(
+            route('layanan-kesehatan.index', [
+                'anak_id'  => $anak->id,
+                'kategori' => 'waspada',
+            ])
+        );
+
+        $response->assertStatus(200);
+        $response->assertSee('Layanan Kesehatan Terdekat');
+        $response->assertSee('Fasilitas Kesehatan yang Disarankan untuk Citra Lestari');
+        $response->assertSee('Buka Peta Lokasi');
+    }
 }

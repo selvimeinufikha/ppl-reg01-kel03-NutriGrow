@@ -394,6 +394,12 @@
                                     <a href="{{ route('risiko-stunting.detail', ['anak' => $selectedAnak->id]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-bold text-xs shadow-xs transition">
                                         <span>Lihat Alasan &amp; Saran Tindak Lanjut</span>
                                     </a>
+                                    @if(!empty($assessment['peringatan']['perlu_peringatan']))
+                                        <a href="{{ $assessment['peringatan']['tautan_layanan_url'] }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition">
+                                            <span>{{ $assessment['peringatan']['tautan_layanan_label'] }}</span>
+                                            <span>&rarr;</span>
+                                        </a>
+                                    @endif
                                     <a href="{{ route('tumbuh-kembang.index', ['anak_id' => $selectedAnak->id]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs transition">
                                         <span>Lihat Riwayat Pertumbuhan</span>
                                     </a>
@@ -403,6 +409,29 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if(!empty($assessment['peringatan']['perlu_peringatan']))
+                            <!-- PERINGATAN RISIKO & REKOMENDASI LAYANAN KESEHATAN (PBI-048) -->
+                            @php
+                                $isTinggiPeringatan = ($assessment['peringatan']['level'] ?? '') === 'tinggi';
+                            @endphp
+                            <div class="rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 {{ $isTinggiPeringatan ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200' }}">
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {{ $isTinggiPeringatan ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white' }}">
+                                            {{ $assessment['peringatan']['badge'] }}
+                                        </span>
+                                        <span class="text-[11px] font-semibold text-slate-600">Notifikasi peringatan dini aktif</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-900">{{ $assessment['peringatan']['judul'] }}</p>
+                                    <p class="text-xs text-slate-700 leading-relaxed">{{ $assessment['peringatan']['pesan'] }}</p>
+                                </div>
+                                <a href="{{ $assessment['peringatan']['tautan_layanan_url'] }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-sky-700 font-extrabold text-xs shadow-2xs transition shrink-0">
+                                    <span>{{ $assessment['peringatan']['tautan_layanan_label'] }}</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            </div>
+                        @endif
                     @endif
 
                     <!-- 4 COMPONENT BREAKDOWN (TB/U, BB/U, Kelahiran, Kondisi Ibu Hamil) -->
@@ -590,7 +619,7 @@
                                     Manfaatkan konsultasi berkala dengan dokter atau bidan faskes terdekat untuk evaluasi tumbuh kembang secara menyeluruh.
                                 </p>
                             </div>
-                            <a href="{{ route('dashboard.pengguna') }}#layanan-kesehatan" class="text-xs font-bold text-purple-700 hover:underline inline-flex items-center gap-1">
+                            <a href="{{ route('layanan-kesehatan.index', ['anak_id' => $selectedAnak->id, 'kategori' => $assessment['kategori_key']]) }}" class="text-xs font-bold text-purple-700 hover:underline inline-flex items-center gap-1">
                                 <span>Temukan Bidan / Faskes</span>
                                 <span>&rarr;</span>
                             </a>
@@ -617,7 +646,7 @@
                         <a href="{{ route('informasi-nutrisi.index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-brand-800 hover:bg-brand-900 text-white font-bold text-xs shadow-md transition">
                             <span>Lihat Rekomendasi Nutrisi</span>
                         </a>
-                        <a href="{{ route('dashboard.pengguna') }}#layanan-kesehatan" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-sky-200 text-sky-700 font-bold text-xs shadow-2xs transition">
+                        <a href="{{ route('layanan-kesehatan.index', ['anak_id' => $selectedAnak->id, 'kategori' => $assessment['kategori_key']]) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-sky-200 text-sky-700 font-bold text-xs shadow-2xs transition">
                             <span>Cari Layanan Kesehatan</span>
                         </a>
                     </div>

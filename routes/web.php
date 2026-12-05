@@ -20,6 +20,7 @@ use App\Http\Controllers\AdminPengukuranAnakController;
 use App\Http\Controllers\TumbuhKembangAnakController;
 use App\Http\Controllers\AnakController;
 use App\Http\Controllers\RisikoStuntingController;
+use App\Http\Controllers\LayananKesehatanController;
 use App\Services\StatusGiziCalculator;
 use App\Models\Anak;
 use App\Http\Controllers\InformasiNutrisiController;
@@ -150,6 +151,9 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/risiko-stunting/detail/{anak?}', [RisikoStuntingController::class, 'detail'])->name('risiko-stunting.detail');
     Route::get('/dashboard-pengguna/risiko-stunting', [RisikoStuntingController::class, 'index'])->name('dashboard.risiko-stunting');
     Route::get('/dashboard-pengguna/risiko-stunting/detail/{anak?}', [RisikoStuntingController::class, 'detail'])->name('dashboard.risiko-stunting.detail');
+
+    // Pencarian Layanan Kesehatan Terdekat (PBI-048)
+    Route::get('/layanan-kesehatan', [LayananKesehatanController::class, 'index'])->name('layanan-kesehatan.index');
 });
 
 // =========================================================================

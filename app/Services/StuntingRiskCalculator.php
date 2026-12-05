@@ -6,8 +6,10 @@ use App\Models\Anak;
 use App\Models\Kehamilan;
 use App\Models\PemeriksaanKehamilan;
 use App\Models\RiwayatTumbuhKembang;
+use App\Notifications\StuntingRiskAlertNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * PBI-046: Lihat Kategori Risiko Stunting Anak
@@ -75,6 +77,7 @@ class StuntingRiskCalculator
                 'alasan_penilaian'           => $alasanKosong,
                 'saran_tindak_lanjut'        => $saranKosong,
                 'keterangan_peringatan_dini' => self::getKeteranganPeringatanDini(),
+                'peringatan'                 => self::evaluasiPeringatanRisiko(self::KATEGORI_BELUM_LENGKAP, $anak),
             ];
         }
 
@@ -168,6 +171,7 @@ class StuntingRiskCalculator
             'alasan_penilaian'           => $alasanPenilaian,
             'saran_tindak_lanjut'        => $saranTindakLanjut,
             'keterangan_peringatan_dini' => self::getKeteranganPeringatanDini(),
+            'peringatan'                 => self::evaluasiPeringatanRisiko($kategori['key'], $anak),
         ];
     }
 
@@ -725,7 +729,7 @@ class StuntingRiskCalculator
                     'Ikuti program Pemberian Makanan Tambahan (PMT) pemulihan dan suplementasi zat gizi mikro sesuai anjuran tenaga kesehatan.',
                 ],
                 'tautan_label' => 'Cari Layanan Kesehatan',
-                'tautan_url'   => route('dashboard.pengguna') . '#layanan-kesehatan',
+                'tautan_url'   => route('layanan-kesehatan.index', ['anak_id' => $anakId, 'kategori' => $kategoriKey]),
             ];
 
             $saran[] = [
@@ -850,5 +854,86 @@ class StuntingRiskCalculator
         }
 
         return $saran;
+    }
+
+    /**
+     * PBI-048: Logika pemicu peringatan berdasarkan kategori risiko.
+     * Peringatan aktif jika kategori adalah risiko sedang (waspada) atau risiko tinggi.
+     */
+    public static function evaluasiPeringatanRisiko(string $kategoriKey, Anak $anak): array
+    {
+        $layananUrl = route('layanan-kesehatan.index', [
+            'anak_id'  => $anak->id,
+            'kategori' => $kategoriKey,
+        ]);
+
+        if ($kategoriKey === self::KATEGORI_RISIKO_TINGGI) {
+            return [
+                'perlu_peringatan'     => true,
+                'level'                => 'tinggi',
+                'badge'                => 'Peringatan Risiko Tinggi',
+                'judul'                => "Peringatan Dini: Risiko Tinggi Stunting Terdeteksi pada {$anak->nama}",
+                'pesan'                => "Hasil skrining pertumbuhan {$anak->nama} menunjukkan kategori Risiko Tinggi. Segera konsultasikan ke Puskesmas, dokter anak, atau fasilitas kesehatan terdekat untuk pemeriksaan dan intervensi gizi.",
+                'tautan_layanan_label' => 'Cari Layanan Kesehatan Terdekat',
+                'tautan_layanan_url'   => $layananUrl,
+            ];
+        }
+
+        if ($kategoriKey === self::KATEGORI_WASPADA) {
+            return [
+                'perlu_peringatan'     => true,
+                'level'                => 'sedang',
+                'badge'                => 'Peringatan Risiko Sedang (Waspada)',
+                'judul'                => "Peringatan Dini: Risiko Sedang (Waspada) Terdeteksi pada {$anak->nama}",
+                'pesan'                => "Hasil skrining pertumbuhan {$anak->nama} masuk kategori Waspada (Risiko Sedang). Disarankan segera mengunjungi Posyandu atau Puskesmas terdekat untuk evaluasi gizi dan pemantauan lanjutan.",
+                'tautan_layanan_label' => 'Cari Layanan Kesehatan Terdekat',
+                'tautan_layanan_url'   => $layananUrl,
+            ];
+        }
+
+        return [
+            'perlu_peringatan'     => false,
+            'level'                => 'normal',
+            'badge'                => 'Tidak Ada Peringatan Risiko',
+            'judul'                => null,
+            'pesan'                => null,
+            'tautan_layanan_label' => 'Lihat Layanan Kesehatan Terdekat',
+            'tautan_layanan_url'   => $layananUrl,
+        ];
+    }
+
+    /**
+     * PBI-048: Kirim notifikasi ke akun orang tua saat risiko sedang atau tinggi terdeteksi.
+     * Mencegah duplikasi notifikasi belum terbaca untuk anak dan kategori yang sama.
+     */
+    public static function kirimPeringatanJikaBerisiko(Anak $anak, array $assessment): bool
+    {
+        $peringatan = $assessment['peringatan'] ?? null;
+        if (!$peringatan || empty($peringatan['perlu_peringatan'])) {
+            return false;
+        }
+
+        $user = $anak->relationLoaded('user') ? $anak->user : $anak->user()->first();
+        if (!$user || !Schema::hasTable('notifications')) {
+            return false;
+        }
+
+        $kategoriKey = $assessment['kategori_key'] ?? '';
+
+        $sudahAda = $user->unreadNotifications()
+            ->where('type', StuntingRiskAlertNotification::class)
+            ->get()
+            ->contains(function ($notif) use ($anak, $kategoriKey) {
+                $data = $notif->data ?? [];
+                return (int) ($data['anak_id'] ?? 0) === (int) $anak->id
+                    && ($data['kategori_key'] ?? '') === $kategoriKey;
+            });
+
+        if ($sudahAda) {
+            return false;
+        }
+
+        $user->notify(new StuntingRiskAlertNotification($anak, $assessment));
+        return true;
     }
 }

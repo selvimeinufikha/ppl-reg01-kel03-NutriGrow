@@ -208,6 +208,17 @@
                     <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
                         {{ $assessment['alasan_penilaian']['ringkasan'] }}
                     </p>
+                    @if(!empty($assessment['peringatan']['perlu_peringatan']))
+                        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70">
+                            <span class="text-xs font-bold text-slate-800">
+                                🔔 {{ $assessment['peringatan']['judul'] }}
+                            </span>
+                            <a href="{{ $assessment['peringatan']['tautan_layanan_url'] }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition">
+                                <span>{{ $assessment['peringatan']['tautan_layanan_label'] }}</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- SECTION 1: ALASAN PENILAIAN RISIKO -->

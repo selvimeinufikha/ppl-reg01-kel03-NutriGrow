@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Kehamilan;
 use App\Models\User;
+use App\Notifications\StuntingRiskAlertNotification;
 use App\Services\PregnancyCalculatorService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardPenggunaController extends Controller
 {
@@ -104,6 +106,15 @@ class DashboardPenggunaController extends Controller
             'detakJantung' => $pemeriksaanTerbaru && $pemeriksaanTerbaru->djj ? $pemeriksaanTerbaru->djj . ' bpm' : '142 bpm',
         ];
 
+        $stuntingNotifications = collect();
+        if ($user && Schema::hasTable('notifications')) {
+            $stuntingNotifications = $user->notifications()
+                ->where('type', StuntingRiskAlertNotification::class)
+                ->latest()
+                ->take(5)
+                ->get();
+        }
+
         return view('DashboardPengguna.index', [
             'user' => $user,
             'userName' => $userName,
@@ -115,6 +126,7 @@ class DashboardPenggunaController extends Controller
             'jadwalTerdekat' => $jadwalTerdekat,
             'riwayatPemeriksaan' => $riwayatPemeriksaan,
             'pemeriksaanTerbaru' => $pemeriksaanTerbaru,
+            'stuntingNotifications' => $stuntingNotifications,
         ]);
     }
 }

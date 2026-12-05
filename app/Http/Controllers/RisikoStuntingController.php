@@ -38,6 +38,9 @@ class RisikoStuntingController extends Controller
         $riwayats     = $selectedAnak->riwayatTumbuhKembang;
         $assessment   = StuntingRiskCalculator::evaluasiRisiko($selectedAnak, $riwayats);
 
+        // PBI-048: Kirim notifikasi peringatan dini bila risiko sedang (waspada) atau tinggi terdeteksi
+        StuntingRiskCalculator::kirimPeringatanJikaBerisiko($selectedAnak, $assessment);
+
         $rentang = $request->query('rentang', 'semua');
         if (!in_array($rentang, ['6_bulan', '1_tahun', 'semua'], true)) {
             $rentang = 'semua';
@@ -92,6 +95,9 @@ class RisikoStuntingController extends Controller
             $selectedAnak,
             $selectedAnak->riwayatTumbuhKembang
         );
+
+        // PBI-048: Kirim notifikasi peringatan dini bila risiko sedang (waspada) atau tinggi terdeteksi
+        StuntingRiskCalculator::kirimPeringatanJikaBerisiko($selectedAnak, $assessment);
 
         $rekomendasiNutrisi = $this->getRelevantNutritionRecommendations($assessment['kategori_key']);
 
