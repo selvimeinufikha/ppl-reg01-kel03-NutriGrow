@@ -155,6 +155,18 @@
                     </div>
                 @endif
 
+                @if (session('info'))
+                    <div id="alertInfoBanner" class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-800 text-xs flex items-center justify-between shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-xl bg-sky-500 text-white flex items-center justify-center shrink-0 font-bold">i</div>
+                            <span class="font-bold">{{ session('info') }}</span>
+                        </div>
+                        <button type="button" onclick="this.parentElement.remove()" class="text-sky-600 hover:text-sky-800 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                @endif
+
                 @if ($errors->any())
                     <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1 shadow-xs">
                         <p class="font-bold">Terjadi kesalahan pengisian:</p>
@@ -523,30 +535,38 @@
                                                     </svg>
                                                 </button>
 
-                                                <!-- Toggle Status Aktif / Nonaktif -->
-                                                <form action="{{ route('admin.pengguna.toggle-status', $pengguna->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Ubah status aktif/nonaktif akun {{ $pengguna->name }}?')">
-                                                    @csrf
-                                                    <button type="submit"
-                                                            title="{{ $isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}"
-                                                            class="p-2 rounded-xl text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/>
+                                                <!-- Verifikasi Akun Pengguna (PBI-057) -->
+                                                @if (!$isTerverifikasi)
+                                                    <button type="button"
+                                                            onclick="openConfirmActionModal('verify', '{{ route('admin.pengguna.verify', $pengguna->id) }}', {{ json_encode($pengguna->name) }}, {{ json_encode($pengguna->email) }})"
+                                                            title="Verifikasi Akun Pengguna"
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition cursor-pointer">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                                         </svg>
+                                                        <span>Verifikasi</span>
                                                     </button>
-                                                </form>
+                                                @endif
 
-                                                <!-- Hapus Akun -->
-                                                <form action="{{ route('admin.pengguna.destroy', $pengguna->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus akun pengguna {{ $pengguna->name }} secara permanen?')">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                            title="Hapus Akun Pengguna"
-                                                            class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                        </svg>
-                                                    </button>
-                                                </form>
+                                                <!-- Toggle Status Aktif / Nonaktif dengan Dialog Konfirmasi (PBI-057) -->
+                                                <button type="button"
+                                                        onclick="openConfirmActionModal('{{ $isActive ? 'deactivate' : 'activate' }}', '{{ route('admin.pengguna.toggle-status', $pengguna->id) }}', {{ json_encode($pengguna->name) }}, {{ json_encode($pengguna->email) }})"
+                                                        title="{{ $isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}"
+                                                        class="p-2 rounded-xl text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/>
+                                                    </svg>
+                                                </button>
+
+                                                <!-- Hapus Akun dengan Dialog Konfirmasi (PBI-057) -->
+                                                <button type="button"
+                                                        onclick="openConfirmActionModal('delete', '{{ route('admin.pengguna.destroy', $pengguna->id) }}', {{ json_encode($pengguna->name) }}, {{ json_encode($pengguna->email) }})"
+                                                        title="Hapus Akun Pengguna"
+                                                        class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                    </svg>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -861,6 +881,8 @@
             </form>
         </div>
     </div>
+
+    @include('DashboardAdmin.pengguna._confirm-action-modal')
 
     <script>
         const penggunaDetails = @json($penggunaDetails);

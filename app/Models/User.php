@@ -38,6 +38,8 @@ class User extends Authenticatable
         'tanggal_lahir',
         'golongan_darah',
         'foto_profil',
+        'verified_at',
+        'verified_by',
     ];
 
     /**
@@ -61,7 +63,16 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'tanggal_lahir' => 'date',
+            'verified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Cek apakah akun pengguna sudah diverifikasi oleh Tenaga Kesehatan / Admin Faskes.
+     */
+    public function isVerifiedFaskes(): bool
+    {
+        return $this->verified_at !== null;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminActivityLog;
 use App\Models\Anak;
 use App\Models\Kehamilan;
 use App\Models\User;
@@ -10,7 +11,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AdminPenggunaController extends Controller
@@ -86,9 +89,7 @@ class AdminPenggunaController extends Controller
             ->count();
 
         $terverifikasiCount = $this->basePenggunaQuery()
-            ->where(function ($q) {
-                $q->whereNotNull('nik')->where('nik', '!=', '');
-            })
+            ->whereNotNull('verified_at')
             ->count();
 
         $terverifikasiPct = $totalPengguna > 0
@@ -108,9 +109,7 @@ class AdminPenggunaController extends Controller
         })->count();
 
         $menungguVerifikasiCount = $this->basePenggunaQuery()
-            ->where(function ($q) {
-                $q->whereNull('nik')->orWhere('nik', '');
-            })
+            ->whereNull('verified_at')
             ->count();
 
         // Query daftar akun pengguna dengan relasi keluarga & rekam pemeriksaan
@@ -137,11 +136,9 @@ class AdminPenggunaController extends Controller
         // Filter Dropdown Status Verifikasi
         $filterVerifikasi = $request->input('verifikasi', 'all');
         if ($filterVerifikasi === 'terverifikasi') {
-            $query->whereNotNull('nik')->where('nik', '!=', '');
+            $query->whereNotNull('verified_at');
         } elseif ($filterVerifikasi === 'menunggu') {
-            $query->where(function ($q) {
-                $q->whereNull('nik')->orWhere('nik', '');
-            });
+            $query->whereNull('verified_at');
         }
 
         // Filter Dropdown Status Akun
@@ -161,9 +158,7 @@ class AdminPenggunaController extends Controller
         } elseif ($tab === 'balita') {
             $query->whereHas('anaks');
         } elseif ($tab === 'menunggu_verifikasi') {
-            $query->where(function ($q) {
-                $q->whereNull('nik')->orWhere('nik', '');
-            });
+            $query->whereNull('verified_at');
         }
 
         $penggunaList = $query->orderBy('created_at', 'desc')
@@ -299,16 +294,20 @@ class AdminPenggunaController extends Controller
             'nik.unique' => 'NIK sudah terdaftar pada akun lain.',
         ]);
 
+        $hasNik = !empty($validated['nik']);
+
         User::create([
             'name' => trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
             'password' => Hash::make($validated['password']),
             'role' => 'user',
             'status' => 'active',
+            'verified_at' => $hasNik ? Carbon::now() : null,
+            'verified_by' => $hasNik ? Auth::id() : null,
             'faskes_name' => Auth::user()->faskes_name ?: 'Puskesmas Gambir',
             'no_telepon' => $validated['no_telepon'] ?? null,
             'phone' => $validated['no_telepon'] ?? null,
-            'nik' => !empty($validated['nik']) ? trim($validated['nik']) : null,
+            'nik' => $hasNik ? trim($validated['nik']) : null,
             'no_kia' => !empty($validated['no_kia']) ? trim($validated['no_kia']) : null,
             'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
             'golongan_darah' => $validated['golongan_darah'] ?? null,
@@ -323,12 +322,55 @@ class AdminPenggunaController extends Controller
     }
 
     /**
-     * Toggle status aktif / nonaktif akun pengguna.
+     * PBI-057: Verifikasi akun pengguna oleh Tenaga Kesehatan / Admin.
+     * Memastikan hak akses admin dan dukungan pembatalan konfirmasi.
      */
-    public function toggleStatus(int $id): RedirectResponse
+    public function verify(Request $request, int $id): RedirectResponse
     {
         if ($redirect = $this->ensureStaffOrAdmin()) {
             return $redirect;
+        }
+
+        if ($request->has('confirmed') && !$request->boolean('confirmed')) {
+            return redirect()->back()
+                ->with('info', 'Verifikasi akun dibatalkan. Data tidak berubah.');
+        }
+
+        $target = $this->basePenggunaQuery()->findOrFail($id);
+
+        if ($target->verified_at !== null) {
+            return redirect()->back()
+                ->with('info', "Akun pengguna {$target->name} sudah terverifikasi sebelumnya.");
+        }
+
+        $target->verified_at = Carbon::now();
+        $target->verified_by = Auth::id();
+        $target->save();
+
+        $this->recordActivitySafely(
+            'VERIFIKASI_AKUN',
+            "Memverifikasi akun pengguna {$target->name} ({$target->email}).",
+            $target,
+            ['verified_at' => null],
+            ['verified_at' => $target->verified_at?->toDateTimeString(), 'verified_by' => $target->verified_by]
+        );
+
+        return redirect()->back()
+            ->with('success', "Akun pengguna {$target->name} berhasil diverifikasi.");
+    }
+
+    /**
+     * PBI-057: Nonaktifkan atau aktifkan kembali akun pengguna.
+     */
+    public function toggleStatus(Request $request, int $id): RedirectResponse
+    {
+        if ($redirect = $this->ensureStaffOrAdmin()) {
+            return $redirect;
+        }
+
+        if ($request->has('confirmed') && !$request->boolean('confirmed')) {
+            return redirect()->back()
+                ->with('info', 'Perubahan status akun dibatalkan. Data tidak berubah.');
         }
 
         $target = $this->basePenggunaQuery()->findOrFail($id);
@@ -336,27 +378,78 @@ class AdminPenggunaController extends Controller
         $target->status = ($currentStatus === 'active') ? 'inactive' : 'active';
         $target->save();
 
+        if ($target->status === 'inactive') {
+            try {
+                if (Schema::hasTable('sessions')) {
+                    DB::table('sessions')->where('user_id', $target->id)->delete();
+                }
+            } catch (\Throwable $e) {
+                // Abaikan jika driver session bukan database
+            }
+        }
+
         $label = $target->status === 'active' ? 'diaktifkan' : 'dinonaktifkan';
+
+        $this->recordActivitySafely(
+            'TOGGLE_STATUS',
+            "Akun pengguna {$target->name} ({$target->email}) {$label}.",
+            $target,
+            ['status' => $currentStatus],
+            ['status' => $target->status]
+        );
 
         return redirect()->back()
             ->with('success', "Status akun {$target->name} berhasil {$label}.");
     }
 
     /**
-     * Hapus akun pengguna.
+     * PBI-057: Hapus akun pengguna secara permanen.
      */
-    public function destroy(int $id): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
         if ($redirect = $this->ensureStaffOrAdmin()) {
             return $redirect;
         }
 
+        if ($request->has('confirmed') && !$request->boolean('confirmed')) {
+            return redirect()->back()
+                ->with('info', 'Penghapusan akun dibatalkan. Data tidak berubah.');
+        }
+
         $target = $this->basePenggunaQuery()->findOrFail($id);
         $nama = $target->name;
+
+        $this->recordActivitySafely(
+            'HAPUS_AKUN',
+            "Menghapus akun pengguna {$target->name} ({$target->email}).",
+            $target,
+            ['name' => $target->name, 'email' => $target->email, 'status' => $target->status],
+            null
+        );
+
         $target->delete();
 
         return redirect()->route('admin.pengguna.index')
             ->with('success', "Akun pengguna {$nama} berhasil dihapus.");
+    }
+
+    /**
+     * Catat log aktivitas admin tanpa menggagalkan proses utama bila tabel belum tersedia.
+     */
+    protected function recordActivitySafely(
+        string $action,
+        string $description,
+        ?User $targetUser = null,
+        ?array $oldValues = null,
+        ?array $newValues = null
+    ): void {
+        try {
+            if (Schema::hasTable('admin_activity_logs')) {
+                AdminActivityLog::record($action, $description, $targetUser, $oldValues, $newValues);
+            }
+        } catch (\Throwable $e) {
+            // Silently ignore audit log errors in constrained environments
+        }
     }
 
     /**
@@ -400,7 +493,7 @@ class AdminPenggunaController extends Controller
                 <th>Terdaftar</th>
             </tr>";
             foreach ($users as $idx => $u) {
-                $verifikasi = !empty($u->nik) ? 'Terverifikasi Faskes' : 'Menunggu Verifikasi';
+                $verifikasi = $u->verified_at !== null ? 'Terverifikasi Faskes' : 'Menunggu Verifikasi';
                 $statusAkun = ($u->status ?? 'active') === 'active' ? 'Aktif' : 'Nonaktif';
                 $telp = $u->no_telepon ?: ($u->phone ?: '-');
                 echo '<tr>'
@@ -430,7 +523,7 @@ class AdminPenggunaController extends Controller
 
         $hasKehamilanAktif = $item->kehamilanAktif !== null;
         $anakCount = $item->anaks->count();
-        $isTerverifikasi = !empty($item->nik);
+        $isTerverifikasi = $item->verified_at !== null;
 
         // Tentukan kategori label
         if ($hasKehamilanAktif && $anakCount > 0) {

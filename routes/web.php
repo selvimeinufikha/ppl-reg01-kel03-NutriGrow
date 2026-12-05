@@ -192,12 +192,13 @@ Route::prefix('admin')->group(function () {
         // Dashboard Admin (URL: /admin/dashboard)
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
-        // Data Pengguna / Pengelolaan Akun Pengguna (F-19)
+        // Data Pengguna / Pengelolaan Akun Pengguna (F-19, PBI-056, PBI-057)
         Route::get('/pengguna', [AdminPenggunaController::class, 'index'])->name('admin.pengguna.index');
         Route::get('/data-pengguna', [AdminPenggunaController::class, 'index'])->name('admin.pengguna.alias');
         Route::get('/pengguna/export-xls', [AdminPenggunaController::class, 'exportXls'])->name('admin.pengguna.export');
         Route::post('/pengguna', [AdminPenggunaController::class, 'store'])->name('admin.pengguna.store');
         Route::get('/pengguna/{id}', [AdminPenggunaController::class, 'show'])->name('admin.pengguna.show');
+        Route::post('/pengguna/{id}/verify', [AdminPenggunaController::class, 'verify'])->name('admin.pengguna.verify');
         Route::post('/pengguna/{id}/toggle-status', [AdminPenggunaController::class, 'toggleStatus'])->name('admin.pengguna.toggle-status');
         Route::delete('/pengguna/{id}', [AdminPenggunaController::class, 'destroy'])->name('admin.pengguna.destroy');
 

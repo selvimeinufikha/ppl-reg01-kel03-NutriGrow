@@ -109,6 +109,19 @@
             </header>
 
             <div class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+                @if (session('success'))
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shadow-xs">
+                        <span class="font-bold">{{ session('success') }}</span>
+                        <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-800 cursor-pointer font-bold">✕</button>
+                    </div>
+                @endif
+                @if (session('info'))
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-800 text-xs flex items-center justify-between shadow-xs">
+                        <span class="font-bold">{{ session('info') }}</span>
+                        <button type="button" onclick="this.parentElement.remove()" class="text-sky-600 hover:text-sky-800 cursor-pointer font-bold">✕</button>
+                    </div>
+                @endif
+
                 <!-- Breadcrumb & Patient Hero Header -->
                 <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs p-5 sm:p-6">
                     <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 mb-4">
@@ -151,8 +164,28 @@
                             </div>
                         </div>
 
-                        <!-- Quick Action Buttons for Examination -->
+                        <!-- Quick Action Buttons for Examination & Account Management -->
                         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                            @if (!$detail['is_terverifikasi'])
+                                <button type="button"
+                                        onclick="openConfirmActionModal('verify', '{{ route('admin.pengguna.verify', $pengguna->id) }}', {{ json_encode($pengguna->name) }}, {{ json_encode($pengguna->email) }})"
+                                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                                    <span>Verifikasi Akun</span>
+                                </button>
+                            @endif
+
+                            <button type="button"
+                                    onclick="openConfirmActionModal('{{ $isActive ? 'deactivate' : 'activate' }}', '{{ route('admin.pengguna.toggle-status', $pengguna->id) }}', {{ json_encode($pengguna->name) }}, {{ json_encode($pengguna->email) }})"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition cursor-pointer">
+                                <span>{{ $isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}</span>
+                            </button>
+
+                            <button type="button"
+                                    onclick="openConfirmActionModal('delete', '{{ route('admin.pengguna.destroy', $pengguna->id) }}', {{ json_encode($pengguna->name) }}, {{ json_encode($pengguna->email) }})"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                                <span>Hapus Akun</span>
+                            </button>
+
                             @if ($kehamilanAktif && Route::has('admin.pemeriksaan.index'))
                                 <a href="{{ route('admin.pemeriksaan.index', ['kehamilan_id' => $kehamilanAktif->id, 'open_modal' => 1]) }}"
                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#be123c] hover:bg-[#9f1239] text-white text-xs font-bold shadow-xs transition">
@@ -559,5 +592,6 @@
             </div>
         </main>
     </div>
+    @include('DashboardAdmin.pengguna._confirm-action-modal')
 </body>
 </html>
