@@ -56,9 +56,8 @@
                 <span>Dashboard Admin</span>
             </a>
 
-            <!-- 2. Data Pengguna -->
-            <a href="javascript:void(0)" 
-               onclick="if(typeof showFeatureNotice === 'function'){ showFeatureNotice('Data Pengguna'); } else { alert('Fitur Data Pengguna sedang dalam sinkronisasi dengan database terpusat.'); }" 
+            <!-- 2. Data Pengguna (F-19) -->
+            <a href="{{ Route::has('admin.pengguna.index') ? route('admin.pengguna.index') : 'javascript:void(0)' }}" 
                class="group flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isPengguna ? 'bg-[#0284c7] text-white shadow-xs font-bold' : 'text-slate-700 hover:text-sky-800 hover:bg-white/70 hover:shadow-2xs' }}">
                 <svg class="w-4 h-4 transition-colors {{ $isPengguna ? 'text-white' : 'text-slate-400 group-hover:text-sky-700' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
