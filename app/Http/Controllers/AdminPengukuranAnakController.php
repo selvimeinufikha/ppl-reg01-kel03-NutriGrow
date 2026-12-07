@@ -6,10 +6,12 @@ use App\Models\Anak;
 use App\Models\FasilitasKesehatan;
 use App\Models\RiwayatTumbuhKembang;
 use App\Models\User;
+use App\Services\NotifikasiService;
 use App\Services\StatusGiziCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class AdminPengukuranAnakController extends Controller
 {
@@ -476,9 +478,13 @@ class AdminPengukuranAnakController extends Controller
         $latestRiwayat = RiwayatTumbuhKembang::where('anak_id', $anak->id)
             ->orderBy('tanggal_pemeriksaan', 'desc')
             ->first();
-        if ($latestRiwayat) {
+        if ($latestRiwayat && Schema::hasColumn('anaks', 'status_gizi')) {
             $anak->update(['status_gizi' => $latestRiwayat->status_pertumbuhan]);
         }
+
+        // PBI-041: Kirim notifikasi risiko stunting jika terdeteksi risiko pertumbuhan
+        $riwayat->setRelation('anak', $anak);
+        NotifikasiService::evaluasiDanKirimNotifikasiRisikoStunting($riwayat, $giziData);
 
         $umurLabel = $umurData['label'];
         $redirectTarget = str_contains((string) url()->previous(), '/pengukuran-anak/riwayat/')
@@ -606,9 +612,15 @@ class AdminPengukuranAnakController extends Controller
         ]);
 
         // Perbarui status gizi anak
-        $anak->update([
-            'status_gizi' => $statusPertumbuhan,
-        ]);
+        if (Schema::hasColumn('anaks', 'status_gizi')) {
+            $anak->update([
+                'status_gizi' => $statusPertumbuhan,
+            ]);
+        }
+
+        // PBI-041: Kirim notifikasi ke orang tua jika terdeteksi risiko stunting / gangguan pertumbuhan
+        $riwayat->setRelation('anak', $anak);
+        NotifikasiService::evaluasiDanKirimNotifikasiRisikoStunting($riwayat, $giziData);
 
         $umurLabel = $umurData['label'];
         $redirectAfterStore = str_contains((string) url()->previous(), '/pengukuran-anak/riwayat/')
@@ -651,7 +663,7 @@ class AdminPengukuranAnakController extends Controller
         $riwayat->delete();
 
         // PBI-018 AC #2: Perbarui status gizi dari catatan terbaru yang tersisa
-        if ($anak) {
+        if ($anak && Schema::hasColumn('anaks', 'status_gizi')) {
             $latestRiwayat = RiwayatTumbuhKembang::where('anak_id', $anak->id)
                 ->orderBy('tanggal_pemeriksaan', 'desc')
                 ->first();

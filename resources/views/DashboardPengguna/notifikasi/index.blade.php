@@ -127,6 +127,8 @@
                         <option value="semua" {{ $jenisFilter === 'semua' ? 'selected' : '' }}>Semua Kategori</option>
                         <option value="hasil_pemeriksaan" {{ $jenisFilter === 'hasil_pemeriksaan' ? 'selected' : '' }}>Hasil Pemeriksaan</option>
                         <option value="jadwal_kontrol" {{ $jenisFilter === 'jadwal_kontrol' ? 'selected' : '' }}>Jadwal Kontrol Mendekat</option>
+                        <option value="risiko_stunting" {{ $jenisFilter === 'risiko_stunting' ? 'selected' : '' }}>Risiko Stunting</option>
+                        <option value="edukasi_baru" {{ $jenisFilter === 'edukasi_baru' ? 'selected' : '' }}>Edukasi Baru</option>
                     </select>
                 </form>
             </div>
@@ -141,25 +143,51 @@
                     </div>
                     <h3 class="text-base font-extrabold text-slate-800">Belum ada notifikasi</h3>
                     <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                        Notifikasi akan muncul otomatis saat tenaga kesehatan menyimpan hasil pemeriksaan baru atau jadwal kontrol Anda mendekat.
+                        Notifikasi akan muncul otomatis saat ada hasil pemeriksaan baru, jadwal kontrol mendekat, risiko stunting terdeteksi, atau artikel edukasi baru diterbitkan.
                     </p>
                 </div>
             @else
                 <div class="space-y-3.5" id="notifikasiList">
                     @foreach($notifikasis as $notif)
                         @php
-                            $isKontrol = $notif->jenis === \App\Models\Notifikasi::JENIS_JADWAL_KONTROL;
-                            $cardBg = $notif->is_read
-                                ? 'bg-white border-slate-200/80'
-                                : ($isKontrol ? 'bg-amber-50/50 border-amber-200' : 'bg-rose-50/50 border-rose-200');
-                            $iconBox = $isKontrol ? 'bg-amber-100 text-amber-700' : 'bg-pink-100 text-brand-600';
+                            $style = match($notif->jenis) {
+                                \App\Models\Notifikasi::JENIS_JADWAL_KONTROL => [
+                                    'unreadBg' => 'bg-amber-50/50 border-amber-200',
+                                    'iconBox'  => 'bg-amber-100 text-amber-700',
+                                    'pill'     => 'bg-amber-100 text-amber-800',
+                                ],
+                                \App\Models\Notifikasi::JENIS_RISIKO_STUNTING => [
+                                    'unreadBg' => 'bg-rose-50/70 border-rose-300',
+                                    'iconBox'  => 'bg-rose-100 text-rose-700',
+                                    'pill'     => 'bg-rose-100 text-rose-800',
+                                ],
+                                \App\Models\Notifikasi::JENIS_EDUKASI_BARU => [
+                                    'unreadBg' => 'bg-purple-50/50 border-purple-200',
+                                    'iconBox'  => 'bg-purple-100 text-purple-700',
+                                    'pill'     => 'bg-purple-100 text-purple-800',
+                                ],
+                                default => [
+                                    'unreadBg' => 'bg-rose-50/50 border-rose-200',
+                                    'iconBox'  => 'bg-pink-100 text-brand-600',
+                                    'pill'     => 'bg-sky-50 text-sky-700',
+                                ],
+                            };
+                            $cardBg = $notif->is_read ? 'bg-white border-slate-200/80' : $style['unreadBg'];
                         @endphp
                         <div class="rounded-3xl p-5 border shadow-2xs transition flex flex-col sm:flex-row sm:items-start justify-between gap-4 {{ $cardBg }}">
                             <div class="flex items-start gap-3.5 flex-1">
-                                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 mt-0.5 {{ $iconBox }}">
-                                    @if($isKontrol)
+                                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 mt-0.5 {{ $style['iconBox'] }}">
+                                    @if($notif->jenis === \App\Models\Notifikasi::JENIS_JADWAL_KONTROL)
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                    @elseif($notif->jenis === \App\Models\Notifikasi::JENIS_RISIKO_STUNTING)
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                        </svg>
+                                    @elseif($notif->jenis === \App\Models\Notifikasi::JENIS_EDUKASI_BARU)
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                                         </svg>
                                     @else
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -180,9 +208,21 @@
                                             </span>
                                         @endif
 
-                                        <span class="px-2.5 py-0.5 rounded-full {{ $isKontrol ? 'bg-amber-100 text-amber-800' : 'bg-sky-50 text-sky-700' }} text-[10px] font-bold">
+                                        <span class="px-2.5 py-0.5 rounded-full {{ $style['pill'] }} text-[10px] font-bold">
                                             {{ $notif->jenis_label }}
                                         </span>
+
+                                        @if($notif->anak)
+                                            <span class="px-2.5 py-0.5 rounded-full bg-pink-50 text-brand-700 border border-pink-200/70 text-[10px] font-bold">
+                                                Anak: {{ $notif->anak->nama }}
+                                            </span>
+                                        @endif
+
+                                        @if($notif->edukasiGizi)
+                                            <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200/70 text-[10px] font-bold">
+                                                Topik: {{ $notif->edukasiGizi->title }}
+                                            </span>
+                                        @endif
 
                                         <span class="text-[11px] text-slate-400">
                                             {{ $notif->created_at ? $notif->created_at->diffForHumans() : '' }}

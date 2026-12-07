@@ -12,12 +12,16 @@ class Notifikasi extends Model
 
     public const JENIS_HASIL_PEMERIKSAAN = 'hasil_pemeriksaan';
     public const JENIS_JADWAL_KONTROL = 'jadwal_kontrol';
+    public const JENIS_RISIKO_STUNTING = 'risiko_stunting';
+    public const JENIS_EDUKASI_BARU = 'edukasi_baru';
 
     protected $table = 'notifikasis';
 
     protected $fillable = [
         'user_id',
         'pemeriksaan_kehamilan_id',
+        'anak_id',
+        'edukasi_gizi_id',
         'jenis',
         'judul',
         'pesan',
@@ -50,6 +54,22 @@ class Notifikasi extends Model
     public function pemeriksaanKehamilan(): BelongsTo
     {
         return $this->belongsTo(PemeriksaanKehamilan::class, 'pemeriksaan_kehamilan_id');
+    }
+
+    /**
+     * Relasi ke data anak terkait (PBI-041).
+     */
+    public function anak(): BelongsTo
+    {
+        return $this->belongsTo(Anak::class, 'anak_id');
+    }
+
+    /**
+     * Relasi ke artikel edukasi gizi terkait (PBI-041).
+     */
+    public function edukasiGizi(): BelongsTo
+    {
+        return $this->belongsTo(EdukasiGizi::class, 'edukasi_gizi_id');
     }
 
     /**
@@ -89,6 +109,8 @@ class Notifikasi extends Model
         return match ($this->jenis) {
             self::JENIS_JADWAL_KONTROL => 'Jadwal Kontrol',
             self::JENIS_HASIL_PEMERIKSAAN => 'Hasil Pemeriksaan',
+            self::JENIS_RISIKO_STUNTING => 'Risiko Stunting',
+            self::JENIS_EDUKASI_BARU => 'Edukasi Baru',
             default => 'Informasi Kesehatan',
         };
     }

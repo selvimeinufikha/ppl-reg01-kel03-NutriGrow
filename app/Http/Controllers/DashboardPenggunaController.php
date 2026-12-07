@@ -107,13 +107,15 @@ class DashboardPenggunaController extends Controller
             'detakJantung' => $pemeriksaanTerbaru && $pemeriksaanTerbaru->djj ? $pemeriksaanTerbaru->djj . ' bpm' : '142 bpm',
         ];
 
-        // PBI-040: Sinkronisasi & ambil notifikasi kesehatan milik pengguna
+        // PBI-040 & PBI-041: Sinkronisasi & ambil notifikasi kesehatan milik pengguna
         $notifikasiTerbaru = collect();
         $unreadNotifCount = 0;
         if ($user && Schema::hasTable('notifikasis')) {
             NotifikasiService::sinkronkanNotifikasiJadwalKontrolUntukUser((int) $user->id);
+            NotifikasiService::sinkronkanNotifikasiRisikoStuntingUntukUser((int) $user->id);
             $unreadNotifCount = Notifikasi::untukUser((int) $user->id)->belumDibaca()->count();
             $notifikasiTerbaru = Notifikasi::untukUser((int) $user->id)
+                ->with(['anak', 'edukasiGizi'])
                 ->orderBy('created_at', 'desc')
                 ->orderBy('id', 'desc')
                 ->take(4)

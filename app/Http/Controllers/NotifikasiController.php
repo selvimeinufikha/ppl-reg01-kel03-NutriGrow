@@ -34,14 +34,16 @@ class NotifikasiController extends Controller
         $totalCount = 0;
 
         if ($user && Schema::hasTable('notifikasis')) {
-            // Evaluasi otomatis jadwal kontrol yang mendekat (H-3 s/d Hari H)
+            // Evaluasi otomatis jadwal kontrol mendekat (PBI-040) dan risiko stunting terbaru (PBI-041)
             NotifikasiService::sinkronkanNotifikasiJadwalKontrolUntukUser((int) $user->id);
+            NotifikasiService::sinkronkanNotifikasiRisikoStuntingUntukUser((int) $user->id);
 
             $baseQuery = Notifikasi::untukUser((int) $user->id);
             $totalCount = (clone $baseQuery)->count();
             $unreadCount = (clone $baseQuery)->belumDibaca()->count();
 
             $listQuery = (clone $baseQuery)
+                ->with(['anak', 'edukasiGizi'])
                 ->orderBy('created_at', 'desc')
                 ->orderBy('id', 'desc');
 
@@ -51,7 +53,12 @@ class NotifikasiController extends Controller
                 $listQuery->where('is_read', true);
             }
 
-            if (in_array($jenisFilter, [Notifikasi::JENIS_HASIL_PEMERIKSAAN, Notifikasi::JENIS_JADWAL_KONTROL], true)) {
+            if (in_array($jenisFilter, [
+                Notifikasi::JENIS_HASIL_PEMERIKSAAN,
+                Notifikasi::JENIS_JADWAL_KONTROL,
+                Notifikasi::JENIS_RISIKO_STUNTING,
+                Notifikasi::JENIS_EDUKASI_BARU,
+            ], true)) {
                 $listQuery->where('jenis', $jenisFilter);
             }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EdukasiGizi;
 use App\Models\User;
+use App\Services\NotifikasiService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -203,7 +204,7 @@ class AdminEdukasiGiziController extends Controller
 
         $isPublished = $validated['status'] === 'terbit';
 
-        EdukasiGizi::create([
+        $artikel = EdukasiGizi::create([
             'title' => $validated['title'],
             'full_title' => $validated['title'],
             'phase' => $validated['phase'],
@@ -216,6 +217,11 @@ class AdminEdukasiGiziController extends Controller
             'published_at' => $isPublished ? Carbon::now() : null,
             'created_by' => Auth::id(),
         ]);
+
+        // PBI-041: Kirim notifikasi artikel edukasi baru jika langsung diterbitkan
+        if ($isPublished) {
+            NotifikasiService::kirimNotifikasiEdukasiBaru($artikel);
+        }
 
         return redirect()->route('admin.edukasi.index')->with('success', 'Artikel edukasi gizi baru berhasil ditambahkan.');
     }
@@ -258,6 +264,7 @@ class AdminEdukasiGiziController extends Controller
             $imagePath = 'images/uploads/' . $filename;
         }
 
+        $wasDraft = $artikel->status !== 'terbit';
         $isPublished = $validated['status'] === 'terbit';
 
         $artikel->update([
@@ -271,6 +278,11 @@ class AdminEdukasiGiziController extends Controller
             'image' => $imagePath,
             'published_at' => ($isPublished && !$artikel->published_at) ? Carbon::now() : $artikel->published_at,
         ]);
+
+        // PBI-041: Kirim notifikasi jika artikel berpindah status menjadi terbit
+        if ($wasDraft && $isPublished) {
+            NotifikasiService::kirimNotifikasiEdukasiBaru($artikel);
+        }
 
         return redirect()->route('admin.edukasi.index')->with('success', 'Artikel edukasi gizi berhasil diperbarui.');
     }
@@ -316,13 +328,17 @@ class AdminEdukasiGiziController extends Controller
 
         if ($artikel->status === 'terbit') {
             $artikel->status = 'draft';
+            $artikel->save();
         } else {
             $artikel->status = 'terbit';
             if (!$artikel->published_at) {
                 $artikel->published_at = Carbon::now();
             }
+            $artikel->save();
+
+            // PBI-041: Kirim notifikasi saat artikel diterbitkan
+            NotifikasiService::kirimNotifikasiEdukasiBaru($artikel);
         }
-        $artikel->save();
 
         $msg = $artikel->status === 'terbit'
             ? 'Artikel berhasil diterbitkan dan kini tampil di aplikasi pengguna.'
