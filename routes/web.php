@@ -23,6 +23,7 @@ use App\Services\StatusGiziCalculator;
 use App\Models\Anak;
 use App\Http\Controllers\InformasiNutrisiController;
 use App\Http\Controllers\AdminDataPenggunaController;
+use App\Http\Controllers\NotifikasiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -145,6 +146,11 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');
     Route::get('/riwayat-tumbuh-kembang', [TumbuhKembangAnakController::class, 'index'])->name('riwayat-tumbuh-kembang');
     Route::get('/dashboard-pengguna/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('dashboard.tumbuh-kembang');
+
+    // Pengelolaan Notifikasi Ibu Hamil & Keluarga (PBI-040 / F-14)
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/{id}/baca', [NotifikasiController::class, 'tandaiDibaca'])->whereNumber('id')->name('notifikasi.baca');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'tandaiSemuaDibaca'])->name('notifikasi.baca-semua');
 });
 
 // =========================================================================

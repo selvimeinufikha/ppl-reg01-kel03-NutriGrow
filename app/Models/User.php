@@ -90,6 +90,27 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi ke seluruh notifikasi milik akun pengguna (PBI-040).
+     */
+    public function notifikasis(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'user_id')
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc');
+    }
+
+    /**
+     * Relasi ke notifikasi yang belum dibaca milik akun pengguna.
+     */
+    public function notifikasisBelumDibaca(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'user_id')
+            ->where('is_read', false)
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc');
+    }
+
+    /**
      * Hitung usia ibu dalam tahun.
      */
     public function getUsiaTahunAttribute(): ?int
