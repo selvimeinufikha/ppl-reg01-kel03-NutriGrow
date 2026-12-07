@@ -762,7 +762,7 @@
                                         @if(!$notif->is_read)
                                             <span class="px-2 py-0.5 rounded-md bg-rose-100/80 text-brand-700 font-bold">Belum Dibaca</span>
                                         @else
-                                            <span class="px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-600 font-bold">Dibaca</span>
+                                            <span class="px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-600 font-bold">Sudah Dibaca</span>
                                         @endif
                                         <span class="px-2 py-0.5 rounded-md {{ $style['pill'] }} font-semibold">
                                             {{ $notif->jenis_label }}
@@ -775,13 +775,11 @@
                                     </div>
                                     <span class="text-slate-400">{{ $notif->created_at ? $notif->created_at->diffForHumans() : '' }}</span>
                                 </div>
-                                <h4 class="font-bold text-xs sm:text-sm text-slate-900">{{ $notif->judul }}</h4>
+                                <a href="{{ route('notifikasi.show', $notif->id) }}" class="block font-bold text-xs sm:text-sm text-slate-900 hover:text-brand-600 transition">{{ $notif->judul }}</a>
                                 <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">{{ $notif->pesan }}</p>
-                                @if($notif->tautan)
-                                    <a href="{{ $notif->tautan }}" class="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700 mt-2">
-                                        <span>Lihat Detail</span> &rarr;
-                                    </a>
-                                @endif
+                                <a href="{{ route('notifikasi.show', $notif->id) }}" class="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700 mt-2">
+                                    <span>Buka Notifikasi</span> &rarr;
+                                </a>
                             </div>
                         </div>
                     @empty

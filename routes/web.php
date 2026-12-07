@@ -147,9 +147,12 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/riwayat-tumbuh-kembang', [TumbuhKembangAnakController::class, 'index'])->name('riwayat-tumbuh-kembang');
     Route::get('/dashboard-pengguna/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('dashboard.tumbuh-kembang');
 
-    // Pengelolaan Notifikasi Ibu Hamil & Keluarga (PBI-040 / F-14)
+    // Pengelolaan Notifikasi Ibu Hamil & Keluarga (PBI-040, PBI-041, PBI-042 / F-14)
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/{id}', [NotifikasiController::class, 'show'])->whereNumber('id')->name('notifikasi.show');
     Route::post('/notifikasi/{id}/baca', [NotifikasiController::class, 'tandaiDibaca'])->whereNumber('id')->name('notifikasi.baca');
+    Route::post('/notifikasi/{id}/belum-dibaca', [NotifikasiController::class, 'tandaiBelumDibaca'])->whereNumber('id')->name('notifikasi.belum-dibaca');
+    Route::post('/notifikasi/{id}/toggle-status', [NotifikasiController::class, 'toggleStatus'])->whereNumber('id')->name('notifikasi.toggle');
     Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'tandaiSemuaDibaca'])->name('notifikasi.baca-semua');
 });
 

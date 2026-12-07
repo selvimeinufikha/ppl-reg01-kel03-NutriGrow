@@ -102,6 +102,19 @@ class Notifikasi extends Model
     }
 
     /**
+     * Tandai notifikasi ini sebagai belum dibaca.
+     */
+    public function tandaiBelumDibaca(): void
+    {
+        if ($this->is_read || $this->read_at !== null) {
+            $this->update([
+                'is_read' => false,
+                'read_at' => null,
+            ]);
+        }
+    }
+
+    /**
      * Label kategori notifikasi yang ramah dibaca pengguna.
      */
     public function getJenisLabelAttribute(): string
