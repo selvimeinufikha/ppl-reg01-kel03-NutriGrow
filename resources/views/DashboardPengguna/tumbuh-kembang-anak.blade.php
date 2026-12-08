@@ -179,6 +179,12 @@
                     </div>
 
                     <!-- Dropdown: Pilih Anak yang Dipantau -->
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        @if(Route::has('rekomendasi-mpasi.index'))
+                            <a href="{{ route('rekomendasi-mpasi.index', ['anak_id' => $selectedAnak['id']]) }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#b8235a] hover:bg-[#9f1239] text-white text-xs font-bold shadow-xs transition">
+                                <span>🥣 Rekomendasi MPASI</span>
+                            </a>
+                        @endif
                     <div class="relative shrink-0">
                         @if($selectedAnak)
                             <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-pink-300 transition cursor-pointer" onclick="toggleChildDropdown()">
@@ -223,6 +229,7 @@
                                 <span>+ Tambah Data Anak</span>
                             </a>
                         @endif
+                    </div>
                     </div>
                 </div>
             </div>

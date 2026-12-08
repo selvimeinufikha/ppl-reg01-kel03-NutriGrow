@@ -134,6 +134,15 @@
                 </div>
             @endif
 
+            @if (session('error') || session('login_error'))
+                <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-center gap-3 shadow-2xs">
+                    <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <span class="text-xs sm:text-sm font-semibold text-rose-800">{{ session('error') ?: session('login_error') }}</span>
+                </div>
+            @endif
+
             @if (isset($errors) && $errors->any())
                 <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 shadow-2xs">
                     <div class="flex items-start gap-3">
@@ -682,6 +691,17 @@
                 @csrf
                 <input type="hidden" name="_form_type" value="ibu">
 
+                @if ($errors->any() && old('_form_type') === 'ibu')
+                    <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-700">
+                        <p class="font-bold text-rose-800 mb-1">Gagal menyimpan data ibu:</p>
+                        <ul class="list-disc list-inside space-y-0.5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
                         <label for="ibu_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -696,6 +716,7 @@
                             Tanggal Lahir
                         </label>
                         <input type="date" id="ibu_tanggal_lahir" name="tanggal_lahir"
+                            max="{{ date('Y-m-d', strtotime('-1 day')) }}"
                             value="{{ old('_form_type') === 'ibu' ? old('tanggal_lahir') : ($user?->tanggal_lahir ? \Carbon\Carbon::parse($user->tanggal_lahir)->format('Y-m-d') : '') }}"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-brand-500">
                     </div>
@@ -721,7 +742,7 @@
                         <label for="ibu_no_telepon" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             No. Telepon / WhatsApp
                         </label>
-                        <input type="text" id="ibu_no_telepon" name="no_telepon"
+                        <input type="text" id="ibu_no_telepon" name="no_telepon" maxlength="20"
                             value="{{ old('_form_type') === 'ibu' ? old('no_telepon') : ($ibuKontak ?? '') }}"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-brand-500">
                     </div>
@@ -786,6 +807,17 @@
                     @csrf
                     <input type="hidden" name="_form_type" value="pasangan">
 
+                    @if ($errors->any() && old('_form_type') === 'pasangan')
+                        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-700">
+                            <p class="font-bold text-rose-800 mb-1">Gagal menyimpan data pasangan:</p>
+                            <ul class="list-disc list-inside space-y-0.5">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <label for="pasangan_nama" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -800,8 +832,23 @@
                                 Tanggal Lahir <span class="text-rose-500">*</span>
                             </label>
                             <input type="date" id="pasangan_tanggal_lahir" name="tanggal_lahir"
+                                max="{{ date('Y-m-d', strtotime('-1 day')) }}"
                                 value="{{ old('_form_type') === 'pasangan' ? old('tanggal_lahir') : '' }}" required
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-brand-500">
+                        </div>
+
+                        <div>
+                            <label for="pasangan_status" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Status Pasangan
+                            </label>
+                            @php $oldStatusPasangan = old('_form_type') === 'pasangan' ? old('status_pasangan', 'suami') : 'suami'; @endphp
+                            <select id="pasangan_status" name="status_pasangan"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-brand-500">
+                                <option value="suami" {{ $oldStatusPasangan === 'suami' ? 'selected' : '' }}>Suami</option>
+                                <option value="calon_suami" {{ $oldStatusPasangan === 'calon_suami' ? 'selected' : '' }}>Calon Suami</option>
+                                <option value="istri" {{ $oldStatusPasangan === 'istri' ? 'selected' : '' }}>Istri</option>
+                                <option value="calon_istri" {{ $oldStatusPasangan === 'calon_istri' ? 'selected' : '' }}>Calon Istri</option>
+                            </select>
                         </div>
 
                         <div>
@@ -825,12 +872,12 @@
                             <label for="pasangan_no_telepon" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 No. Telepon / WhatsApp
                             </label>
-                            <input type="text" id="pasangan_no_telepon" name="no_telepon"
+                            <input type="text" id="pasangan_no_telepon" name="no_telepon" maxlength="20"
                                 value="{{ old('_form_type') === 'pasangan' ? old('no_telepon') : '' }}"
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-brand-500">
                         </div>
 
-                        <div class="sm:col-span-2">
+                        <div>
                             <label for="pasangan_nik" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 NIK
                             </label>
@@ -936,6 +983,17 @@
                     <input type="hidden" name="_form_type" value="edit_pasangan">
                     <input type="hidden" id="edit_pasangan_action" name="_edit_action" value="{{ old('_form_type') === 'edit_pasangan' ? old('_edit_action') : '' }}">
 
+                    @if ($errors->any() && old('_form_type') === 'edit_pasangan')
+                        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-700">
+                            <p class="font-bold text-rose-800 mb-1">Gagal memperbarui data pasangan:</p>
+                            <ul class="list-disc list-inside space-y-0.5">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <label for="edit_pasangan_nama" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -951,6 +1009,7 @@
                                 Tanggal Lahir <span class="text-rose-500">*</span>
                             </label>
                             <input type="date" id="edit_pasangan_tanggal_lahir" name="tanggal_lahir"
+                                max="{{ date('Y-m-d', strtotime('-1 day')) }}"
                                 value="{{ old('_form_type') === 'edit_pasangan' ? old('tanggal_lahir') : '' }}" required
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-brand-500">
                         </div>
@@ -976,7 +1035,7 @@
                             <label for="edit_pasangan_no_telepon" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 No. Telepon / WhatsApp
                             </label>
-                            <input type="text" id="edit_pasangan_no_telepon" name="no_telepon"
+                            <input type="text" id="edit_pasangan_no_telepon" name="no_telepon" maxlength="20"
                                 value="{{ old('_form_type') === 'edit_pasangan' ? old('no_telepon') : '' }}"
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-brand-500">
                         </div>

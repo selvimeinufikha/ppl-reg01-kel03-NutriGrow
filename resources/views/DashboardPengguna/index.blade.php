@@ -514,9 +514,16 @@
                             </p>
                         </div>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200 shrink-0 self-start sm:self-auto">
-                        Total {{ $riwayatPemeriksaan->count() }} Kunjungan Tercatat
-                    </span>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+                        @if(Route::has('rekomendasi-makanan.index'))
+                            <a href="{{ route('rekomendasi-makanan.index') }}" class="px-3.5 py-1.5 rounded-full bg-[#b8235a] hover:bg-[#9f1239] text-white text-xs font-bold shadow-2xs transition">
+                                🥗 Anjuran Makanan ANC
+                            </a>
+                        @endif
+                        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">
+                            Total {{ $riwayatPemeriksaan->count() }} Kunjungan Tercatat
+                        </span>
+                    </div>
                 </div>
 
                 @if($riwayatPemeriksaan->isNotEmpty())

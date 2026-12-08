@@ -25,6 +25,9 @@ use App\Http\Controllers\AnakController;
 use App\Services\StatusGiziCalculator;
 use App\Models\Anak;
 use App\Http\Controllers\InformasiNutrisiController;
+use App\Http\Controllers\RekomendasiGiziController;
+use App\Http\Controllers\RekomendasiMakananController;
+use App\Http\Controllers\RekomendasiMpasiController;
 use App\Http\Controllers\AdminDataPenggunaController;
 
 /*
@@ -402,8 +405,15 @@ Route::get('/data-edukasi-gizi', function () {
     return redirect()->route('admin.edukasi.index');
 });
 
-// Rute Informasi Nutrisi & Rekomendasi Gizi (PBI-025, PBI-026, PBI-027)
+// Rute Informasi Nutrisi & Rekomendasi Gizi (PBI-025, PBI-026, PBI-027, PBI-043, PBI-044, PBI-045)
 Route::resource('informasi-nutrisi', InformasiNutrisiController::class);
-Route::get('/rekomendasi-nutrisi', [InformasiNutrisiController::class, 'index'])->name('rekomendasi-nutrisi.index');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/rekomendasi-nutrisi', [RekomendasiGiziController::class, 'index'])->name('rekomendasi-nutrisi.index');
+    Route::get('/rekomendasi-gizi', [RekomendasiGiziController::class, 'index'])->name('rekomendasi-gizi.index');
+    Route::get('/rekomendasi-makanan-pemeriksaan', [RekomendasiMakananController::class, 'index'])->name('rekomendasi-makanan.index');
+    Route::get('/rekomendasi-pemeriksaan', [RekomendasiMakananController::class, 'index'])->name('rekomendasi-pemeriksaan.index');
+    Route::get('/rekomendasi-mpasi', [RekomendasiMpasiController::class, 'index'])->name('rekomendasi-mpasi.index');
+    Route::get('/rekomendasi-gizi-anak', [RekomendasiMpasiController::class, 'index'])->name('rekomendasi-gizi-anak.index');
+});
 Route::get('/admin/informasi-nutrisi/create', [InformasiNutrisiController::class, 'create'])->name('admin.informasi-nutrisi.create');
 Route::post('/admin/informasi-nutrisi', [InformasiNutrisiController::class, 'store'])->name('admin.informasi-nutrisi.store');
