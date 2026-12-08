@@ -180,6 +180,14 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/riwayat-tumbuh-kembang', [TumbuhKembangAnakController::class, 'index'])->name('riwayat-tumbuh-kembang');
     Route::get('/riwayat-tumbuh-kembang/{id}', [TumbuhKembangAnakController::class, 'show'])->whereNumber('id')->name('riwayat-tumbuh-kembang.show');
     Route::get('/dashboard-pengguna/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('dashboard.tumbuh-kembang');
+
+    // Edukasi Gizi Pengguna (PBI-049 / F-17 & PBI-051)
+    Route::get('/edukasi-gizi', [\App\Http\Controllers\UserEdukasiGiziController::class, 'index'])->name('edukasi-gizi.index');
+    Route::get('/edukasi-gizi/{id}', [\App\Http\Controllers\UserEdukasiGiziController::class, 'show'])->name('edukasi-gizi.show');
+
+    // Layanan Kesehatan Pengguna (PBI-052 & PBI-053 / F-18)
+    Route::get('/layanan-kesehatan', [\App\Http\Controllers\UserLayananKesehatanController::class, 'index'])->name('layanan-kesehatan.index');
+    Route::get('/layanan-kesehatan/{id}', [\App\Http\Controllers\UserLayananKesehatanController::class, 'show'])->name('layanan-kesehatan.show');
 });
 
 // =========================================================================
