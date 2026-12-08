@@ -94,16 +94,18 @@
             <!-- Right Profile & Notification Controls -->
             <div class="flex items-center gap-3">
                 <!-- Notification Bell -->
-                <div class="relative">
-                    <button type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-600 flex items-center justify-center transition">
+                <a href="{{ route('reminder-pemeriksaan.index') }}" class="relative" title="Reminder Pemeriksaan Kehamilan">
+                    <span class="w-9 h-9 rounded-full bg-slate-100 hover:bg-pink-50 text-slate-600 hover:text-brand-600 flex items-center justify-center transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
-                    </button>
-                    <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
-                        3
                     </span>
-                </div>
+                    @if (($unreadReminderCount ?? 0) > 0)
+                        <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
+                            {{ $unreadReminderCount }}
+                        </span>
+                    @endif
+                </a>
 
                 <!-- Profile Avatar -->
                 <!-- Profile Avatar -->
@@ -404,9 +406,9 @@
 
                         <!-- Action Button & Nomor Antrean -->
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                            <button type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition cursor-pointer">
-                                <span>Lihat Detail Jadwal &amp; Rujukan</span>
-                            </button>
+                            <a href="{{ route('reminder-pemeriksaan.index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition cursor-pointer">
+                                <span>Lihat Detail Jadwal &amp; Reminder</span>
+                            </a>
                             <span class="text-xs font-bold text-slate-600">
                                 Nomor Antrean: <span class="text-brand-600 font-extrabold text-sm">{{ $jadwalTerdekat['nomorAntrean'] }}</span>
                             </span>
@@ -697,14 +699,74 @@
                             </h3>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full bg-brand-600 text-white font-bold text-[10px]">
-                                3 Baru
-                            </span>
-                            <a href="#semua-notif" class="text-xs font-bold text-brand-600 hover:text-brand-700 transition">
-                                Lihat Semua Notifikasi
+                            @if (($unreadReminderCount ?? 0) > 0)
+                                <span class="px-2.5 py-0.5 rounded-full bg-brand-600 text-white font-bold text-[10px]">
+                                    {{ $unreadReminderCount }} Pengingat Baru
+                                </span>
+                            @endif
+                            <a href="{{ route('reminder-pemeriksaan.index') }}" class="text-xs font-bold text-brand-600 hover:text-brand-700 transition">
+                                Buka Halaman Reminder
                             </a>
                         </div>
                     </div>
+
+                    @if (isset($pengingatAktifDashboard) && $pengingatAktifDashboard->isNotEmpty())
+                        @foreach ($pengingatAktifDashboard as $pengingat)
+                            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 flex items-start gap-3.5">
+                                <div class="w-8 h-8 rounded-xl bg-pink-100 text-brand-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between text-[11px] mb-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white font-bold">
+                                            {{ $pengingat->labelWaktuTersisa() }}
+                                        </span>
+                                        <span class="text-slate-500 font-semibold">
+                                            {{ $pengingat->tgl_kontrol->translatedFormat('j M Y') }}
+                                        </span>
+                                    </div>
+                                    <h4 class="font-bold text-xs sm:text-sm text-slate-900">{{ $pengingat->judul }}</h4>
+                                    <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                                        {{ $pengingat->pesan }}
+                                    </p>
+                                    <a href="{{ route('reminder-pemeriksaan.index') }}" class="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700 mt-2">
+                                        <span>Kelola Pengingat Kontrol</span> &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                            @endforeach
+                    @endif
+
+                    @if (isset($pengingatAnakAktifDashboard) && $pengingatAnakAktifDashboard->isNotEmpty())
+                        @foreach ($pengingatAnakAktifDashboard as $pengingatAnak)
+                            <div class="p-4 rounded-2xl bg-pink-50/70 border border-pink-200/80 flex items-start gap-3.5">
+                                <div class="w-8 h-8 rounded-xl bg-rose-100 text-brand-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between text-[11px] mb-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white font-bold">
+                                            {{ $pengingatAnak->labelWaktuTersisa() }}
+                                        </span>
+                                        <span class="text-slate-500 font-semibold">
+                                            {{ $pengingatAnak->tgl_kontrol->translatedFormat('j M Y') }} &bull; {{ $pengingatAnak->waktu_kontrol }} WIB
+                                        </span>
+                                    </div>
+                                    <h4 class="font-bold text-xs sm:text-sm text-slate-900">{{ $pengingatAnak->judul }}</h4>
+                                    <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                                        {{ $pengingatAnak->pesan }}
+                                    </p>
+                                    <a href="{{ route('reminder-pemeriksaan.index', ['kategori' => 'anak']) }}" class="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700 mt-2">
+                                        <span>Lihat Reminder Pemeriksaan</span> &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
 
                     <!-- Notif 1: Hasil Pemeriksaan ANC Tersedia -->
                     <div class="p-4 rounded-2xl bg-rose-50/50 border border-rose-100 flex items-start gap-3.5">

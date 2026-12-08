@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kehamilan;
 use App\Models\PemeriksaanKehamilan;
 use App\Models\User;
+use App\Services\PengingatPemeriksaanService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -404,21 +405,45 @@ class AdminPemeriksaanKehamilanController extends Controller
     }
 
     /**
+     * Pastikan hanya tenaga kesehatan berwenang (bukan pengguna biasa / superadmin) yang dapat mengubah data pemeriksaan.
+     */
+    private function authorizeNakesMutation(Request $request, string $aksiLabel = 'Mengubah'): RedirectResponse|JsonResponse|null
+    {
+        $user = Auth::user();
+        if (!$user) {
+            if ($request->wantsJson() || $request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Autentikasi diperlukan.'], 401);
+            }
+            return redirect()->route('admin.login');
+        }
+
+        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
+            $msg = "Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis pemeriksaan kehamilan. {$aksiLabel} data klinis merupakan wewenang Tenaga Kesehatan.";
+            if ($request->wantsJson() || $request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis kehamilan.'], 403);
+            }
+            return redirect()->route('admin.pemeriksaan.index')->withErrors(['error' => $msg]);
+        }
+
+        if ($user->role === 'user' || !in_array($user->role, ['nakes', 'bidan', 'dokter', 'petugas', 'admin', 'ahli_gizi'], true)) {
+            $msg = 'Akses ditolak. Hanya tenaga kesehatan yang berwenang mengubah data pemeriksaan kehamilan.';
+            if ($request->wantsJson() || $request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+            abort(403, $msg);
+        }
+
+        return null;
+    }
+
+    /**
      * Simpan Formulir Pemeriksaan Kehamilan Baru (Backend Validation & Decision Support).
      * URL: POST /admin/pemeriksaan-kehamilan
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis kehamilan.',
-                ], 403);
-            }
-            return redirect()->route('admin.pemeriksaan.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis pemeriksaan kehamilan. Pencatatan klinis merupakan wewenang Tenaga Kesehatan.',
-            ]);
+        if ($denied = $this->authorizeNakesMutation($request, 'Pencatatan')) {
+            return $denied;
         }
 
         // 1. Validasi Input Hasil Pemeriksaan (Menolak nilai kosong atau tidak wajar)
@@ -557,6 +582,11 @@ class AdminPemeriksaanKehamilanController extends Controller
             'tgl_kontrol_berikutnya' => $validated['tgl_kontrol_berikutnya'] ?? null,
         ]);
 
+        // Sinkronkan & picu pengingat kontrol kehamilan bila sudah memasuki masa H-3
+        $pengingatService = app(PengingatPemeriksaanService::class);
+        $pengingatService->sinkronisasiUntukPemeriksaan($pemeriksaan);
+        $pengingatService->kirimPengingatJatuhTempo(null, $pemeriksaan->user_id);
+
         $pesanSukses = "Rekam pemeriksaan kehamilan untuk {$kehamilan->ibu->name} berhasil disimpan!";
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -598,8 +628,12 @@ class AdminPemeriksaanKehamilanController extends Controller
      * Ambil Data Pemeriksaan untuk Formulir Edit (JSON API).
      * URL: GET /admin/pemeriksaan-kehamilan/{id}/edit
      */
-    public function edit(int $id): JsonResponse
+    public function edit(int $id): JsonResponse|RedirectResponse
     {
+        if ($denied = $this->authorizeNakesMutation(request(), 'Pengubahan')) {
+            return $denied;
+        }
+
         $pemeriksaan = PemeriksaanKehamilan::with(['ibu', 'kehamilan', 'nakes'])->findOrFail($id);
 
         if (!$pemeriksaan->canBeModifiedBy(Auth::user())) {
@@ -622,16 +656,8 @@ class AdminPemeriksaanKehamilanController extends Controller
      */
     public function update(Request $request, int $id): RedirectResponse|JsonResponse
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis kehamilan.',
-                ], 403);
-            }
-            return redirect()->route('admin.pemeriksaan.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis pemeriksaan kehamilan. Pengubahan data klinis merupakan wewenang Tenaga Kesehatan.',
-            ]);
+        if ($denied = $this->authorizeNakesMutation($request, 'Pengubahan')) {
+            return $denied;
         }
 
         $pemeriksaan = PemeriksaanKehamilan::with(['ibu', 'kehamilan', 'nakes'])->findOrFail($id);
@@ -772,6 +798,11 @@ class AdminPemeriksaanKehamilanController extends Controller
             'tgl_kontrol_berikutnya' => $validated['tgl_kontrol_berikutnya'],
         ]);
 
+        // Sinkronkan ulang pengingat jadwal kontrol kehamilan saat rekam pemeriksaan diperbarui
+        $pengingatService = app(PengingatPemeriksaanService::class);
+        $pengingatService->sinkronisasiUntukPemeriksaan($pemeriksaan);
+        $pengingatService->kirimPengingatJatuhTempo(null, $pemeriksaan->user_id);
+
         $namaIbu = $pemeriksaan->ibu ? $pemeriksaan->ibu->name : 'Pasien';
         $pesanSukses = "Perubahan rekam pemeriksaan kehamilan untuk {$namaIbu} berhasil disimpan!";
 
@@ -798,16 +829,8 @@ class AdminPemeriksaanKehamilanController extends Controller
      */
     public function destroy(Request $request, int $id): RedirectResponse|JsonResponse
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis kehamilan.',
-                ], 403);
-            }
-            return redirect()->route('admin.pemeriksaan.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk rekam medis pemeriksaan kehamilan. Penghapusan data klinis merupakan wewenang Tenaga Kesehatan.',
-            ]);
+        if ($denied = $this->authorizeNakesMutation($request, 'Penghapusan')) {
+            return $denied;
         }
 
         $pemeriksaan = PemeriksaanKehamilan::with(['ibu', 'nakes'])->findOrFail($id);

@@ -15,6 +15,8 @@ use App\Http\Controllers\AdminPemeriksaanKehamilanController;
 use App\Http\Controllers\DashboardPenggunaController;
 use App\Http\Controllers\PasanganController;
 use App\Http\Controllers\KehamilanController;
+use App\Http\Controllers\PemeriksaanKehamilanController;
+use App\Http\Controllers\ReminderPemeriksaanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminPengukuranAnakController;
 use App\Http\Controllers\TumbuhKembangAnakController;
@@ -140,6 +142,37 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         Route::put('/{id}', [PasanganController::class, 'update'])->name('update');
         Route::delete('/{id}', [PasanganController::class, 'destroy'])->name('destroy');
     });
+
+    // Rekam Medis: Riwayat Pemeriksaan Kehamilan (Mode Pengguna: Akses Baca Saja)
+    Route::get('/pemeriksaan-kehamilan', [PemeriksaanKehamilanController::class, 'index'])->name('pemeriksaan-kehamilan.index');
+    Route::get('/riwayat-pemeriksaan-kehamilan', [PemeriksaanKehamilanController::class, 'index'])->name('riwayat-pemeriksaan-kehamilan');
+    Route::get('/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'show'])
+        ->whereNumber('id')
+        ->name('pemeriksaan-kehamilan.show');
+
+    // Batasi akses perubahan riwayat pemeriksaan untuk pengguna (hanya tenaga kesehatan berwenang)
+    Route::get('/pemeriksaan-kehamilan/create', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-create');
+    Route::get('/pemeriksaan-kehamilan/{id}/edit', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-edit');
+    Route::post('/pemeriksaan-kehamilan', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-store');
+    Route::match(['PUT', 'PATCH'], '/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-update');
+    Route::delete('/pemeriksaan-kehamilan/{id}', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-destroy');
+    Route::post('/pemeriksaan-kehamilan/{id}/delete', [PemeriksaanKehamilanController::class, 'denyModification'])->name('pemeriksaan-kehamilan.deny-delete-post');
+
+    // Reminder Pemeriksaan (Kehamilan + Penimbangan & Imunisasi Anak)
+    Route::get('/reminder-pemeriksaan', [ReminderPemeriksaanController::class, 'index'])->name('reminder-pemeriksaan.index');
+    Route::get('/reminder-pemeriksaan/jadwal/{jenis}/{id}', [ReminderPemeriksaanController::class, 'show'])
+        ->whereIn('jenis', ['kehamilan', 'anak'])
+        ->whereNumber('id')
+        ->name('reminder-pemeriksaan.jadwal.show');
+    Route::post('/reminder-pemeriksaan/{id}/baca', [ReminderPemeriksaanController::class, 'markAsRead'])->whereNumber('id')->name('reminder-pemeriksaan.baca');
+    Route::post('/reminder-pemeriksaan/{id}/selesai', [ReminderPemeriksaanController::class, 'markAsDone'])->whereNumber('id')->name('reminder-pemeriksaan.selesai');
+    Route::post('/reminder-pemeriksaan/anak/{id}/baca', [ReminderPemeriksaanController::class, 'markAnakAsRead'])->whereNumber('id')->name('reminder-pemeriksaan.anak.baca');
+    Route::post('/reminder-pemeriksaan/anak/{id}/selesai', [ReminderPemeriksaanController::class, 'markAnakAsDone'])->whereNumber('id')->name('reminder-pemeriksaan.anak.selesai');
+
+    // Alias kompatibilitas pengingat anak -> tergabung di Reminder Pemeriksaan
+    Route::get('/reminder-anak', fn () => redirect()->route('reminder-pemeriksaan.index', ['kategori' => 'anak']))->name('reminder-anak.index');
+    Route::post('/reminder-anak/{id}/baca', [ReminderPemeriksaanController::class, 'markAnakAsRead'])->whereNumber('id')->name('reminder-anak.baca');
+    Route::post('/reminder-anak/{id}/selesai', [ReminderPemeriksaanController::class, 'markAnakAsDone'])->whereNumber('id')->name('reminder-anak.selesai');
 
     // Rekam Medis: Riwayat Tumbuh Kembang Anak (PBI-016 / F-06)
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');
@@ -316,9 +349,6 @@ Route::get('/admin/lupa-password', function () {
 Route::get('/dashboard-admin', function () {
     return redirect()->route('admin.dashboard');
 })->name('dashboard.admin');
-Route::get('/pemeriksaan-kehamilan', function () {
-    return redirect()->route('admin.pemeriksaan.index');
-});
 
 // Rute Data Kehamilan (PBI-004, PBI-005, PBI-006: Pencatatan, Usia Kehamilan, Trimester, Perbarui & Hapus)
 Route::prefix('data-kehamilan')->name('kehamilan.')->group(function () {

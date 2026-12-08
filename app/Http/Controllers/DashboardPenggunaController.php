@@ -3,7 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kehamilan;
+use App\Models\PengingatAnak;
+use App\Models\PengingatPemeriksaan;
 use App\Models\User;
+use App\Services\PengingatAnakService;
+use App\Services\PengingatPemeriksaanService;
 use App\Services\PregnancyCalculatorService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -44,6 +48,37 @@ class DashboardPenggunaController extends Controller
         // PBI-015: Sinkronisasi Riwayat Pemeriksaan Terkini dari Database
         $pemeriksaanTerbaru = $kehamilanAktif && method_exists($kehamilanAktif, 'pemeriksaans') ? $kehamilanAktif->pemeriksaans()->first() : ($user && method_exists($user, 'pemeriksaanKehamilans') ? $user->pemeriksaanKehamilans()->first() : null);
         $riwayatPemeriksaan = $kehamilanAktif && method_exists($kehamilanAktif, 'pemeriksaans') ? $kehamilanAktif->pemeriksaans()->take(6)->get() : ($user && method_exists($user, 'pemeriksaanKehamilans') ? $user->pemeriksaanKehamilans()->take(6)->get() : collect());
+
+        // Sinkronkan & ambil pengingat kontrol kehamilan aktif (H-3 s.d. Hari H) untuk pengguna
+        $pengingatAktifDashboard = collect();
+        $pengingatAnakAktifDashboard = collect();
+        $unreadReminderCount = 0;
+        if ($user) {
+            $now = Carbon::now();
+            $today = $now->copy()->startOfDay();
+            $todayDate = $today->format('Y-m-d');
+            app(PengingatPemeriksaanService::class)->sinkronisasiDanKirim($today, $user->id);
+            app(PengingatAnakService::class)->sinkronisasiDanKirim($now, $user->id);
+
+            $pengingatAktifDashboard = PengingatPemeriksaan::with(['pemeriksaan.nakes'])
+                ->where('user_id', $user->id)
+                ->whereIn('status_pengiriman', ['terkirim', 'dibaca'])
+                ->whereDate('tgl_mulai_pengingat', '<=', $todayDate)
+                ->whereDate('tgl_kontrol', '>=', $todayDate)
+                ->orderBy('tgl_kontrol', 'asc')
+                ->get();
+
+            $pengingatAnakAktifDashboard = PengingatAnak::with(['anak'])
+                ->where('user_id', $user->id)
+                ->whereIn('status_pengiriman', ['terkirim', 'dibaca'])
+                ->where('scheduled_notify_at', '<=', $now->format('Y-m-d H:i:s'))
+                ->whereDate('tgl_kontrol', '>=', $todayDate)
+                ->orderBy('tgl_kontrol', 'asc')
+                ->get();
+
+            $unreadReminderCount = $pengingatAktifDashboard->where('status_pengiriman', 'terkirim')->count()
+                + $pengingatAnakAktifDashboard->where('status_pengiriman', 'terkirim')->count();
+        }
 
         if ($kehamilanAktif && $kehamilanAktif->hpht) {
             $calc = PregnancyCalculatorService::hitungLengkap($kehamilanAktif->hpht);
@@ -115,6 +150,9 @@ class DashboardPenggunaController extends Controller
             'jadwalTerdekat' => $jadwalTerdekat,
             'riwayatPemeriksaan' => $riwayatPemeriksaan,
             'pemeriksaanTerbaru' => $pemeriksaanTerbaru,
+            'pengingatAktifDashboard' => $pengingatAktifDashboard,
+            'pengingatAnakAktifDashboard' => $pengingatAnakAktifDashboard,
+            'unreadReminderCount' => $unreadReminderCount,
         ]);
     }
 }

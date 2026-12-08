@@ -312,12 +312,20 @@
 
                     <!-- Status Filter Dropdown -->
                     <div class="w-full sm:w-48">
-                        <select name="status" onchange="this.form.submit()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium text-slate-700 transition">
-                            <option value="all" {{ $filterStatus === 'all' ? 'selected' : '' }}>Semua Status</option>
-                            <option value="berlangsung" {{ $filterStatus === 'berlangsung' ? 'selected' : '' }}>Berlangsung</option>
-                            <option value="melahirkan" {{ $filterStatus === 'melahirkan' ? 'selected' : '' }}>Melahirkan</option>
-                            <option value="keguguran" {{ $filterStatus === 'keguguran' ? 'selected' : '' }}>Keguguran</option>
-                        </select>
+                        <x-pink-dropdown
+                            id="filterStatusKehamilan"
+                            name="status"
+                            :value="$filterStatus"
+                            :options="[
+                                ['val' => 'all', 'label' => 'Semua Status'],
+                                ['val' => 'berlangsung', 'label' => 'Berlangsung'],
+                                ['val' => 'melahirkan', 'label' => 'Melahirkan'],
+                                ['val' => 'keguguran', 'label' => 'Keguguran'],
+                            ]"
+                            :autoSubmit="true"
+                            triggerClass="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 font-medium text-slate-700"
+                            menuClass="w-full min-w-[180px]"
+                        />
                     </div>
 
                     @if ($searchQuery || $filterStatus !== 'all')
