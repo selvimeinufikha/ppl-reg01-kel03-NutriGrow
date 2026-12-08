@@ -56,7 +56,7 @@
                 <span>Dashboard Admin</span>
             </a>
 
-            <!-- 2. Data Pengguna -->
+            <!-- 2. Data Pengguna (F-19) -->
             <a href="{{ Route::has('admin.pengguna.index') ? route('admin.pengguna.index') : 'javascript:void(0)' }}" 
                class="group flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ $isPengguna ? 'bg-[#0284c7] text-white shadow-xs font-bold' : 'text-slate-700 hover:text-sky-800 hover:bg-white/70 hover:shadow-2xs' }}">
                 <svg class="w-4 h-4 transition-colors {{ $isPengguna ? 'text-white' : 'text-slate-400 group-hover:text-sky-700' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

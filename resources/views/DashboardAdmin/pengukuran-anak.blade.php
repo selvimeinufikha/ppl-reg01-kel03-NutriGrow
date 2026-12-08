@@ -544,6 +544,30 @@
                             <span class="{{ $tab === 'lebih' ? 'text-sky-100' : 'text-slate-400' }} font-medium">({{ $metrics['count_lebih'] ?? 0 }})</span>
                         </button>
                     </div>
+
+                    @if(isset($selectedFilterInfo) && $selectedFilterInfo)
+                        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-xs shadow-2xs">🔎</span>
+                                <div>
+                                    <span class="text-slate-600">Menampilkan Riwayat Pengukuran:</span>
+                                    <strong class="text-sky-950 font-black ml-1">{{ $selectedFilterInfo['nama'] }}</strong>
+                                    <span class="text-sky-700 font-semibold ml-1">({{ $selectedFilterInfo['sub'] }})</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+                                @if(!empty($selectedFilterInfo['user_id']) && Route::has('admin.pengguna.show'))
+                                    <a href="{{ route('admin.pengguna.show', $selectedFilterInfo['user_id']) }}" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700 transition">
+                                        Lihat Data Pengguna
+                                    </a>
+                                @endif
+                                <a href="{{ route('admin.pengukuran.index') }}" class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-sky-700 font-bold hover:bg-sky-100 transition flex items-center gap-1">
+                                    <span>✕</span>
+                                    <span>Tampilkan Semua Anak</span>
+                                </a>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- =============================================================== -->
@@ -786,6 +810,7 @@
                                 @forelse($allAnaks as $a)
                                     <div
                                         onclick="selectBalitaItem('{{ $a->id }}', '{{ addslashes($a->nama) }}', '{{ $a->nik ?? '-' }}', '{{ $a->tanggal_lahir ? $a->tanggal_lahir->format('Y-m-d') : '2024-01-01' }}', '{{ $a->jenis_kelamin }}', '{{ addslashes($a->user ? $a->user->name : '-') }}', this)"
+                                        data-anak-id="{{ $a->id }}"
                                         data-search="{{ strtolower($a->nama . ' ' . ($a->nik ?? '') . ' ' . ($a->user ? $a->user->name : '')) }}"
                                         class="balita-option-item custom-dropdown-option px-3 py-2 text-xs font-semibold rounded-xl text-slate-700 cursor-pointer transition flex items-center justify-between hover:bg-pink-100 hover:text-pink-900 border border-transparent hover:border-pink-200"
                                     >
@@ -1595,6 +1620,21 @@
                 }
             });
         }
+
+        // PBI-056: Auto-buka modal tambah pengukuran jika dipanggil dari halaman Data Pengguna
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselectAnakId = urlParams.get('anak_id') || urlParams.get('filter_anak');
+            if (urlParams.get('open_modal') === '1') {
+                openTambahModal();
+                if (preselectAnakId) {
+                    const targetItem = document.querySelector(`#balitaOptionsList .balita-option-item[data-anak-id="${CSS.escape(preselectAnakId)}"]`);
+                    if (targetItem) {
+                        targetItem.click();
+                    }
+                }
+            }
+        });
     </script>
 </body>
 </html>
