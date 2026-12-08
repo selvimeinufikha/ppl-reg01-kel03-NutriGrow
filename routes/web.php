@@ -18,7 +18,6 @@ use App\Http\Controllers\PasanganController;
 use App\Http\Controllers\KehamilanController;
 use App\Http\Controllers\PemeriksaanKehamilanController;
 use App\Http\Controllers\ReminderPemeriksaanController;
-use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminPengukuranAnakController;
 use App\Http\Controllers\TumbuhKembangAnakController;
