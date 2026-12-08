@@ -66,7 +66,7 @@ class CheckRole
                 ], 403);
             }
 
-            if (! $request->isMethod('GET')) {
+            if (! $request->isMethod('GET') && $request->is('admin/pemeriksaan-kehamilan*')) {
                 abort(403, 'Akses ditolak. Hanya tenaga kesehatan yang berwenang mengubah data pemeriksaan.');
             }
 
