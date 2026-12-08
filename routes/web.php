@@ -174,9 +174,11 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::post('/reminder-anak/{id}/baca', [ReminderPemeriksaanController::class, 'markAnakAsRead'])->whereNumber('id')->name('reminder-anak.baca');
     Route::post('/reminder-anak/{id}/selesai', [ReminderPemeriksaanController::class, 'markAnakAsDone'])->whereNumber('id')->name('reminder-anak.selesai');
 
-    // Rekam Medis: Riwayat Tumbuh Kembang Anak (PBI-016 / F-06)
+    // Rekam Medis: Riwayat Tumbuh Kembang Anak (PBI-034, PBI-035, PBI-036 / F-12)
     Route::get('/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('tumbuh-kembang.index');
+    Route::get('/tumbuh-kembang-anak/{id}', [TumbuhKembangAnakController::class, 'show'])->whereNumber('id')->name('tumbuh-kembang.show');
     Route::get('/riwayat-tumbuh-kembang', [TumbuhKembangAnakController::class, 'index'])->name('riwayat-tumbuh-kembang');
+    Route::get('/riwayat-tumbuh-kembang/{id}', [TumbuhKembangAnakController::class, 'show'])->whereNumber('id')->name('riwayat-tumbuh-kembang.show');
     Route::get('/dashboard-pengguna/tumbuh-kembang-anak', [TumbuhKembangAnakController::class, 'index'])->name('dashboard.tumbuh-kembang');
 });
 
