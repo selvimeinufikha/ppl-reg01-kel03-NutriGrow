@@ -87,6 +87,7 @@
             </div>
 
             <div class="flex items-center gap-3">
+                @include('components.user-notification-bell')
                 <a href="{{ route('profil.index') }}" class="flex items-center gap-2">
                     <div class="w-9 h-9 rounded-full bg-rose-700 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                         {{ $user ? $user->inisial : 'NG' }}

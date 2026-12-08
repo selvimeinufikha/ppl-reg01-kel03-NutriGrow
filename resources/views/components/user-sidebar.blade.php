@@ -30,24 +30,6 @@
                 </svg>
                 <span>Dashboard</span>
             </a>
-            <a href="{{ Route::has('notifikasi.index') ? route('notifikasi.index') : route('dashboard.pengguna') }}" class="mt-1 group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl {{ ($active ?? '') === 'notifikasi' ? 'bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 text-white font-bold text-xs shadow-md shadow-pink-500/20' : 'text-slate-600 hover:text-brand-600 hover:bg-pink-50/60 font-semibold text-xs transition' }}">
-                <div class="flex items-center gap-3">
-                    <svg class="w-4 h-4 transition-colors {{ ($active ?? '') === 'notifikasi' ? 'text-white' : 'text-slate-400 group-hover:text-brand-600' }}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                    </svg>
-                    <span>Notifikasi</span>
-                </div>
-                @php
-                    $sidebarUnread = (Auth::check() && \Illuminate\Support\Facades\Schema::hasTable('notifikasis'))
-                        ? \App\Models\Notifikasi::where('user_id', Auth::id())->where('is_read', false)->count()
-                        : 0;
-                @endphp
-                @if($sidebarUnread > 0)
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold {{ ($active ?? '') === 'notifikasi' ? 'bg-white/25 text-white' : 'bg-brand-600 text-white' }}">
-                        {{ $sidebarUnread }}
-                    </span>
-                @endif
-            </a>
         </div>
 
         <!-- Group: DATA KELUARGA -->

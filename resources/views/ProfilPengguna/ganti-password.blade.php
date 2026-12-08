@@ -71,16 +71,19 @@
                 </div>
             </div>
             
-            <a href="{{ route('profil.index') }}" class="flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-brand-700 transition">
-                @if ($user->foto_profil_url)
-                    <img src="{{ $user->foto_profil_url }}" alt="{{ $userName }}" class="w-7 h-7 rounded-full object-cover ring-2 ring-pink-100">
-                @else
-                    <div class="w-7 h-7 rounded-full bg-brand-800 text-white flex items-center justify-center font-bold text-[10px]">
-                        {{ strtoupper(substr($userName, 0, 1)) }}
-                    </div>
-                @endif
-                <span>{{ $userName }}</span>
-            </a>
+            <div class="flex items-center gap-3">
+                @include('components.user-notification-bell')
+                <a href="{{ route('profil.index') }}" class="flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-brand-700 transition">
+                    @if ($user->foto_profil_url)
+                        <img src="{{ $user->foto_profil_url }}" alt="{{ $userName }}" class="w-7 h-7 rounded-full object-cover ring-2 ring-pink-100">
+                    @else
+                        <div class="w-7 h-7 rounded-full bg-brand-800 text-white flex items-center justify-center font-bold text-[10px]">
+                            {{ strtoupper(substr($userName, 0, 1)) }}
+                        </div>
+                    @endif
+                    <span>{{ $userName }}</span>
+                </a>
+            </div>
         </header>
 
         <!-- MAIN CONTAINER -->

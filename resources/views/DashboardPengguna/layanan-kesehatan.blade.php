@@ -56,9 +56,12 @@
                     <span>{{ $userName }}</span>
                 </div>
             </div>
-            <a href="{{ route('profil.index') }}" class="w-9 h-9 rounded-full bg-rose-700 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                {{ $user ? $user->inisial : 'NG' }}
-            </a>
+            <div class="flex items-center gap-3">
+                @include('components.user-notification-bell')
+                <a href="{{ route('profil.index') }}" class="w-9 h-9 rounded-full bg-rose-700 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                    {{ $user ? $user->inisial : 'NG' }}
+                </a>
+            </div>
         </header>
 
         <main class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-6">

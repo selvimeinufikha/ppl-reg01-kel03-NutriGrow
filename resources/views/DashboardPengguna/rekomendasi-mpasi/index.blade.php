@@ -69,6 +69,7 @@
                     <span class="w-2 h-2 rounded-full bg-brand-500"></span>
                     <span>{{ $userName }}</span>
                 </div>
+                @include('components.user-notification-bell')
                 <a href="{{ route('profil.index') }}" class="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-600 via-pink-600 to-rose-500 text-white font-bold text-xs flex items-center justify-center shadow-xs ring-2 ring-white hover:ring-brand-200 transition" title="Profil Pengguna">
                     @if ($user?->foto_profil)
                         <img src="{{ asset('storage/' . $user->foto_profil) }}" class="w-full h-full rounded-full object-cover" alt="Profil">

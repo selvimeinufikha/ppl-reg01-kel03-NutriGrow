@@ -94,21 +94,7 @@
             <!-- Right Profile & Notification Controls -->
             <div class="flex items-center gap-3">
                 <!-- Notification Bell -->
-                @php
-                    $totalBellCount = ($unreadNotifCount ?? 0) + ($unreadReminderCount ?? 0);
-                @endphp
-                <div class="relative">
-                    <a href="{{ Route::has('notifikasi.index') ? route('notifikasi.index') : route('reminder-pemeriksaan.index') }}" title="Notifikasi Kesehatan" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-pink-50 text-slate-600 hover:text-brand-600 flex items-center justify-center transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                        </svg>
-                    </a>
-                    @if($totalBellCount > 0)
-                        <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-brand-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
-                            {{ $totalBellCount }}
-                        </span>
-                    @endif
-                </div>
+                @include('components.user-notification-bell')
 
                 <!-- Profile Avatar -->
                 <!-- Profile Avatar -->

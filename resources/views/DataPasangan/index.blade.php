@@ -97,8 +97,9 @@
                 </div>
             </div>
 
-            <!-- Right: Avatar Profil -->
+            <!-- Right: Notifikasi & Avatar Profil -->
             <div class="flex items-center gap-3">
+                @include('components.user-notification-bell')
                 <a href="{{ route('profil.index') }}" class="flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-brand-700 transition" title="Profil Pengguna">
                     @if ($user?->foto_profil_url)
                         <img src="{{ $user->foto_profil_url }}" class="w-8 h-8 rounded-full object-cover ring-2 ring-pink-100" alt="{{ $userName }}">
