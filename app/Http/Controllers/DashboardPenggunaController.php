@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kehamilan;
+use App\Models\Notifikasi;
 use App\Models\PengingatAnak;
 use App\Models\PengingatPemeriksaan;
 use App\Models\User;
 use App\Notifications\StuntingRiskAlertNotification;
+use App\Services\NotifikasiService;
 use App\Services\PengingatAnakService;
 use App\Services\PengingatPemeriksaanService;
 use App\Services\PregnancyCalculatorService;
@@ -150,6 +152,21 @@ class DashboardPenggunaController extends Controller
                 ->get();
         }
 
+        // PBI-040 & PBI-041: Sinkronisasi & ambil notifikasi kesehatan milik pengguna
+        $notifikasiTerbaru = collect();
+        $unreadNotifCount = 0;
+        if ($user && Schema::hasTable('notifikasis')) {
+            NotifikasiService::sinkronkanNotifikasiJadwalKontrolUntukUser((int) $user->id);
+            NotifikasiService::sinkronkanNotifikasiRisikoStuntingUntukUser((int) $user->id);
+            $unreadNotifCount = Notifikasi::untukUser((int) $user->id)->belumDibaca()->count();
+            $notifikasiTerbaru = Notifikasi::untukUser((int) $user->id)
+                ->with(['anak', 'edukasiGizi'])
+                ->orderBy('created_at', 'desc')
+                ->orderBy('id', 'desc')
+                ->take(4)
+                ->get();
+        }
+
         return view('DashboardPengguna.index', [
             'user' => $user,
             'userName' => $userName,
@@ -165,6 +182,8 @@ class DashboardPenggunaController extends Controller
             'pengingatAnakAktifDashboard' => $pengingatAnakAktifDashboard,
             'unreadReminderCount' => $unreadReminderCount,
             'stuntingNotifications' => $stuntingNotifications,
+            'notifikasiTerbaru' => $notifikasiTerbaru,
+            'unreadNotifCount' => $unreadNotifCount,
         ]);
     }
 }

@@ -18,6 +18,7 @@ use App\Http\Controllers\PasanganController;
 use App\Http\Controllers\KehamilanController;
 use App\Http\Controllers\PemeriksaanKehamilanController;
 use App\Http\Controllers\ReminderPemeriksaanController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminPengukuranAnakController;
 use App\Http\Controllers\TumbuhKembangAnakController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\RekomendasiGiziController;
 use App\Http\Controllers\RekomendasiMakananController;
 use App\Http\Controllers\RekomendasiMpasiController;
 use App\Http\Controllers\AdminDataPenggunaController;
+use App\Http\Controllers\NotifikasiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -200,6 +202,14 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // Layanan Kesehatan Pengguna (PBI-052, PBI-053, PBI-054 & rujukan PBI-048)
     Route::get('/layanan-kesehatan', [\App\Http\Controllers\UserLayananKesehatanController::class, 'index'])->name('layanan-kesehatan.index');
     Route::get('/layanan-kesehatan/{id}', [\App\Http\Controllers\UserLayananKesehatanController::class, 'show'])->name('layanan-kesehatan.show');
+
+    // Pengelolaan Notifikasi Ibu Hamil & Keluarga (PBI-040, PBI-041, PBI-042 / F-14)
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/{id}', [NotifikasiController::class, 'show'])->whereNumber('id')->name('notifikasi.show');
+    Route::post('/notifikasi/{id}/baca', [NotifikasiController::class, 'tandaiDibaca'])->whereNumber('id')->name('notifikasi.baca');
+    Route::post('/notifikasi/{id}/belum-dibaca', [NotifikasiController::class, 'tandaiBelumDibaca'])->whereNumber('id')->name('notifikasi.belum-dibaca');
+    Route::post('/notifikasi/{id}/toggle-status', [NotifikasiController::class, 'toggleStatus'])->whereNumber('id')->name('notifikasi.toggle');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'tandaiSemuaDibaca'])->name('notifikasi.baca-semua');
 });
 
 // =========================================================================

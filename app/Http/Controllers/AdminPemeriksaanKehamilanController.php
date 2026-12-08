@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kehamilan;
 use App\Models\PemeriksaanKehamilan;
 use App\Models\User;
+use App\Services\NotifikasiService;
 use App\Services\PengingatPemeriksaanService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -587,6 +588,9 @@ class AdminPemeriksaanKehamilanController extends Controller
         $pengingatService->sinkronisasiUntukPemeriksaan($pemeriksaan);
         $pengingatService->kirimPengingatJatuhTempo(null, $pemeriksaan->user_id);
 
+        // PBI-040: Kirim notifikasi otomatis (belum dibaca) saat hasil pemeriksaan disimpan
+        NotifikasiService::kirimNotifikasiHasilPemeriksaan($pemeriksaan);
+
         $pesanSukses = "Rekam pemeriksaan kehamilan untuk {$kehamilan->ibu->name} berhasil disimpan!";
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -802,6 +806,11 @@ class AdminPemeriksaanKehamilanController extends Controller
         $pengingatService = app(PengingatPemeriksaanService::class);
         $pengingatService->sinkronisasiUntukPemeriksaan($pemeriksaan);
         $pengingatService->kirimPengingatJatuhTempo(null, $pemeriksaan->user_id);
+
+        // PBI-040: Cek jika jadwal kontrol baru pada hasil edit mendekat
+        if ($pemeriksaan->user_id && $pemeriksaan->tgl_kontrol_berikutnya) {
+            NotifikasiService::sinkronkanNotifikasiJadwalKontrolUntukUser((int) $pemeriksaan->user_id);
+        }
 
         $namaIbu = $pemeriksaan->ibu ? $pemeriksaan->ibu->name : 'Pasien';
         $pesanSukses = "Perubahan rekam pemeriksaan kehamilan untuk {$namaIbu} berhasil disimpan!";
