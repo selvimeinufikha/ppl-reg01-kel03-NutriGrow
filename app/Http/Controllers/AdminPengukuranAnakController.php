@@ -8,6 +8,7 @@ use App\Models\RiwayatTumbuhKembang;
 use App\Models\User;
 use App\Services\PengingatAnakService;
 use App\Services\StatusGiziCalculator;
+use App\Services\StuntingRiskCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -529,6 +530,10 @@ class AdminPengukuranAnakController extends Controller
             $anak->update(['status_gizi' => $latestRiwayat->status_pertumbuhan]);
         }
 
+        // PBI-048: Picu notifikasi peringatan risiko stunting bila sedang/tinggi
+        $assessment = StuntingRiskCalculator::evaluasiRisiko($anak);
+        StuntingRiskCalculator::kirimPeringatanJikaBerisiko($anak, $assessment);
+
         $umurLabel = $umurData['label'];
         $redirectTarget = str_contains((string) url()->previous(), '/pengukuran-anak/riwayat/')
             ? redirect()->route('admin.pengukuran.riwayat', $anak->id)
@@ -675,6 +680,10 @@ class AdminPengukuranAnakController extends Controller
                 'status_gizi' => $statusPertumbuhan,
             ]);
         }
+
+        // PBI-048: Picu notifikasi peringatan risiko stunting bila sedang/tinggi
+        $assessment = StuntingRiskCalculator::evaluasiRisiko($anak);
+        StuntingRiskCalculator::kirimPeringatanJikaBerisiko($anak, $assessment);
 
         $umurLabel = $umurData['label'];
         $redirectAfterStore = str_contains((string) url()->previous(), '/pengukuran-anak/riwayat/')

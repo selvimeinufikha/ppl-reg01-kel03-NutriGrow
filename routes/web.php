@@ -22,6 +22,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminPengukuranAnakController;
 use App\Http\Controllers\TumbuhKembangAnakController;
 use App\Http\Controllers\AnakController;
+use App\Http\Controllers\RisikoStuntingController;
+use App\Http\Controllers\LayananKesehatanController;
 use App\Services\StatusGiziCalculator;
 use App\Models\Anak;
 use App\Http\Controllers\InformasiNutrisiController;
@@ -189,7 +191,13 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/edukasi-gizi', [\App\Http\Controllers\UserEdukasiGiziController::class, 'index'])->name('edukasi-gizi.index');
     Route::get('/edukasi-gizi/{id}', [\App\Http\Controllers\UserEdukasiGiziController::class, 'show'])->name('edukasi-gizi.show');
 
-    // Layanan Kesehatan Pengguna (PBI-052 & PBI-053 / F-18)
+    // Nutrisi & Pantauan: Lihat Kategori Risiko Stunting Anak (PBI-046) & Alasan/Saran Detail (PBI-047)
+    Route::get('/risiko-stunting', [RisikoStuntingController::class, 'index'])->name('risiko-stunting.index');
+    Route::get('/risiko-stunting/detail/{anak?}', [RisikoStuntingController::class, 'detail'])->name('risiko-stunting.detail');
+    Route::get('/dashboard-pengguna/risiko-stunting', [RisikoStuntingController::class, 'index'])->name('dashboard.risiko-stunting');
+    Route::get('/dashboard-pengguna/risiko-stunting/detail/{anak?}', [RisikoStuntingController::class, 'detail'])->name('dashboard.risiko-stunting.detail');
+
+    // Layanan Kesehatan Pengguna (PBI-052, PBI-053, PBI-054 & rujukan PBI-048)
     Route::get('/layanan-kesehatan', [\App\Http\Controllers\UserLayananKesehatanController::class, 'index'])->name('layanan-kesehatan.index');
     Route::get('/layanan-kesehatan/{id}', [\App\Http\Controllers\UserLayananKesehatanController::class, 'show'])->name('layanan-kesehatan.show');
 });

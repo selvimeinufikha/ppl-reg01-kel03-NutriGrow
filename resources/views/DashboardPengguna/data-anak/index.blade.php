@@ -360,23 +360,35 @@
                                     </div>
                                 </div>
 
-                                <!-- Data Kehamilan Terkait -->
-                                <div class="mt-3 text-xs">
-                                    <span class="text-slate-400 block text-[11px] font-medium mb-1">Data Kehamilan Terkait</span>
-                                    <div class="font-semibold text-slate-700 flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5 text-rose-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                        </svg>
-                                        <span class="{{ $anak->kehamilan ? 'text-slate-800' : 'text-slate-400' }}">
-                                            {{ $anak->kehamilan_terkait_label }}
-                                        </span>
+                                <!-- Data Kehamilan Terkait & Status Risiko Stunting -->
+                                <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div>
+                                        <span class="text-slate-400 block text-[11px] font-medium mb-1">Data Kehamilan Terkait</span>
+                                        <div class="font-semibold text-slate-700 flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5 text-rose-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                            </svg>
+                                            <span class="{{ $anak->kehamilan ? 'text-slate-800' : 'text-slate-400' }}">
+                                                {{ $anak->kehamilan_terkait_label }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 block text-[11px] font-medium mb-1">Kategori Risiko Stunting</span>
+                                        @php
+                                            $risikoStunting = $anak->risiko_stunting;
+                                        @endphp
+                                        <a href="{{ route('risiko-stunting.index', ['anak_id' => $anak->id]) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold transition hover:opacity-85 {{ $risikoStunting['badge_class'] }}">
+                                            <span>{{ $risikoStunting['kategori_label'] }}</span>
+                                            <span>&rarr;</span>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Card Bottom Action Buttons -->
                             <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
-                                <div class="flex items-center gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <!-- Button Detail -->
                                     <button type="button" onclick="showDetailAnak({{ $anak->id }})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
                                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -385,6 +397,14 @@
                                         </svg>
                                         <span>Detail</span>
                                     </button>
+
+                                    <!-- Button Risiko Stunting -->
+                                    <a href="{{ route('risiko-stunting.index', ['anak_id' => $anak->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-brand-700 font-bold text-xs transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                        </svg>
+                                        <span>Risiko Stunting</span>
+                                    </a>
 
                                     <!-- Button Edit -->
                                     <a href="{{ route('data-anak.edit', $anak->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">

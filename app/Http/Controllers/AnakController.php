@@ -41,8 +41,8 @@ class AnakController extends Controller
         $user = $this->getActiveUser();
         Carbon::setLocale('id');
 
-        // Query data anak milik user (mendukung multi-anak)
-        $query = Anak::with('kehamilan')->where('user_id', $user->id);
+        // Query data anak milik user (mendukung multi-anak) beserta riwayat tumbuh kembang & kehamilan
+        $query = Anak::with(['kehamilan.pemeriksaans', 'riwayatTumbuhKembang'])->where('user_id', $user->id);
 
         // Filter pencarian nama anak
         if ($request->filled('q')) {
@@ -258,10 +258,11 @@ class AnakController extends Controller
     public function show($id)
     {
         $user = $this->getActiveUser();
-        $anak = Anak::with('kehamilan')->findOrFail($id);
+        $anak = Anak::with(['kehamilan.pemeriksaans', 'riwayatTumbuhKembang'])->findOrFail($id);
         $this->authorizeChildOwnership($anak, $user);
 
         if (request()->wantsJson() || request()->ajax()) {
+            $risiko = $anak->risiko_stunting;
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -280,6 +281,9 @@ class AnakController extends Controller
                     'golongan_darah' => $anak->golongan_darah ?: '-',
                     'kehamilan_terkait' => $anak->kehamilan_terkait_label,
                     'catatan' => $anak->catatan ?: 'Tidak ada catatan khusus.',
+                    'risiko_stunting' => $risiko['kategori_label'],
+                    'risiko_stunting_key' => $risiko['kategori_key'],
+                    'risiko_url' => route('risiko-stunting.index', ['anak_id' => $anak->id]),
                 ]
             ]);
         }

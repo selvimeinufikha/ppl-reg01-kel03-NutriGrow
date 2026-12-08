@@ -20,6 +20,10 @@ class UserLayananKesehatanController extends Controller
      */
     public function index(Request $request)
     {
+        if ($request->filled('anak_id') && $request->filled('kategori')) {
+            return app(LayananKesehatanController::class)->index($request);
+        }
+
         $searchQuery = trim($request->query('q', ''));
         $filterJenis = trim($request->query('jenis', ''));
         $filterWilayah = trim($request->query('wilayah', ''));

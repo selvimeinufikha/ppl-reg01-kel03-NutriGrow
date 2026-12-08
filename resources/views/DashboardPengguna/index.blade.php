@@ -717,6 +717,43 @@
                         </div>
                     </div>
 
+                    <!-- Notifikasi Peringatan Dini Risiko Stunting (PBI-048) -->
+                    @if(isset($stuntingNotifications) && $stuntingNotifications->isNotEmpty())
+                        @foreach($stuntingNotifications as $notif)
+                            @php
+                                $nData = $notif->data ?? [];
+                                $isTinggi = ($nData['level'] ?? '') === 'tinggi';
+                            @endphp
+                            <div class="p-4 rounded-2xl {{ $isTinggi ? 'bg-rose-50/80 border-rose-200' : 'bg-amber-50/80 border-amber-200' }} border flex items-start gap-3.5">
+                                <div class="w-8 h-8 rounded-xl {{ $isTinggi ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700' }} flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between text-[11px] mb-1">
+                                        <span class="px-2 py-0.5 rounded-md {{ $isTinggi ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800' }} font-bold">
+                                            {{ $nData['kategori_label'] ?? 'Peringatan Risiko' }}
+                                        </span>
+                                        <span class="text-slate-400">{{ $notif->created_at ? $notif->created_at->diffForHumans() : 'Baru saja' }}</span>
+                                    </div>
+                                    <h4 class="font-bold text-xs sm:text-sm text-slate-900">{{ $nData['judul'] ?? 'Peringatan Risiko Stunting' }}</h4>
+                                    <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                                        {{ $nData['pesan'] ?? '' }}
+                                    </p>
+                                    <div class="flex flex-wrap items-center gap-3 mt-2">
+                                        <a href="{{ $nData['layanan_url'] ?? route('layanan-kesehatan.index') }}" class="inline-flex items-center gap-1 text-xs font-bold {{ $isTinggi ? 'text-rose-700 hover:text-rose-800' : 'text-amber-800 hover:text-amber-900' }}">
+                                            <span>Cari Layanan Kesehatan Terdekat</span> &rarr;
+                                        </a>
+                                        <a href="{{ $nData['detail_url'] ?? route('risiko-stunting.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-800">
+                                            <span>Lihat Detail Alasan</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+
                     @if (isset($pengingatAktifDashboard) && $pengingatAktifDashboard->isNotEmpty())
                         @foreach ($pengingatAktifDashboard as $pengingat)
                             <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 flex items-start gap-3.5">
@@ -743,7 +780,7 @@
                                     </a>
                                 </div>
                             </div>
-                            @endforeach
+                        @endforeach
                     @endif
 
                     @if (isset($pengingatAnakAktifDashboard) && $pengingatAnakAktifDashboard->isNotEmpty())

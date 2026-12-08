@@ -433,6 +433,40 @@ class StatusGiziCalculator
         ];
     }
 
+    /**
+     * Ambil nilai referensi WHO (median, -3SD, -2SD, -1SD, +1SD, +2SD, +3SD)
+     * untuk BB/U dan TB/U berdasarkan usia (bulan) dan jenis kelamin.
+     */
+    public static function getWhoReference(int $usiaBulan, string $jenisKelamin = 'Laki-Laki'): array
+    {
+        $isLaki = stripos($jenisKelamin, 'laki') !== false;
+        $usia = min(60, max(0, $usiaBulan));
+
+        $refBB = ($isLaki ? self::$bbULakiLaki : self::$bbUPerempuan)[$usia] ?? [12.0, 9.0, 10.0, 11.0, 13.0, 14.0, 15.0];
+        $refTB = ($isLaki ? self::$tbULakiLaki : self::$tbUPerempuan)[$usia] ?? [85.0, 76.0, 79.0, 82.0, 88.0, 91.0, 94.0];
+
+        return [
+            'bb_u' => [
+                'median' => $refBB[0],
+                'sd3_neg' => $refBB[1],
+                'sd2_neg' => $refBB[2],
+                'sd1_neg' => $refBB[3],
+                'sd1_pos' => $refBB[4],
+                'sd2_pos' => $refBB[5],
+                'sd3_pos' => $refBB[6],
+            ],
+            'tb_u' => [
+                'median' => $refTB[0],
+                'sd3_neg' => $refTB[1],
+                'sd2_neg' => $refTB[2],
+                'sd1_neg' => $refTB[3],
+                'sd1_pos' => $refTB[4],
+                'sd2_pos' => $refTB[5],
+                'sd3_pos' => $refTB[6],
+            ],
+        ];
+    }
+
     // =========================================================================
     // PRIVATE HELPER METHODS
     // =========================================================================

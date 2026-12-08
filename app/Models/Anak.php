@@ -204,4 +204,16 @@ class Anak extends Model
 
         return 'Tidak ada data terkait';
     }
+
+    /**
+     * Evaluasi otomatis kategori risiko stunting anak (PBI-046).
+     */
+    public function getRisikoStuntingAttribute(): array
+    {
+        $riwayats = $this->relationLoaded('riwayatTumbuhKembang')
+            ? $this->riwayatTumbuhKembang
+            : null;
+
+        return \App\Services\StuntingRiskCalculator::evaluasiRisiko($this, $riwayats);
+    }
 }
