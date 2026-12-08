@@ -106,6 +106,8 @@
                 </div>
             </div>
 
+            @include('components.rekomendasi-nutrisi-tabs', ['activeTab' => 'mpasi'])
+
             <!-- HERO BANNER -->
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-rose-50/90 via-pink-50/70 to-emerald-50/40 border border-pink-100 p-6 sm:p-8 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">

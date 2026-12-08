@@ -98,6 +98,8 @@
                 </div>
             </div>
 
+            @include('components.rekomendasi-nutrisi-tabs', ['activeTab' => 'katalog'])
+
             <!-- HERO BANNER -->
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-rose-50/90 via-pink-50/60 to-purple-50/40 border border-pink-100 p-6 sm:p-8 lg:p-10 shadow-xs">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -123,10 +125,15 @@
                             </span>
                         </div>
                         @auth
-                        <div class="pt-2">
-                            <a href="{{ route('rekomendasi-nutrisi.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#b8235a] to-[#e11d48] hover:opacity-95 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition">
-                                <span>🥗 Cek Rekomendasi Personal Berdasarkan Fase &amp; Subjek</span>
-                                <span>&rarr;</span>
+                        <div class="pt-2 flex flex-wrap items-center gap-2">
+                            <a href="{{ route('rekomendasi-nutrisi.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#b8235a] to-[#e11d48] hover:opacity-95 text-white font-bold text-xs shadow-sm shadow-pink-500/20 transition">
+                                <span>🥗 Rekomendasi Gizi Fase</span>
+                            </a>
+                            <a href="{{ route('rekomendasi-makanan.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-brand-700 font-bold text-xs shadow-2xs transition">
+                                <span>🩺 Rekomendasi Hasil Periksa</span>
+                            </a>
+                            <a href="{{ route('rekomendasi-mpasi.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-brand-700 font-bold text-xs shadow-2xs transition">
+                                <span>🥣 Rekomendasi MPASI Anak</span>
                             </a>
                         </div>
                         @endauth
