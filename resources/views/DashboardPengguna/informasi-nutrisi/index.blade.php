@@ -142,10 +142,10 @@
                     <!-- Right Illustration Banner -->
                     <div class="lg:col-span-5 flex justify-center lg:justify-end">
                         <div class="relative w-full max-w-sm rounded-2xl overflow-hidden shadow-md border-2 border-white bg-slate-100 aspect-video flex items-center justify-center group">
-                            <img src="{{ asset('images/hero-family-organic.png') }}" 
-                                 alt="Gizi Seimbang" 
+                            <img src="{{ asset('images/nutrition-food-hd.jpg') }}" 
+                                 alt="Isi Piringku &amp; Menu Bergizi" 
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80';">
+                                 onerror="this.onerror=null; this.src='{{ asset('images/nutrisi/porsi-isi-piringku.jpg') }}';">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent flex items-end p-3">
                                 <span class="text-[11px] font-bold text-white drop-shadow">Isi Piringku &amp; Menu Bergizi</span>
                             </div>
@@ -421,10 +421,10 @@
                                 <!-- Card Image & Badges -->
                                 <div>
                                     <div class="relative h-52 bg-slate-100 overflow-hidden">
-                                        <img src="{{ $item->foto ? $item->foto : 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80' }}" 
+                                        <img src="{{ $item->foto ? $item->foto : asset('images/nutrisi/porsi-isi-piringku.jpg') }}" 
                                              alt="{{ $item->nama_bahan_menu }}" 
                                              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80';">
+                                             onerror="this.onerror=null; this.src='{{ asset('images/nutrition-food-hd.jpg') }}';">
                                         
                                         <!-- Top Left Badges (Fase) -->
                                         <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[80%]">

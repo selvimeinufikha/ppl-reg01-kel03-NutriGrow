@@ -195,7 +195,7 @@
                         </label>
                         <input type="text" id="foto" name="foto"
                                value="{{ old('foto', $nutrisi->foto) }}"
-                               placeholder="https://images.unsplash.com/..."
+                               placeholder="/images/nutrisi/porsi-isi-piringku.jpg"
                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
                     </div>
 

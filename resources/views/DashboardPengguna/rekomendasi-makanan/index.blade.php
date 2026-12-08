@@ -367,10 +367,10 @@
                                 <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
                                     <div>
                                         <div class="relative h-48 bg-slate-100 overflow-hidden">
-                                            <img src="{{ $item->foto ?: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80' }}"
+                                            <img src="{{ $item->foto ?: asset('images/nutrisi/porsi-isi-piringku.jpg') }}"
                                                  alt="{{ $item->nama_bahan_menu }}"
                                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80';">
+                                                 onerror="this.onerror=null; this.src='{{ asset('images/nutrition-food-hd.jpg') }}';">
 
                                             <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                                                 <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#b8235a] text-white shadow-xs">
