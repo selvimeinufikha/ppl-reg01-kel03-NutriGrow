@@ -293,4 +293,58 @@ class AnakTest extends TestCase
             'nama' => 'Anak Tetangga Aman',
         ]);
     }
+
+    /**
+     * Integrasi Data Anak <-> Data Kehamilan:
+     * Menghubungkan anak otomatis melengkapi anak_ke, menyinkronkan nama_anak kehamilan,
+     * serta menolak kehamilan milik pengguna lain.
+     */
+    public function test_integrasi_otomatis_data_anak_dengan_kehamilan_milik_sendiri(): void
+    {
+        $kehamilan = Kehamilan::create([
+            'user_id' => $this->user->id,
+            'kehamilan_ke' => 2,
+            'gravida' => 'G2P1A0',
+            'hpht' => '2023-01-15',
+            'status' => 'melahirkan',
+        ]);
+
+        $response = $this->actingAs($this->user)->post(route('data-anak.store'), [
+            'nama' => 'Nayla Pratama',
+            'jenis_kelamin' => 'Perempuan',
+            'tanggal_lahir' => '2023-10-20',
+            'kehamilan_id' => $kehamilan->id,
+        ]);
+
+        $response->assertRedirect(route('data-anak.index'));
+
+        $this->assertDatabaseHas('anaks', [
+            'nama' => 'Nayla Pratama',
+            'kehamilan_id' => $kehamilan->id,
+            'anak_ke' => 2,
+        ]);
+
+        $kehamilan->refresh();
+        $this->assertEquals('Nayla Pratama', $kehamilan->nama_anak);
+        $this->assertEquals('2023-10-20', $kehamilan->tanggal_persalinan?->format('Y-m-d'));
+
+        // Kehamilan milik user lain harus ditolak validasinya
+        $otherUser = User::factory()->create();
+        $otherKehamilan = Kehamilan::create([
+            'user_id' => $otherUser->id,
+            'kehamilan_ke' => 1,
+            'gravida' => 'G1P0A0',
+            'hpht' => '2023-05-01',
+            'status' => 'berlangsung',
+        ]);
+
+        $failResp = $this->actingAs($this->user)->post(route('data-anak.store'), [
+            'nama' => 'Anak Tidak Valid',
+            'jenis_kelamin' => 'Laki-laki',
+            'tanggal_lahir' => '2024-02-01',
+            'kehamilan_id' => $otherKehamilan->id,
+        ]);
+
+        $failResp->assertSessionHasErrors(['kehamilan_id']);
+    }
 }

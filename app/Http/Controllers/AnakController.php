@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class AnakController extends Controller
 {
@@ -65,7 +66,7 @@ class AnakController extends Controller
         $totalPerempuan = $allChildren->where('jenis_kelamin', 'Perempuan')->count();
 
         // Daftar kehamilan user untuk opsi dropdown tambah/edit anak
-        $kehamilans = Kehamilan::where('user_id', $user->id)->orderBy('id', 'desc')->get();
+        $kehamilans = $this->getUserKehamilans($user);
 
         $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
         $namaKeluarga   = $user->name ?: 'Keluarga Pratama';
@@ -77,6 +78,8 @@ class AnakController extends Controller
             'totalLaki'      => $totalLaki,
             'totalPerempuan' => $totalPerempuan,
             'kehamilans'     => $kehamilans,
+            'kehamilanOptions' => $this->buildKehamilanDropdownOptions($kehamilans),
+            'kehamilanMetaMap' => $this->buildKehamilanMetaMap($kehamilans),
             'user'           => $user,
             'namaKeluarga'   => $namaKeluarga,
             'tanggalHariIni' => $tanggalHariIni,
@@ -143,13 +146,15 @@ class AnakController extends Controller
         $user = $this->getActiveUser();
         Carbon::setLocale('id');
 
-        $kehamilans = Kehamilan::where('user_id', $user->id)->orderBy('id', 'desc')->get();
+        $kehamilans = $this->getUserKehamilans($user);
         $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
         $namaKeluarga = $user->name ?: 'Keluarga Pratama';
         $faskesInfo = 'Posyandu Mawar 1 & Puskesmas Sejahtera';
 
         return view('DashboardPengguna.data-anak.create', [
             'kehamilans' => $kehamilans,
+            'kehamilanOptions' => $this->buildKehamilanDropdownOptions($kehamilans),
+            'kehamilanMetaMap' => $this->buildKehamilanMetaMap($kehamilans),
             'user' => $user,
             'namaKeluarga' => $namaKeluarga,
             'tanggalHariIni' => $tanggalHariIni,
@@ -186,13 +191,14 @@ class AnakController extends Controller
         }
         $request->merge($input);
 
+        $user = $this->getActiveUser();
         $maxDate = Carbon::now('Asia/Jakarta')->format('Y-m-d');
 
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:150'],
             'tanggal_lahir' => ['required', 'date', 'before_or_equal:' . $maxDate],
             'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
-            'kehamilan_id' => ['nullable', 'exists:kehamilans,id'],
+            'kehamilan_id' => ['nullable', Rule::exists('kehamilans', 'id')->where('user_id', $user->id)],
             'nik' => ['nullable', 'string', 'max:30'],
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'anak_ke' => ['nullable', 'integer', 'min:1', 'max:20'],
@@ -225,10 +231,17 @@ class AnakController extends Controller
             }
         }
 
-        $user = $this->getActiveUser();
         $validated['user_id'] = $user->id;
 
+        if (!empty($validated['kehamilan_id']) && empty($validated['anak_ke'])) {
+            $linkedKehamilan = Kehamilan::where('user_id', $user->id)->find($validated['kehamilan_id']);
+            if ($linkedKehamilan?->kehamilan_ke) {
+                $validated['anak_ke'] = $linkedKehamilan->kehamilan_ke;
+            }
+        }
+
         $anak = Anak::create($validated);
+        $this->syncKehamilanWithAnak($anak);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
@@ -279,7 +292,10 @@ class AnakController extends Controller
                     'panjang_lahir' => $anak->panjang_lahir ? "{$anak->panjang_lahir} cm" : '-',
                     'lingkar_kepala_lahir' => $anak->lingkar_kepala_lahir ? "{$anak->lingkar_kepala_lahir} cm" : '-',
                     'golongan_darah' => $anak->golongan_darah ?: '-',
+                    'kehamilan_id' => $anak->kehamilan_id,
                     'kehamilan_terkait' => $anak->kehamilan_terkait_label,
+                    'kehamilan_url' => $anak->kehamilan ? route('kehamilan.show', $anak->kehamilan_id) : null,
+                    'anc_count' => $anak->kehamilan ? $anak->kehamilan->pemeriksaans->count() : 0,
                     'catatan' => $anak->catatan ?: 'Tidak ada catatan khusus.',
                     'risiko_stunting' => $risiko['kategori_label'],
                     'risiko_stunting_key' => $risiko['kategori_key'],
@@ -302,7 +318,7 @@ class AnakController extends Controller
         $anak = Anak::findOrFail($id);
         $this->authorizeChildOwnership($anak, $user);
 
-        $kehamilans = Kehamilan::where('user_id', $user->id)->orderBy('id', 'desc')->get();
+        $kehamilans = $this->getUserKehamilans($user);
         $tanggalHariIni = Carbon::now()->translatedFormat('l, j F Y');
         $namaKeluarga = $user->name ?: 'Keluarga Pratama';
         $faskesInfo = 'Posyandu Mawar 1 & Puskesmas Sejahtera';
@@ -310,6 +326,8 @@ class AnakController extends Controller
         return view('DashboardPengguna.data-anak.edit', [
             'anak' => $anak,
             'kehamilans' => $kehamilans,
+            'kehamilanOptions' => $this->buildKehamilanDropdownOptions($kehamilans),
+            'kehamilanMetaMap' => $this->buildKehamilanMetaMap($kehamilans),
             'user' => $user,
             'namaKeluarga' => $namaKeluarga,
             'tanggalHariIni' => $tanggalHariIni,
@@ -351,7 +369,7 @@ class AnakController extends Controller
             'nama' => ['required', 'string', 'max:150'],
             'tanggal_lahir' => ['required', 'date', 'before_or_equal:' . $maxDate],
             'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
-            'kehamilan_id' => ['nullable', 'exists:kehamilans,id'],
+            'kehamilan_id' => ['nullable', Rule::exists('kehamilans', 'id')->where('user_id', $user->id)],
             'nik' => ['nullable', 'string', 'max:30'],
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'anak_ke' => ['nullable', 'integer', 'min:1', 'max:20'],
@@ -376,7 +394,15 @@ class AnakController extends Controller
             }
         }
 
+        if (!empty($validated['kehamilan_id']) && empty($validated['anak_ke'])) {
+            $linkedKehamilan = Kehamilan::where('user_id', $user->id)->find($validated['kehamilan_id']);
+            if ($linkedKehamilan?->kehamilan_ke) {
+                $validated['anak_ke'] = $linkedKehamilan->kehamilan_ke;
+            }
+        }
+
         $anak->update($validated);
+        $this->syncKehamilanWithAnak($anak);
 
         return redirect()->route('data-anak.index')
             ->with('success', "Perubahan data anak '{$anak->nama}' berhasil disimpan!");
@@ -398,5 +424,92 @@ class AnakController extends Controller
 
         return redirect()->route('data-anak.index')
             ->with('success', "Data anak '{$namaAnak}' berhasil dihapus dari catatan keluarga.");
+    }
+
+    /**
+     * Ambil daftar kehamilan milik user dengan relasi ANC & anak untuk integrasi form.
+     */
+    protected function getUserKehamilans(User $user)
+    {
+        return Kehamilan::with(['pemeriksaans', 'anaks'])
+            ->where('user_id', $user->id)
+            ->orderByDesc('kehamilan_ke')
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    /**
+     * Format opsi dropdown pink untuk pilihan keterkaitan kehamilan.
+     */
+    protected function buildKehamilanDropdownOptions($kehamilans): array
+    {
+        $options = [
+            ['val' => '', 'label' => '-- Tidak Terhubung / Tanpa Data Kehamilan --'],
+        ];
+
+        foreach ($kehamilans as $khm) {
+            $options[] = [
+                'val' => (string) $khm->id,
+                'label' => $khm->label,
+            ];
+        }
+
+        return $options;
+    }
+
+    /**
+     * Bangun metadata JSON per kehamilan untuk pratinjau & pengisian otomatis di form anak.
+     */
+    protected function buildKehamilanMetaMap($kehamilans): array
+    {
+        $map = [];
+        foreach ($kehamilans as $khm) {
+            $map[(string) $khm->id] = [
+                'id' => $khm->id,
+                'label' => $khm->label,
+                'kehamilan_ke' => $khm->kehamilan_ke,
+                'gravida' => $khm->gravida ?: 'G' . ($khm->kehamilan_ke ?: 1) . 'P0A0',
+                'status' => ucfirst($khm->status ?? 'berlangsung'),
+                'hpht' => $khm->hpht_formatted,
+                'hpl_atau_lahir' => $khm->status === 'melahirkan' && $khm->tanggal_persalinan
+                    ? $khm->tanggal_persalinan_formatted
+                    : $khm->hpl_formatted,
+                'label_tgl' => $khm->status === 'melahirkan' ? 'Tgl Persalinan' : 'Perkiraan Lahir (HPL)',
+                'tanggal_persalinan_raw' => $khm->tanggal_persalinan?->format('Y-m-d') ?? '',
+                'nama_anak' => $khm->nama_anak ?? '',
+                'anc_count' => $khm->pemeriksaans->count(),
+                'linked_anak_names' => $khm->anaks->pluck('nama')->implode(', '),
+                'detail_url' => route('kehamilan.show', $khm->id),
+            ];
+        }
+
+        return $map;
+    }
+
+    /**
+     * Sinkronisasi data anak baru/diperbarui kembali ke catatan kehamilan terkait.
+     */
+    protected function syncKehamilanWithAnak(Anak $anak): void
+    {
+        if (!$anak->kehamilan_id) {
+            return;
+        }
+
+        $kehamilan = Kehamilan::where('user_id', $anak->user_id)->find($anak->kehamilan_id);
+        if (!$kehamilan) {
+            return;
+        }
+
+        $updates = [];
+        if (empty($kehamilan->nama_anak)) {
+            $updates['nama_anak'] = $anak->nama;
+        }
+        if ($kehamilan->status === 'melahirkan' && empty($kehamilan->tanggal_persalinan) && $anak->tanggal_lahir) {
+            $updates['tanggal_persalinan'] = $anak->tanggal_lahir->format('Y-m-d');
+        }
+
+        if (!empty($updates)) {
+            $kehamilan->update($updates);
+        }
     }
 }

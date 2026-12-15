@@ -359,9 +359,13 @@
                                             <svg class="w-3.5 h-3.5 text-rose-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
                                                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                                             </svg>
-                                            <span class="{{ $anak->kehamilan ? 'text-slate-800' : 'text-slate-400' }}">
-                                                {{ $anak->kehamilan_terkait_label }}
-                                            </span>
+                                            @if($anak->kehamilan)
+                                                <a href="{{ route('kehamilan.show', $anak->kehamilan_id) }}" class="text-brand-700 hover:underline font-bold">
+                                                    {{ $anak->kehamilan_terkait_label }}
+                                                </a>
+                                            @else
+                                                <span class="text-slate-400">{{ $anak->kehamilan_terkait_label }}</span>
+                                            @endif
                                         </div>
                                     </div>
                                     <div>
@@ -452,10 +456,10 @@
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" onclick="closeModalTambah()"></div>
 
         <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-            <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-pink-100">
+            <div class="relative transform overflow-visible rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-pink-100">
                 
                 <!-- Modal Header -->
-                <div class="px-6 py-5 bg-gradient-to-r from-pink-50 via-rose-50 to-white border-b border-pink-100/80 flex items-center justify-between">
+                <div class="px-6 py-5 rounded-t-3xl bg-gradient-to-r from-pink-50 via-rose-50 to-white border-b border-pink-100/80 flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-2xl bg-brand-800 text-white flex items-center justify-center shadow-xs">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -525,20 +529,11 @@
                     </div>
 
                     <!-- Data Kehamilan Terkait (Acceptance Criteria) -->
-                    <div>
-                        <label for="kehamilan_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Hubungkan ke Data Kehamilan (Opsional)
-                        </label>
-                        <select id="kehamilan_id" name="kehamilan_id" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition cursor-pointer">
-                            <option value="">-- Tidak Terhubung / Tanpa Data Kehamilan --</option>
-                            @foreach($kehamilans as $khm)
-                                <option value="{{ $khm->id }}" {{ old('kehamilan_id') == $khm->id ? 'selected' : '' }}>
-                                    {{ $khm->label }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <p class="text-[10px] text-slate-400 mt-1">Hubungkan anak ini dengan catatan kehamilan untuk integrasi rekam medis ANC.</p>
-                    </div>
+                    <x-kehamilan-link-field
+                        :value="old('kehamilan_id', '')"
+                        :options="$kehamilanOptions"
+                        :metaMap="$kehamilanMetaMap"
+                    />
 
                     <!-- Informasi Kelahiran Tambahan (Accordion / Optional) -->
                     <div class="border-t border-slate-100 pt-3">
@@ -555,14 +550,21 @@
                                 <input type="number" id="anak_ke" name="anak_ke" value="{{ old('anak_ke') }}" min="1" max="20" placeholder="Contoh: 1" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
                             </div>
                             <div>
-                                <label for="golongan_darah" class="block text-[11px] font-semibold text-slate-600 mb-1">Golongan Darah</label>
-                                <select id="golongan_darah" name="golongan_darah" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
-                                    <option value="">Pilih</option>
-                                    <option value="A" {{ old('golongan_darah') == 'A' ? 'selected' : '' }}>A</option>
-                                    <option value="B" {{ old('golongan_darah') == 'B' ? 'selected' : '' }}>B</option>
-                                    <option value="AB" {{ old('golongan_darah') == 'AB' ? 'selected' : '' }}>AB</option>
-                                    <option value="O" {{ old('golongan_darah') == 'O' ? 'selected' : '' }}>O</option>
-                                </select>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Golongan Darah</label>
+                                <x-pink-dropdown
+                                    id="golongan_darah"
+                                    name="golongan_darah"
+                                    :value="old('golongan_darah', '')"
+                                    :options="[
+                                        ['val' => '', 'label' => 'Pilih'],
+                                        ['val' => 'A', 'label' => 'A'],
+                                        ['val' => 'B', 'label' => 'B'],
+                                        ['val' => 'AB', 'label' => 'AB'],
+                                        ['val' => 'O', 'label' => 'O'],
+                                    ]"
+                                    triggerClass="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800"
+                                    menuClass="w-full"
+                                />
                             </div>
                         </div>
 
@@ -770,7 +772,13 @@
                     document.getElementById('detailNama').innerText = d.nama;
                     document.getElementById('detailTglLahir').innerText = d.tanggal_lahir;
                     document.getElementById('detailUmur').innerText = d.umur;
-                    document.getElementById('detailKehamilan').innerText = d.kehamilan_terkait;
+                    const detailKhmEl = document.getElementById('detailKehamilan');
+                    if (d.kehamilan_url) {
+                        detailKhmEl.innerHTML = `<a href="${d.kehamilan_url}" class="text-brand-700 hover:underline font-bold">${d.kehamilan_terkait}</a>` +
+                            (d.anc_count > 0 ? ` <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-50 text-brand-700 ml-1">${d.anc_count} ANC</span>` : '');
+                    } else {
+                        detailKhmEl.innerText = d.kehamilan_terkait;
+                    }
                     document.getElementById('detailNik').innerText = d.nik;
                     document.getElementById('detailAnakKe').innerText = d.anak_ke;
                     document.getElementById('detailBerat').innerText = d.berat_lahir;

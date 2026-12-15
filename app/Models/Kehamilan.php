@@ -147,13 +147,35 @@ class Kehamilan extends Model
 
     /**
      * Label deskriptif kehamilan untuk dropdown / tampilan kartu.
-     * Contoh: "Kehamilan Ke-1 (Sarah Rahmawati)"
+     * Contoh: "Kehamilan Ke-1 (G1P0A0) • Berlangsung (HPHT 4 Nov 2026)"
      */
     public function getLabelAttribute(): string
     {
-        $ibuName = $this->user ? $this->user->name : 'Ibu';
-        $gravida = $this->gravida ?: ('Kehamilan Ke-' . $this->id);
-        return "{$gravida} ({$ibuName})";
+        $ke = $this->kehamilan_ke ?: $this->id;
+        $gravida = $this->gravida ?: ('G' . $ke . 'P' . max(0, $ke - 1) . 'A0');
+        $prefix = str_contains(strtolower($gravida), 'kehamilan')
+            ? $gravida
+            : "Kehamilan Ke-{$ke} ({$gravida})";
+
+        $statusLabel = match ($this->status) {
+            'melahirkan' => 'Melahirkan',
+            'keguguran' => 'Keguguran',
+            default => 'Berlangsung',
+        };
+
+        if ($this->status === 'melahirkan' && $this->nama_anak) {
+            return "{$prefix} • {$statusLabel} — {$this->nama_anak}";
+        }
+
+        if ($this->status === 'melahirkan' && $this->tanggal_persalinan) {
+            return "{$prefix} • {$statusLabel} ({$this->tanggal_persalinan_formatted})";
+        }
+
+        if ($this->hpht) {
+            return "{$prefix} • {$statusLabel} (HPHT {$this->hpht_formatted})";
+        }
+
+        return "{$prefix} • {$statusLabel}";
     }
 
     /**

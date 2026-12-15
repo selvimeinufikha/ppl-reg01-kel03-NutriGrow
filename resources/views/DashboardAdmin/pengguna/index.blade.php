@@ -200,15 +200,6 @@
                             </svg>
                             <span>Ekspor Data Pasien (XLS)</span>
                         </a>
-
-                        <button type="button"
-                                onclick="openTambahModal()"
-                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0369a1] hover:bg-[#075985] text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                            </svg>
-                            <span>+ Tambah Pengguna Baru</span>
-                        </button>
                     </div>
                 </div>
 
@@ -598,13 +589,8 @@
                                                 @else
                                                     <h3 class="text-sm font-extrabold text-slate-800">Belum ada akun pengguna terdaftar</h3>
                                                     <p class="text-xs text-slate-500 leading-relaxed">
-                                                        Daftar akun pengguna saat ini masih kosong. Pengguna yang mendaftar atau ditambahkan ke sistem akan muncul di tabel ini.
+                                                        Daftar akun pengguna saat ini masih kosong. Pengguna yang mendaftar ke sistem akan muncul di tabel ini.
                                                     </p>
-                                                    <div class="pt-2">
-                                                        <button type="button" onclick="openTambahModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0369a1] hover:bg-[#075985] text-white font-bold text-xs shadow-2xs transition cursor-pointer">
-                                                            <span>+ Tambah Pengguna Baru</span>
-                                                        </button>
-                                                    </div>
                                                 @endif
                                             </div>
                                         </td>
@@ -825,63 +811,6 @@
         </div>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- MODAL 2: TAMBAH PENGGUNA BARU (INPUT MANUAL ADMIN)                  -->
-    <!-- =================================================================== -->
-    <div id="tambahModalBackdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto" onclick="if(event.target === this) closeTambahModal()">
-        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8 animate-modal-pop">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <div>
-                    <h2 class="text-base font-extrabold text-slate-900">Tambah Pengguna Baru</h2>
-                    <p class="text-[11px] text-slate-500">Daftarkan akun pasien / ibu hamil / wali balita ke sistem.</p>
-                </div>
-                <button type="button" onclick="closeTambahModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <form action="{{ route('admin.pengguna.store') }}" method="POST" class="p-6 space-y-4 text-xs">
-                @csrf
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="Masukkan nama lengkap pengguna" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Email <span class="text-rose-500">*</span></label>
-                        <input type="email" name="email" value="{{ old('email') }}" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Kata Sandi Awal <span class="text-rose-500">*</span></label>
-                        <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">NIK (Opsional)</label>
-                        <input type="text" name="nik" value="{{ old('nik') }}" placeholder="16 digit NIK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">No. Telepon / WhatsApp</label>
-                        <input type="text" name="no_telepon" value="{{ old('no_telepon') }}" placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Alamat Domisili</label>
-                    <textarea name="alamat" rows="2" placeholder="Jl. Contoh No. 12, RT/RW" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">{{ old('alamat') }}</textarea>
-                </div>
-
-                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeTambahModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#0369a1] hover:bg-[#075985] text-white font-bold shadow-xs cursor-pointer">Simpan Pengguna</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     @include('DashboardAdmin.pengguna._confirm-action-modal')
 
     <script>
@@ -1033,18 +962,6 @@
             backdrop.classList.remove('flex');
         }
 
-        function openTambahModal() {
-            const backdrop = document.getElementById('tambahModalBackdrop');
-            backdrop.classList.remove('hidden');
-            backdrop.classList.add('flex');
-        }
-
-        function closeTambahModal() {
-            const backdrop = document.getElementById('tambahModalBackdrop');
-            backdrop.classList.add('hidden');
-            backdrop.classList.remove('flex');
-        }
-
         function escapeHtml(text) {
             if (text === null || text === undefined) return '';
             return String(text)
@@ -1058,7 +975,6 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 closeDetailModal();
-                closeTambahModal();
             }
         });
     </script>

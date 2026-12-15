@@ -301,9 +301,15 @@
 
                                         <!-- Kehamilan Terkait -->
                                         <td class="px-5 py-4">
-                                            <span class="text-xs {{ $anak->kehamilan ? 'text-slate-800 font-semibold' : 'text-slate-400' }}">
-                                                {{ $anak->kehamilan_terkait_label }}
-                                            </span>
+                                            @if($anak->kehamilan)
+                                                <a href="{{ route('kehamilan.show', $anak->kehamilan_id) }}" class="text-xs text-brand-700 hover:underline font-bold">
+                                                    {{ $anak->kehamilan_terkait_label }}
+                                                </a>
+                                            @else
+                                                <span class="text-xs text-slate-400">
+                                                    {{ $anak->kehamilan_terkait_label }}
+                                                </span>
+                                            @endif
                                         </td>
 
                                         <!-- Aksi -->

@@ -161,18 +161,16 @@
                                 <input type="number" id="kehamilan_ke" name="kehamilan_ke" value="{{ old('kehamilan_ke', $kehamilan->kehamilan_ke) }}" min="1" max="20" required class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-semibold text-slate-800 transition">
                             </div>
 
-                            <!-- Pasangan -->
+                            <!-- Pasangan (Terhubung Otomatis) -->
+                            @php($autoPasangan = $kehamilan->pasangan ?? $pasangans->first())
                             <div class="sm:col-span-2">
-                                <label for="pasangan_id" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
                                     Data Pasangan (Calon Ayah)
                                 </label>
-                                <select id="pasangan_id" name="pasangan_id" class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-semibold text-slate-800 transition">
-                                    @foreach ($pasangans as $pasangan)
-                                        <option value="{{ $pasangan->id }}" {{ old('pasangan_id', $kehamilan->pasangan_id) == $pasangan->id ? 'selected' : '' }}>
-                                            {{ $pasangan->nama_lengkap }} ({{ $pasangan->hubungan ?? 'Suami' }})
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <input type="hidden" id="pasangan_id" name="pasangan_id" value="{{ old('pasangan_id', $autoPasangan?->id) }}">
+                                <div class="w-full px-4 py-2.5 text-xs rounded-xl border border-pink-200/80 bg-pink-50/40 font-semibold text-slate-800">
+                                    {{ $autoPasangan ? $autoPasangan->nama_lengkap . ' (' . ($autoPasangan->hubungan ?? 'Calon Ayah') . ')' : 'Belum ada data pasangan' }}
+                                </div>
                             </div>
                         </div>
                     </div>

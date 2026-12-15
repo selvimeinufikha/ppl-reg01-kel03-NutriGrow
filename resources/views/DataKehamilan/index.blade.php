@@ -464,10 +464,21 @@
                                 </div>
                             @endif
 
-                            @if ($isMelahirkan)
-                                <div class="flex items-center gap-2 p-3 bg-blue-50/70 border border-blue-100 rounded-2xl text-xs text-blue-800 font-medium">
-                                    <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Data anak telah terdaftar resmi di menu <strong>Data Anak</strong></span>
+                            @if ($item->anaks->isNotEmpty() || $isMelahirkan)
+                                <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50/70 border border-blue-100 rounded-2xl text-xs text-blue-800 font-medium">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        <span>
+                                            @if ($item->anaks->isNotEmpty())
+                                                Terhubung ke <strong>Data Anak</strong>: <strong>{{ $item->anaks->pluck('nama')->implode(', ') }}</strong>
+                                            @else
+                                                Data anak telah terdaftar resmi di menu <strong>Data Anak</strong>
+                                            @endif
+                                        </span>
+                                    </div>
+                                    <a href="{{ route('data-anak.index') }}" class="text-[11px] font-bold text-blue-700 hover:underline shrink-0">
+                                        Lihat Data Anak &rarr;
+                                    </a>
                                 </div>
                             @endif
 
@@ -582,24 +593,17 @@
                         </select>
                     </div>
 
-                    <!-- Field: Data Pasangan (Relasi Model) -->
+                    <!-- Field: Data Pasangan (Terhubung Otomatis) -->
+                    @php($autoPasangan = $pasangans->first())
                     <div>
-                        <label for="pasangan_id" class="block text-xs font-bold text-slate-700 mb-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
                             Data Pasangan (Calon Ayah)
                         </label>
-                        <select id="pasangan_id" name="pasangan_id" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium text-slate-800 transition">
-                            @foreach ($pasangans as $pasangan)
-                                <option value="{{ $pasangan->id }}">{{ $pasangan->nama_lengkap }} ({{ $pasangan->hubungan ?? 'Suami' }})</option>
-                            @endforeach
-                            <option value="">+ Tambah Pasangan Baru...</option>
-                        </select>
+                        <input type="hidden" id="pasangan_id" name="pasangan_id" value="{{ $autoPasangan?->id }}">
+                        <div class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-pink-200/80 bg-pink-50/40 font-medium text-slate-800">
+                            {{ $autoPasangan ? $autoPasangan->nama_lengkap . ' (' . ($autoPasangan->hubungan ?? 'Calon Ayah') . ')' : 'Belum ada data pasangan' }}
+                        </div>
                     </div>
-                </div>
-
-                <!-- Input Pasangan Baru jika diperlukan -->
-                <div id="rowPasanganBaru" class="hidden">
-                    <label for="nama_pasangan_baru" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Pasangan Baru</label>
-                    <input type="text" id="nama_pasangan_baru" name="nama_pasangan_baru" placeholder="Contoh: Dimas Prasetyo" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium text-slate-800 transition">
                 </div>
 
                 <!-- Interactive Live Calculation Preview -->
@@ -715,16 +719,6 @@
             document.getElementById('modalTambahKehamilan').classList.add('hidden');
             hideErrorBanner();
         }
-
-        document.getElementById('pasangan_id').addEventListener('change', function() {
-            const rowBaru = document.getElementById('rowPasanganBaru');
-            if (this.value === '') {
-                rowBaru.classList.remove('hidden');
-                document.getElementById('nama_pasangan_baru').focus();
-            } else {
-                rowBaru.classList.add('hidden');
-            }
-        });
 
         // Hitung perkiraan HPL, usia gestasi, dan trimester saat input HPHT berubah
         function hitungPerkiraanOtomatis() {

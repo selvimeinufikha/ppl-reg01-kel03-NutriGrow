@@ -144,19 +144,13 @@
                                 </div>
                             </div>
 
-                            <div>
-                                <label for="kehamilan_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                                    Hubungkan ke Data Kehamilan
-                                </label>
-                                <select id="kehamilan_id" name="kehamilan_id" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition cursor-pointer">
-                                    <option value="">-- Tidak Terhubung / Tanpa Data Kehamilan --</option>
-                                    @foreach($kehamilans as $khm)
-                                        <option value="{{ $khm->id }}" {{ old('kehamilan_id', $anak->kehamilan_id) == $khm->id ? 'selected' : '' }}>
-                                            {{ $khm->label }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
+                            <x-kehamilan-link-field
+                                :value="old('kehamilan_id', $anak->kehamilan_id ?? '')"
+                                :options="$kehamilanOptions"
+                                :metaMap="$kehamilanMetaMap"
+                                label="Hubungkan ke Data Kehamilan"
+                                helperText="Pilih catatan kehamilan ibu untuk integrasi rekam medis ANC & persalinan."
+                            />
                         </div>
                     </div>
 
@@ -194,14 +188,21 @@
                                 <input type="number" step="0.1" id="lingkar_kepala_lahir" name="lingkar_kepala_lahir" value="{{ old('lingkar_kepala_lahir', $anak->lingkar_kepala_lahir) }}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
                             </div>
                             <div>
-                                <label for="golongan_darah" class="block text-xs font-semibold text-slate-700 mb-1">Golongan Darah</label>
-                                <select id="golongan_darah" name="golongan_darah" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
-                                    <option value="">Pilih Golongan</option>
-                                    <option value="A" {{ old('golongan_darah', $anak->golongan_darah) == 'A' ? 'selected' : '' }}>A</option>
-                                    <option value="B" {{ old('golongan_darah', $anak->golongan_darah) == 'B' ? 'selected' : '' }}>B</option>
-                                    <option value="AB" {{ old('golongan_darah', $anak->golongan_darah) == 'AB' ? 'selected' : '' }}>AB</option>
-                                    <option value="O" {{ old('golongan_darah', $anak->golongan_darah) == 'O' ? 'selected' : '' }}>O</option>
-                                </select>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Golongan Darah</label>
+                                <x-pink-dropdown
+                                    id="golongan_darah"
+                                    name="golongan_darah"
+                                    :value="old('golongan_darah', $anak->golongan_darah ?? '')"
+                                    :options="[
+                                        ['val' => '', 'label' => 'Pilih Golongan'],
+                                        ['val' => 'A', 'label' => 'A'],
+                                        ['val' => 'B', 'label' => 'B'],
+                                        ['val' => 'AB', 'label' => 'AB'],
+                                        ['val' => 'O', 'label' => 'O'],
+                                    ]"
+                                    triggerClass="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800"
+                                    menuClass="w-full"
+                                />
                             </div>
                         </div>
 

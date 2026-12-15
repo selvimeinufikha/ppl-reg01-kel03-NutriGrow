@@ -39,7 +39,7 @@ class KehamilanController extends Controller
         $user = $this->getActiveUser();
         Carbon::setLocale('id');
 
-        $query = Kehamilan::with('pasangan')
+        $query = Kehamilan::with(['pasangan', 'anaks'])
             ->where('user_id', $user->id);
 
         // Filter berdasarkan status
@@ -214,7 +214,7 @@ class KehamilanController extends Controller
     public function show(Request $request, $id)
     {
         $user = $this->getActiveUser();
-        $kehamilan = Kehamilan::with('pasangan')
+        $kehamilan = Kehamilan::with(['pasangan', 'anaks'])
             ->where('user_id', $user->id)
             ->findOrFail($id);
 
@@ -258,7 +258,7 @@ class KehamilanController extends Controller
     public function edit($id)
     {
         $user = $this->getActiveUser();
-        $kehamilan = Kehamilan::with('pasangan')
+        $kehamilan = Kehamilan::with(['pasangan', 'anaks'])
             ->where('user_id', $user->id)
             ->findOrFail($id);
 

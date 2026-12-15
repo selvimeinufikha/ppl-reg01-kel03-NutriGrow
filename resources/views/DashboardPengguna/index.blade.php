@@ -128,22 +128,6 @@
                             &bull; ID: {{ $userId }}
                         </span>
                     </div>
-
-                    <!-- Top Action Buttons -->
-                    <div class="flex items-center gap-2.5">
-                        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-pink-200/90 text-brand-600 hover:bg-pink-50/80 font-bold text-xs shadow-2xs transition cursor-pointer">
-                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                            </svg>
-                            <span>Faskes Saya</span>
-                        </button>
-                        <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 hover:shadow-lg transition cursor-pointer">
-                            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                            </svg>
-                            <span>Jadwal Baru</span>
-                        </button>
-                    </div>
                 </div>
 
                 <!-- Big Greeting -->
