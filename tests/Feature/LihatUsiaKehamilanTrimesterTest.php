@@ -141,6 +141,8 @@ class LihatUsiaKehamilanTrimesterTest extends TestCase
         $response->assertDontSee('Aksi Cepat Layanan NutriGrow');
         $response->assertDontSee('Integrasi SatuSehat Kemenkes');
         $response->assertDontSee('Konsultasi Prioritas');
+        $response->assertDontSee('Akun Terverifikasi');
+        $response->assertDontSee('Notifikasi Kesehatan Terkini');
     }
 
     /**
@@ -163,6 +165,8 @@ class LihatUsiaKehamilanTrimesterTest extends TestCase
         $response->assertDontSee('Aksi Cepat Layanan NutriGrow');
         $response->assertDontSee('Integrasi SatuSehat Kemenkes');
         $response->assertDontSee('Konsultasi Prioritas');
+        $response->assertDontSee('Akun Terverifikasi');
+        $response->assertDontSee('Notifikasi Kesehatan Terkini');
     }
 
     /**

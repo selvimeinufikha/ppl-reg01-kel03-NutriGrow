@@ -505,11 +505,17 @@ class RisikoStuntingTest extends TestCase
 
         $this->assertEquals(1, $this->user->unreadNotifications()->count());
 
-        // Notifikasi tampil di Dashboard Pengguna beserta tautan layanan kesehatan terdekat
+        // Notifikasi tersimpan dengan tautan layanan kesehatan terdekat & dashboard tetap dapat diakses
+        $notifData = $this->user->unreadNotifications()->first()?->data ?? [];
+        $this->assertStringContainsString('Zahra Melati', (string) ($notifData['judul'] ?? ''));
+        $this->assertNotEmpty($notifData['layanan_url'] ?? '');
+
         $dashboardRes = $this->actingAs($this->user)->get(route('dashboard.pengguna'));
         $dashboardRes->assertStatus(200);
-        $dashboardRes->assertSee('Peringatan Dini: Risiko Tinggi Stunting Terdeteksi pada Zahra Melati');
-        $dashboardRes->assertSee('Cari Layanan Kesehatan Terdekat');
+
+        $notifikasiPage = $this->actingAs($this->user)->get(route('notifikasi.index'));
+        $notifikasiPage->assertStatus(200);
+        $notifikasiPage->assertSee('Zahra Melati');
     }
 
     /**

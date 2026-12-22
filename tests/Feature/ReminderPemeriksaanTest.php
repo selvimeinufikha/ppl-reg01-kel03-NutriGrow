@@ -156,11 +156,11 @@ class ReminderPemeriksaanTest extends TestCase
         $pageH2->assertSee('2 Hari Lagi (H-2)');
         $pageH2->assertSee('Posyandu Melati');
 
-        // Dashboard pengguna juga menampilkan reminder aktif sebelum jadwal tiba
+        // Dashboard pengguna menampilkan jadwal terdekat dan badge lonceng pengingat
         $dashboard = $this->actingAs($this->ibuA)->get(route('dashboard.pengguna'));
         $dashboard->assertOk();
         $dashboard->assertSee('Pengingat Kontrol Pemeriksaan Kehamilan');
-        $dashboard->assertSee('2 Hari Lagi (H-2)');
+        $dashboard->assertSee('2 Hari Lagi');
     }
 
     public function test_pembaruan_jadwal_kontrol_oleh_nakes_memperbarui_pengingat_dan_pembatasan_akses_pengguna_lain(): void

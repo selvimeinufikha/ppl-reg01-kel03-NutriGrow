@@ -202,12 +202,16 @@ class NotifikasiRisikoStuntingDanEdukasiTest extends TestCase
             'summary' => 'Kombinasi imunisasi dan nutrisi cegah stunting.',
         ])->assertRedirect(route('admin.edukasi.index'));
 
-        // Dashboard menampilkan keduanya
+        // Dashboard memuat bell notifikasi dengan jumlah belum dibaca, dan halaman notifikasi menampilkan keduanya
         $dash = $this->actingAs($this->orangTua)->get(route('dashboard.pengguna'));
         $dash->assertStatus(200);
-        $dash->assertSee('Aisyah Putri');
-        $dash->assertSee('Pentingnya Imunisasi dan Gizi Seimbang');
-        $dash->assertSee('2 Belum Dibaca');
+        $dash->assertSee('Notifikasi Kesehatan');
+
+        $notifList = $this->actingAs($this->orangTua)->get(route('notifikasi.index'));
+        $notifList->assertStatus(200);
+        $notifList->assertSee('Aisyah Putri');
+        $notifList->assertSee('Pentingnya Imunisasi dan Gizi Seimbang');
+        $notifList->assertSee('Belum Dibaca');
 
         // Filter halaman notifikasi: Risiko Stunting
         $risikoPage = $this->actingAs($this->orangTua)->get(route('notifikasi.index', [

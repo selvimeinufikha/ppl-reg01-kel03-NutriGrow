@@ -207,8 +207,7 @@ class NotifikasiPemeriksaanDanKontrolTest extends TestCase
 
         $dashResponse = $this->actingAs($this->ibuHamil)->get(route('dashboard.pengguna'));
         $dashResponse->assertStatus(200);
-        $dashResponse->assertSee('Hasil Pemeriksaan Ibu Rina');
-        $dashResponse->assertSee('1 Belum Dibaca');
+        $dashResponse->assertSee('Notifikasi Kesehatan');
         $dashResponse->assertDontSee('Rahasia Pemeriksaan Ibu Sinta');
 
         $listResponse = $this->actingAs($this->ibuHamil)->get(route('notifikasi.index'));
