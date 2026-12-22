@@ -118,12 +118,6 @@ class InformasiNutrisiController extends Controller
      */
     public function create()
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi. Penambahan data merupakan wewenang Tenaga Kesehatan.',
-            ]);
-        }
-
         return view('DashboardPengguna.informasi-nutrisi.create', [
             'daftarFase' => InformasiNutrisi::DAFTAR_FASE,
             'daftarKondisi' => InformasiNutrisi::DAFTAR_KONDISI,
@@ -138,37 +132,7 @@ class InformasiNutrisiController extends Controller
      */
     public function store(Request $request)
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi.',
-                ], 403);
-            }
-            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data informasi nutrisi. Penambahan data merupakan wewenang Tenaga Kesehatan.',
-            ]);
-        }
-
-        $validated = $request->validate([
-            'nama_bahan_menu' => ['required', 'string', 'max:255'],
-            'kandungan_gizi' => ['required', 'string'],
-            'kategori_fase' => ['required', 'string', 'in:' . implode(',', array_keys(InformasiNutrisi::DAFTAR_FASE))],
-            'kategori_kondisi' => ['required', 'string', 'in:' . implode(',', array_keys(InformasiNutrisi::DAFTAR_KONDISI))],
-            'saran_penggunaan' => ['required', 'string'],
-            'deskripsi_manfaat' => ['nullable', 'string'],
-            'foto' => ['nullable', 'string', 'max:500'],
-        ], [
-            'nama_bahan_menu.required' => 'Nama bahan atau menu makanan/gizi wajib diisi.',
-            'nama_bahan_menu.string' => 'Nama bahan atau menu harus berupa teks valid.',
-            'nama_bahan_menu.max' => 'Nama bahan atau menu tidak boleh melebihi 255 karakter.',
-            'kandungan_gizi.required' => 'Kandungan gizi (misal: protein, vitamin, kalsium, zat besi) wajib diisi.',
-            'kategori_fase.required' => 'Kategori fase kehidupan wajib dipilih.',
-            'kategori_fase.in' => 'Kategori fase yang dipilih tidak valid.',
-            'kategori_kondisi.required' => 'Kategori kondisi atau tujuan nutrisi wajib dipilih.',
-            'kategori_kondisi.in' => 'Kategori kondisi yang dipilih tidak valid.',
-            'saran_penggunaan.required' => 'Saran penggunaan atau anjuran konsumsi wajib diisi.',
-        ]);
+        $validated = $this->validateNutrisiInput($request, '/images/nutrisi/porsi-isi-piringku.jpg');
 
         $admin = $this->getActiveAdmin();
         $validated['created_by'] = $admin ? $admin->id : null;
@@ -188,7 +152,7 @@ class InformasiNutrisiController extends Controller
             : route('informasi-nutrisi.index');
 
         return redirect($redirectRoute)
-            ->with('success', "Informasi nutrisi '{$nutrisi->nama_bahan_menu}' berhasil ditambahkan ke katalog!");
+            ->with('success', "Informasi nutrisi '{$nutrisi->nama_bahan_menu}' berhasil ditambahkan ke katalog dan langsung tampil di Rekomendasi Nutrisi pengguna!");
     }
 
     /**
@@ -213,12 +177,6 @@ class InformasiNutrisiController extends Controller
      */
     public function edit($id)
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi. Pengubahan data merupakan wewenang Tenaga Kesehatan.',
-            ]);
-        }
-
         $nutrisi = InformasiNutrisi::findOrFail($id);
 
         $viewName = request()->is('admin*')
@@ -244,39 +202,9 @@ class InformasiNutrisiController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi.',
-                ], 403);
-            }
-            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data informasi nutrisi. Pengubahan data merupakan wewenang Tenaga Kesehatan.',
-            ]);
-        }
-
         $nutrisi = InformasiNutrisi::findOrFail($id);
 
-        $validated = $request->validate([
-            'nama_bahan_menu' => ['required', 'string', 'max:255'],
-            'kandungan_gizi' => ['required', 'string'],
-            'kategori_fase' => ['required', 'string', 'in:' . implode(',', array_keys(InformasiNutrisi::DAFTAR_FASE))],
-            'kategori_kondisi' => ['required', 'string', 'in:' . implode(',', array_keys(InformasiNutrisi::DAFTAR_KONDISI))],
-            'saran_penggunaan' => ['required', 'string'],
-            'deskripsi_manfaat' => ['nullable', 'string'],
-            'foto' => ['nullable', 'string', 'max:500'],
-        ], [
-            'nama_bahan_menu.required' => 'Nama bahan atau menu makanan/gizi wajib diisi.',
-            'nama_bahan_menu.string' => 'Nama bahan atau menu harus berupa teks valid.',
-            'nama_bahan_menu.max' => 'Nama bahan atau menu tidak boleh melebihi 255 karakter.',
-            'kandungan_gizi.required' => 'Kandungan gizi (misal: protein, vitamin, kalsium, zat besi) wajib diisi.',
-            'kategori_fase.required' => 'Kategori fase kehidupan wajib dipilih.',
-            'kategori_fase.in' => 'Kategori fase yang dipilih tidak valid.',
-            'kategori_kondisi.required' => 'Kategori kondisi atau tujuan nutrisi wajib dipilih.',
-            'kategori_kondisi.in' => 'Kategori kondisi yang dipilih tidak valid.',
-            'saran_penggunaan.required' => 'Saran penggunaan atau anjuran konsumsi wajib diisi.',
-        ]);
+        $validated = $this->validateNutrisiInput($request, $nutrisi->foto);
 
         $nutrisi->update($validated);
 
@@ -303,18 +231,6 @@ class InformasiNutrisiController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk informasi nutrisi.',
-                ], 403);
-            }
-            return redirect()->route('admin.informasi-nutrisi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data informasi nutrisi. Penghapusan data merupakan wewenang Tenaga Kesehatan.',
-            ]);
-        }
-
         $nutrisi = InformasiNutrisi::findOrFail($id);
         $nama = $nutrisi->nama_bahan_menu;
         $nutrisi->delete();
@@ -332,5 +248,51 @@ class InformasiNutrisiController extends Controller
 
         return redirect($redirectRoute)
             ->with('success', "Informasi nutrisi '{$nama}' berhasil dihapus!");
+    }
+
+    /**
+     * Validasi input informasi nutrisi & tangani unggahan gambar/URL foto.
+     */
+    private function validateNutrisiInput(Request $request, ?string $fallbackFoto = null): array
+    {
+        $validated = $request->validate([
+            'nama_bahan_menu' => ['required', 'string', 'max:255'],
+            'kandungan_gizi' => ['required', 'string'],
+            'kategori_fase' => ['required', 'string', 'in:' . implode(',', array_keys(InformasiNutrisi::DAFTAR_FASE))],
+            'kategori_kondisi' => ['required', 'string', 'in:' . implode(',', array_keys(InformasiNutrisi::DAFTAR_KONDISI))],
+            'saran_penggunaan' => ['required', 'string'],
+            'deskripsi_manfaat' => ['nullable', 'string'],
+            'foto' => ['nullable', 'string', 'max:500'],
+            'foto_file' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+        ], [
+            'nama_bahan_menu.required' => 'Nama bahan atau menu makanan/gizi wajib diisi.',
+            'nama_bahan_menu.string' => 'Nama bahan atau menu harus berupa teks valid.',
+            'nama_bahan_menu.max' => 'Nama bahan atau menu tidak boleh melebihi 255 karakter.',
+            'kandungan_gizi.required' => 'Kandungan gizi (misal: protein, vitamin, kalsium, zat besi) wajib diisi.',
+            'kategori_fase.required' => 'Kategori fase kehidupan wajib dipilih.',
+            'kategori_fase.in' => 'Kategori fase yang dipilih tidak valid.',
+            'kategori_kondisi.required' => 'Kategori kondisi atau tujuan nutrisi wajib dipilih.',
+            'kategori_kondisi.in' => 'Kategori kondisi yang dipilih tidak valid.',
+            'saran_penggunaan.required' => 'Saran penggunaan atau anjuran konsumsi wajib diisi.',
+            'foto_file.image' => 'File foto harus berupa gambar (JPG, PNG, atau WebP).',
+            'foto_file.max' => 'Ukuran file foto maksimal 5 MB.',
+        ]);
+
+        unset($validated['foto_file']);
+
+        if ($request->hasFile('foto_file')) {
+            $file = $request->file('foto_file');
+            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $dest = public_path('images/nutrisi/uploads');
+            if (!file_exists($dest)) {
+                mkdir($dest, 0755, true);
+            }
+            $file->move($dest, $filename);
+            $validated['foto'] = '/images/nutrisi/uploads/' . $filename;
+        } elseif (empty($validated['foto'])) {
+            $validated['foto'] = $fallbackFoto;
+        }
+
+        return $validated;
     }
 }

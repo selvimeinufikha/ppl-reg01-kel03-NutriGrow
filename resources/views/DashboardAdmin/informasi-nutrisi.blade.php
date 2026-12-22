@@ -157,7 +157,18 @@
                     </div>
                 @endif
 
-                <!-- Title & Top Action Buttons (Persis Mockup) -->
+                @if($errors->any())
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start justify-between gap-3">
+                        <ul class="list-disc list-inside space-y-0.5">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                        <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button>
+                    </div>
+                @endif
+
+                <!-- Title & Top Action Buttons -->
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -169,34 +180,13 @@
                     </div>
 
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        @if(!$isSuperAdmin)
-                            <a href="{{ route('admin.informasi-nutrisi.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-md shadow-sky-600/20 transition cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                                </svg>
-                                <span>Tambah Informasi Nutrisi</span>
-                            </a>
-                        @endif
+                        <button type="button" onclick="openAddNutrisiModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-md shadow-sky-600/20 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                            </svg>
+                            <span>Tambah Informasi Nutrisi</span>
+                        </button>
                     </div>
-                </div>
-
-                <!-- Info Box: Pemisahan Modul Klinis Faskes -->
-                <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-100/90 flex items-start justify-between gap-3 text-xs">
-                    <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 mt-0.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="font-extrabold text-slate-800">Terhubung dengan Rekomendasi Nutrisi Pengguna</span>
-                                <span class="px-2 py-0.5 rounded-full bg-sky-200/70 text-sky-800 font-bold text-[10px]">Master Data Pangan</span>
-                            </div>
-                            <p class="text-slate-600 leading-relaxed">
-                                Seluruh daftar pangan dan anjuran konsumsi pada halaman ini tersinkronisasi langsung dengan halaman <strong>Rekomendasi Nutrisi</strong> di Portal Pengguna. Untuk kurasi artikel edukasi, kelola pada menu <a href="{{ route('admin.edukasi.index') }}" class="font-bold text-[#0284c7] hover:underline">Data Edukasi Gizi</a>.
-                            </p>
-                        </div>
-                    </div>
-                    <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">&times;</button>
                 </div>
 
                 <!-- 4 KPI CARDS (100% DATA RIIL DARI DATABASE) -->
@@ -424,20 +414,18 @@
                                             </span>
                                         </td>
 
-                                        <!-- Aksi (Detail Saja untuk Super Admin, CRUD untuk Nakes) -->
+                                        <!-- Aksi (Detail, Ubah & Hapus) -->
                                         <td class="px-5 py-4 text-center">
                                             <div class="inline-flex items-center gap-2 text-slate-400">
                                                 <button type="button" onclick="openDetailNutrisiModal({{ json_encode($item) }})" class="p-1 hover:text-sky-600 transition cursor-pointer" title="Lihat Detail">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                                 </button>
-                                                @if(!$isSuperAdmin)
-                                                    <a href="{{ route('admin.informasi-nutrisi.edit', $item->id) }}" class="p-1 hover:text-amber-600 transition" title="Ubah">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                                    </a>
-                                                    <button type="button" onclick="confirmDeleteNutrisi({{ $item->id }}, '{{ addslashes($item->nama_bahan_menu) }}')" class="p-1 hover:text-rose-600 transition cursor-pointer" title="Hapus">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                                    </button>
-                                                @endif
+                                                <a href="{{ route('admin.informasi-nutrisi.edit', $item->id) }}" class="p-1 hover:text-amber-600 transition" title="Ubah">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                                </a>
+                                                <button type="button" onclick="confirmDeleteNutrisi({{ $item->id }}, '{{ addslashes($item->nama_bahan_menu) }}')" class="p-1 hover:text-rose-600 transition cursor-pointer" title="Hapus">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -568,8 +556,145 @@
         </div>
     </div>
 
+    <!-- MODAL TAMBAH INFORMASI NUTRISI -->
+    <div id="add-nutrisi-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Tambah Informasi Nutrisi</h3>
+                        <p class="text-xs text-slate-500">Data akan otomatis muncul di halaman Rekomendasi Nutrisi pengguna</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAddNutrisiModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form action="{{ route('admin.informasi-nutrisi.store') }}" method="POST" enctype="multipart/form-data" class="mt-5 space-y-4">
+                @csrf
+
+                <div>
+                    <label for="add_nama_bahan_menu" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Nama Bahan / Menu Makanan <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="add_nama_bahan_menu" name="nama_bahan_menu" required value="{{ old('nama_bahan_menu') }}"
+                           placeholder="Contoh: Ikan Kembung &amp; Telur Ayam: Sumber Protein Hewani"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="add_kategori_fase" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Kategori Fase Kehidupan <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="add_kategori_fase" name="kategori_fase" required
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                            <option value="">-- Pilih Fase --</option>
+                            @foreach($daftarFase as $fKey => $fLabel)
+                                <option value="{{ $fKey }}" {{ old('kategori_fase') === $fKey ? 'selected' : '' }}>{{ $fLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="add_kategori_kondisi" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Kategori Kondisi / Nutrisi <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="add_kategori_kondisi" name="kategori_kondisi" required
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                            <option value="">-- Pilih Kondisi --</option>
+                            @foreach($daftarKondisi as $kKey => $kLabel)
+                                <option value="{{ $kKey }}" {{ old('kategori_kondisi') === $kKey ? 'selected' : '' }}>{{ $kLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="add_kandungan_gizi" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Kandungan Gizi Utama <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="add_kandungan_gizi" name="kandungan_gizi" required value="{{ old('kandungan_gizi') }}"
+                           placeholder="Contoh: DHA, Protein 18g, Omega-3, Zat Besi, Kalsium"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                </div>
+
+                <div>
+                    <label for="add_saran_penggunaan" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Saran Penggunaan &amp; Anjuran Konsumsi <span class="text-rose-500">*</span>
+                    </label>
+                    <textarea id="add_saran_penggunaan" name="saran_penggunaan" rows="3" required
+                              placeholder="Contoh: Konsumsi 2-3 kali seminggu dikukus atau dibuat sup hangat..."
+                              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">{{ old('saran_penggunaan') }}</textarea>
+                </div>
+
+                <div>
+                    <label for="add_deskripsi_manfaat" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Manfaat Klinis &amp; Pencegahan Stunting (Opsional)
+                    </label>
+                    <textarea id="add_deskripsi_manfaat" name="deskripsi_manfaat" rows="2"
+                              placeholder="Jelaskan manfaat bagi ibu hamil, menyusui, atau tumbuh kembang anak..."
+                              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">{{ old('deskripsi_manfaat') }}</textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Menu / Bahan Makanan (Opsional)</label>
+                    <label class="block border-2 border-dashed border-slate-200 hover:border-sky-400 rounded-2xl p-3 text-center cursor-pointer transition">
+                        <span class="text-xs text-slate-500 block">Klik untuk mengunggah foto makanan</span>
+                        <span class="text-[10px] text-slate-400 block mt-0.5">JPG, PNG, atau WebP (Maks. 5MB)</span>
+                        <input type="file" name="foto_file" id="addNutrisiFotoInput" class="hidden" accept="image/*" onchange="previewAddNutrisiFoto(this)">
+                    </label>
+                    <div id="addNutrisiFotoPreview" class="hidden mt-2 flex items-center gap-3 p-2.5 bg-slate-50 rounded-2xl border border-slate-200">
+                        <img id="addNutrisiFotoPreviewImg" src="" alt="Pratinjau Foto" class="w-16 h-12 object-cover rounded-xl border border-slate-200">
+                        <span id="addNutrisiFotoFileName" class="text-xs font-bold text-slate-700 truncate flex-1"></span>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeAddNutrisiModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                        Simpan Informasi Nutrisi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- JS Helper -->
     <script>
+        function openAddNutrisiModal() {
+            document.getElementById('add-nutrisi-modal').classList.remove('hidden');
+        }
+
+        function closeAddNutrisiModal() {
+            document.getElementById('add-nutrisi-modal').classList.add('hidden');
+        }
+
+        function previewAddNutrisiFoto(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const container = document.getElementById('addNutrisiFotoPreview');
+                const img = document.getElementById('addNutrisiFotoPreviewImg');
+                const label = document.getElementById('addNutrisiFotoFileName');
+                label.textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    img.src = e.target.result;
+                    container.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
         function toggleAdminSidebar() {
             const sidebar = document.getElementById('adminSidebar');
             const backdrop = document.getElementById('adminSidebarBackdrop');
@@ -604,6 +729,14 @@
         function closeDeleteModal() {
             document.getElementById('delete-modal').classList.add('hidden');
         }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeAddNutrisiModal();
+                closeDetailNutrisiModal();
+                closeDeleteModal();
+            }
+        });
     </script>
 </body>
 </html>

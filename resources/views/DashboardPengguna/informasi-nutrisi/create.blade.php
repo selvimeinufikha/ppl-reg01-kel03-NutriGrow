@@ -62,9 +62,9 @@
             
             <!-- BREADCRUMB -->
             <div class="flex items-center gap-2 text-xs font-medium text-slate-400">
-                <a href="{{ route('dashboard.pengguna') }}" class="hover:text-brand-600">Dashboard</a>
+                <a href="{{ request()->is('admin*') ? route('admin.dashboard') : route('dashboard.pengguna') }}" class="hover:text-brand-600">Dashboard</a>
                 <span>&gt;</span>
-                <a href="{{ route('informasi-nutrisi.index') }}" class="hover:text-brand-600">Rekomendasi Nutrisi</a>
+                <a href="{{ request()->is('admin*') ? route('admin.informasi-nutrisi.index') : route('informasi-nutrisi.index') }}" class="hover:text-brand-600">{{ request()->is('admin*') ? 'Data Informasi Nutrisi' : 'Rekomendasi Nutrisi' }}</a>
                 <span>&gt;</span>
                 <span class="text-brand-700 font-semibold">Tambah Informasi Nutrisi</span>
             </div>
@@ -102,7 +102,7 @@
                     </div>
                 </div>
 
-                <form action="{{ request()->is('admin*') ? route('admin.informasi-nutrisi.store') : route('informasi-nutrisi.store') }}" method="POST" class="p-6 sm:p-8 space-y-6">
+                <form action="{{ request()->is('admin*') ? route('admin.informasi-nutrisi.store') : route('informasi-nutrisi.store') }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 space-y-6">
                     @csrf
 
                     <!-- 1. Nama Bahan / Menu Makanan (Required) -->
@@ -194,6 +194,25 @@
                         <textarea id="deskripsi_manfaat" name="deskripsi_manfaat" rows="3"
                                   placeholder="Jelaskan peran menu/bahan ini dalam pencegahan stunting, pembentukan sel otak janin, atau pemulihan ibu melahirkan..."
                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">{{ old('deskripsi_manfaat') }}</textarea>
+                    </div>
+
+                    <!-- 6. Unggah Foto / URL Foto (Opsional) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="foto_file" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Unggah Foto Menu (Opsional)
+                            </label>
+                            <input type="file" id="foto_file" name="foto_file" accept="image/*"
+                                   class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-50 file:text-brand-700 hover:file:bg-pink-100">
+                        </div>
+                        <div>
+                            <label for="foto" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Atau Path / URL Foto (Opsional)
+                            </label>
+                            <input type="text" id="foto" name="foto" value="{{ old('foto') }}"
+                                   placeholder="/images/nutrisi/porsi-isi-piringku.jpg"
+                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                        </div>
                     </div>
 
                     <!-- TOMBOL AKSI -->

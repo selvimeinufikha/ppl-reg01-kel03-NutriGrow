@@ -92,7 +92,7 @@
                     </span>
                 </div>
 
-                <form action="{{ route('admin.informasi-nutrisi.update', $nutrisi->id) }}" method="POST" class="p-6 sm:p-8 space-y-6">
+                <form action="{{ route('admin.informasi-nutrisi.update', $nutrisi->id) }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 space-y-6">
                     @csrf
                     @method('PUT')
 
@@ -188,15 +188,24 @@
                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">{{ old('deskripsi_manfaat', $nutrisi->deskripsi_manfaat) }}</textarea>
                     </div>
 
-                    <!-- 6. URL Foto (Opsional) -->
-                    <div>
-                        <label for="foto" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                            URL Gambar / Foto Bahan (Opsional)
-                        </label>
-                        <input type="text" id="foto" name="foto"
-                               value="{{ old('foto', $nutrisi->foto) }}"
-                               placeholder="/images/nutrisi/porsi-isi-piringku.jpg"
-                               class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                    <!-- 6. Foto / URL Foto (Opsional) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="foto_file" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Ganti Foto Menu (Opsional)
+                            </label>
+                            <input type="file" id="foto_file" name="foto_file" accept="image/*"
+                                   class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-50 file:text-brand-700 hover:file:bg-pink-100">
+                        </div>
+                        <div>
+                            <label for="foto" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                URL Gambar / Foto Bahan (Opsional)
+                            </label>
+                            <input type="text" id="foto" name="foto"
+                                   value="{{ old('foto', $nutrisi->foto) }}"
+                                   placeholder="/images/nutrisi/porsi-isi-piringku.jpg"
+                                   class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                        </div>
                     </div>
 
                     <!-- TOMBOL AKSI -->
@@ -208,7 +217,7 @@
                         </button>
 
                         <div class="flex items-center gap-3">
-                            <a href="{{ route('informasi-nutrisi.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-50 transition">
+                            <a href="{{ request()->is('admin*') ? route('admin.informasi-nutrisi.index') : route('informasi-nutrisi.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-50 transition">
                                 Batal
                             </a>
                             <button type="submit" class="px-7 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-900/20 transition cursor-pointer">
