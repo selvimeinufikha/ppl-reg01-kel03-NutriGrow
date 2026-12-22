@@ -81,22 +81,6 @@
                     </svg>
                     <span>{{ $tanggalHariIni }}</span>
                 </div>
-
-                <!-- Pill 2: Faskes Terhubung -->
-                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50/80 border border-sky-200/70 text-sky-800 text-xs font-semibold">
-                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                    </svg>
-                    <span>Faskes: {{ $faskesHeader ?? 'Posyandu & Puskesmas Jejaring' }}</span>
-                </div>
-
-                <!-- Pill 3: Keluarga Pengguna -->
-                <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50/80 border border-rose-200/70 text-rose-800 text-xs font-semibold">
-                    <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                    <span>Keluarga {{ $userName }}</span>
-                </div>
             </div>
 
             <!-- Header Right: Notifikasi & Avatar -->
@@ -114,35 +98,6 @@
 
         <!-- SCROLLABLE PAGE CONTAINER -->
         <main class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-6">
-
-            <!-- ========================================== -->
-            <!-- 1. NOTICE BANNER (Sesuai Screenshot 1)    -->
-            <!-- ========================================== -->
-            <div class="rounded-2xl bg-[#eff6ff] border border-blue-200/80 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
-                <div class="flex items-start gap-3.5">
-                    <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-bold text-sm text-slate-900">Mode Pengguna: Akses Baca (Read-Only)</span>
-                            <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider">
-                                Tersinkronisasi
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                            Catatan pertumbuhan diverifikasi langsung oleh Tenaga Kesehatan Puskesmas &amp; Posyandu wilayah Anda.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 self-start md:self-center shrink-0 text-xs text-slate-600">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    <span class="font-medium">Status Data: <strong>{{ count($catatanPemantauan) }} Pengukuran Tercatat</strong></span>
-                </div>
-            </div>
 
             <!-- ========================================== -->
             <!-- 2. BREADCRUMB & HEADER JUDUL              -->

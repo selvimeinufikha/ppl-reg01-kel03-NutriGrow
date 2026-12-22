@@ -60,10 +60,6 @@
                     </svg>
                     <span>{{ $tanggalHariIni }}</span>
                 </div>
-
-                <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50/80 border border-rose-200/70 text-rose-800 text-xs font-semibold">
-                    <span>Keluarga {{ $userName }}</span>
-                </div>
             </div>
 
             <div class="flex items-center gap-2.5 print:hidden">

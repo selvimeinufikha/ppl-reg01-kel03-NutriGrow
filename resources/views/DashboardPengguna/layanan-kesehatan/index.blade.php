@@ -82,20 +82,6 @@
                     </svg>
                     <span>{{ $tanggalHariIni }}</span>
                 </div>
-
-                <!-- Pill 2: Faskes Binaan -->
-                <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200/90 text-sky-700 text-[11px] sm:text-xs font-bold">
-                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                    </svg>
-                    <span>Posyandu Mawar 1 &amp; Puskesmas Sejahtera</span>
-                </div>
-
-                <!-- Pill 3: Keluarga Pengguna -->
-                <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50/80 border border-pink-200/80 text-brand-700 text-[11px] sm:text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-                    <span>Keluarga {{ $userName }}</span>
-                </div>
             </div>
 
             <!-- Right Profile & Notification Controls -->
@@ -123,31 +109,6 @@
                     <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 font-bold">✕</button>
                 </div>
             @endif
-
-            <!-- BANNER MODE PENGGUNA (SESUAI MOCKUP GAMBAR KANAN) -->
-            <div class="bg-gradient-to-r from-pink-50 via-rose-50 to-white border border-pink-200/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-2xs">
-                <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-xl bg-pink-100 text-brand-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="font-extrabold text-xs sm:text-sm text-slate-800">
-                            Mode Pengguna: Akses Direktori Layanan Kesehatan Terpadu — Data Terverifikasi Faskes
-                        </div>
-                        <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
-                            Direktori resmi faskes mitra NutriGrow, Puskesmas, Posyandu &amp; RS Rujukan.
-                        </div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 self-end md:self-auto">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Status Sistem: Aktif &amp; Terverifikasi</span>
-                    </span>
-                </div>
-            </div>
 
             <!-- BREADCRUMB & HEADER -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

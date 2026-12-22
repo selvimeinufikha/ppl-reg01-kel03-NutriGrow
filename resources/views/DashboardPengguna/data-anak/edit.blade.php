@@ -51,9 +51,6 @@
                 </a>
                 <span class="text-sm font-bold text-slate-800">Edit Data Anak: {{ $anak->nama }}</span>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-brand-800 text-xs font-bold">
-                <span>{{ $namaKeluarga }}</span>
-            </div>
         </header>
 
         <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 max-w-4xl w-full mx-auto">

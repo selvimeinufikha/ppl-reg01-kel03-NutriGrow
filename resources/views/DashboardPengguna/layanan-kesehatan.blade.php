@@ -49,12 +49,6 @@
                 <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200/80 text-slate-700 text-xs font-semibold">
                     <span>{{ $tanggalHariIni }}</span>
                 </div>
-                <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50/80 border border-sky-200/70 text-sky-800 text-xs font-semibold">
-                    <span>{{ $faskesInfo }}</span>
-                </div>
-                <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50/80 border border-rose-200/70 text-rose-800 text-xs font-semibold">
-                    <span>{{ $userName }}</span>
-                </div>
             </div>
             <div class="flex items-center gap-3">
                 @include('components.user-notification-bell')

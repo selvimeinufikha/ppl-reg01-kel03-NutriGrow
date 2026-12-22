@@ -52,9 +52,6 @@
                 </a>
                 <span class="text-sm font-bold text-slate-800">Tambah Data Anak Baru</span>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-brand-800 text-xs font-bold">
-                <span>{{ $namaKeluarga }}</span>
-            </div>
         </header>
 
         <!-- MAIN SCROLLABLE FORM -->
