@@ -6,6 +6,7 @@ use App\Models\Anak;
 use App\Models\InformasiNutrisi;
 use App\Models\Kehamilan;
 use App\Models\Notifikasi;
+use App\Models\PemeriksaanKehamilan;
 use App\Models\PengingatAnak;
 use App\Models\PengingatPemeriksaan;
 use App\Notifications\StuntingRiskAlertNotification;
@@ -45,14 +46,27 @@ class DashboardPenggunaController extends Controller
             ->latest()
             ->first();
 
-        // PBI-015: Riwayat & Pemeriksaan Terkini milik pengguna
-        $pemeriksaanTerbaru = $kehamilanAktif && method_exists($kehamilanAktif, 'pemeriksaans')
-            ? $kehamilanAktif->pemeriksaans()->with('nakes')->first()
-            : (method_exists($user, 'pemeriksaanKehamilans') ? $user->pemeriksaanKehamilans()->with('nakes')->first() : null);
+        // PBI-015: Riwayat & Pemeriksaan Terkini milik pengguna (mencakup seluruh kehamilan pengguna)
+        $userKehamilanIds = Kehamilan::where('user_id', $user->id)->pluck('id');
+        $riwayatPemeriksaan = PemeriksaanKehamilan::with(['nakes', 'kehamilan'])
+            ->where(function ($query) use ($user, $userKehamilanIds) {
+                $query->where('user_id', $user->id);
+                if ($userKehamilanIds->isNotEmpty()) {
+                    $query->orWhereIn('kehamilan_id', $userKehamilanIds);
+                }
+            })
+            ->orderByDesc('tgl_periksa')
+            ->orderByDesc('id')
+            ->take(6)
+            ->get();
 
-        $riwayatPemeriksaan = $kehamilanAktif && method_exists($kehamilanAktif, 'pemeriksaans')
-            ? $kehamilanAktif->pemeriksaans()->take(6)->get()
-            : (method_exists($user, 'pemeriksaanKehamilans') ? $user->pemeriksaanKehamilans()->take(6)->get() : collect());
+        $pemeriksaanTerbaru = ($kehamilanAktif && method_exists($kehamilanAktif, 'pemeriksaans'))
+            ? $kehamilanAktif->pemeriksaans()->with('nakes')->orderByDesc('tgl_periksa')->orderByDesc('id')->first()
+            : null;
+
+        if (!$pemeriksaanTerbaru) {
+            $pemeriksaanTerbaru = $riwayatPemeriksaan->first();
+        }
 
         // Data Anak & pengukuran terakhir milik pengguna
         $anakList = Anak::with(['riwayatTumbuhKembang' => function ($query) {
@@ -193,8 +207,11 @@ class DashboardPenggunaController extends Controller
 
         if ($kehamilanAktif->hpht) {
             $calc = PregnancyCalculatorService::hitungLengkap($kehamilanAktif->hpht);
-            $minggu = $pemeriksaanTerbaru?->usia_gestasi_minggu ?? $calc['usia_minggu'];
-            $trimesterNomor = $pemeriksaanTerbaru?->trimester ?? $calc['trimester']['nomor'];
+            $pemeriksaanKehamilanAktif = ($pemeriksaanTerbaru && (int) $pemeriksaanTerbaru->kehamilan_id === (int) $kehamilanAktif->id)
+                ? $pemeriksaanTerbaru
+                : null;
+            $minggu = $pemeriksaanKehamilanAktif?->usia_gestasi_minggu ?? $calc['usia_minggu'];
+            $trimesterNomor = $pemeriksaanKehamilanAktif?->trimester ?? $calc['trimester']['nomor'];
 
             return [
                 'trimester' => $trimesterNomor,

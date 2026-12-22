@@ -164,4 +164,49 @@ class LihatUsiaKehamilanTrimesterTest extends TestCase
         $response->assertDontSee('Integrasi SatuSehat Kemenkes');
         $response->assertDontSee('Konsultasi Prioritas');
     }
+
+    /**
+     * Test: Jika ibu punya lebih dari 1 kehamilan berlangsung dan pemeriksaan tercatat di kehamilan lain miliknya,
+     * dashboard tetap menampilkan data pemeriksaan terbaru dan riwayatnya (tidak "Belum ada data").
+     */
+    public function test_dashboard_pengguna_tetap_menampilkan_pemeriksaan_saat_kehamilan_aktif_ganda(): void
+    {
+        $nakes = User::factory()->create(['role' => 'admin']);
+        $kehamilanPertama = Kehamilan::create([
+            'user_id' => $this->user->id,
+            'kehamilan_ke' => 1,
+            'gravida' => 'G1P0A0',
+            'hpht' => Carbon::now()->subWeeks(24)->format('Y-m-d'),
+            'hpl' => Carbon::now()->addWeeks(16)->format('Y-m-d'),
+            'status' => 'berlangsung',
+        ]);
+
+        \App\Models\PemeriksaanKehamilan::create([
+            'kehamilan_id' => $kehamilanPertama->id,
+            'user_id' => $this->user->id,
+            'nakes_id' => $nakes->id,
+            'faskes_pemeriksa' => 'Posyandu Mawar',
+            'tgl_periksa' => Carbon::now()->subDays(3)->format('Y-m-d'),
+            'usia_gestasi_minggu' => 24,
+            'trimester' => 2,
+            'berat_badan' => 67.00,
+            'perubahan_bb' => 2.00,
+            'tekanan_darah' => '120/80',
+            'sistol' => 120,
+            'diastol' => 80,
+            'status_tekanan_darah' => 'normal',
+            'lila' => 25.0,
+            'hb' => 12.2,
+        ]);
+
+        // Kehamilan kedua ($this->kehamilan) lebih baru -> menjadi kehamilanAktif, namun pemeriksaannya di kehamilanPertama
+        $response = $this->actingAs($this->user)->get(route('dashboard.pengguna'));
+
+        $response->assertStatus(200);
+        $response->assertSee('+2.0 kg');
+        $response->assertSee('67.0 kg');
+        $response->assertSee('120/80');
+        $response->assertSee('Total 1 Kunjungan Tercatat');
+        $response->assertDontSee('Belum ada catatan tekanan darah yang terekam.');
+    }
 }

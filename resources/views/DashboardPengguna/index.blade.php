@@ -137,7 +137,7 @@
                                 @if($kehamilanStatus['trimester'])
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100/80 border border-pink-200/90 text-brand-600 text-xs font-bold">
                                         <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-                                        Trimester {{ $kehamilanStatus['trimester'] }}@if($kehamilanStatus['trimesterLabel']) ({{ $kehamilanStatus['trimesterLabel'] }})@endif
+                                        {{ $kehamilanStatus['trimesterLabel'] ?: ('Trimester ' . $kehamilanStatus['trimester']) }}
                                     </span>
                                 @endif
                                 @if($kehamilanStatus['hpl'])
