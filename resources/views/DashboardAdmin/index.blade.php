@@ -295,62 +295,38 @@
                             </div>
                             <p class="text-[11px] text-slate-400 mt-0.5">Berdasarkan indikator BB/U, TB/U, dan BB/TB</p>
 
-                            <!-- Donut SVG Illustration -->
+                            <!-- Donut SVG Real-time -->
                             <div class="relative w-40 h-40 mx-auto my-5 flex items-center justify-center">
                                 <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                                     <!-- Donut Background Circle -->
                                     <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="12" />
-                                    <!-- Segment 1: Gizi Baik (82.3%) -> dasharray = 82.3 * 2.387 = 196.4, total circum = 238.7 -->
-                                    <circle cx="50" cy="50" r="38" fill="none" stroke="#0284c7" stroke-width="12"
-                                            stroke-dasharray="196.4 238.7" stroke-dashoffset="0" stroke-linecap="round" />
-                                    <!-- Segment 2: Berisiko Gizi Kurang (11.1%) -> 26.5 -->
-                                    <circle cx="50" cy="50" r="38" fill="none" stroke="#f59e0b" stroke-width="12"
-                                            stroke-dasharray="26.5 238.7" stroke-dashoffset="-198" />
-                                    <!-- Segment 3: Wasting / Gizi Kurang (4.3%) -> 10.2 -->
-                                    <circle cx="50" cy="50" r="38" fill="none" stroke="#ef4444" stroke-width="12"
-                                            stroke-dasharray="10.2 238.7" stroke-dashoffset="-225" />
-                                    <!-- Segment 4: Overweight (2.3%) -> 5.5 -->
-                                    <circle cx="50" cy="50" r="38" fill="none" stroke="#ec4899" stroke-width="12"
-                                            stroke-dasharray="5.5 238.7" stroke-dashoffset="-236" />
+                                    @foreach ($nutritionDistribution['items'] as $dItem)
+                                        @if (($dItem['dash'] ?? 0) > 0)
+                                            <circle cx="50" cy="50" r="38" fill="none" stroke="{{ $dItem['color'] }}" stroke-width="12"
+                                                    stroke-dasharray="{{ $dItem['dash'] }} {{ $nutritionDistribution['circumference'] ?? 238.76 }}"
+                                                    stroke-dashoffset="{{ $dItem['offset'] }}" />
+                                        @endif
+                                    @endforeach
                                 </svg>
                                 <!-- Center Text -->
                                 <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                    <span class="text-xl font-black text-slate-900 leading-none">1.116</span>
-                                    <span class="text-[9.5px] text-slate-400 font-semibold mt-0.5">Sasaran Balita</span>
+                                    <span class="text-xl font-black text-slate-900 leading-none">{{ $nutritionDistribution['total'] }}</span>
+                                    <span class="text-[9.5px] text-slate-400 font-semibold mt-0.5">Anak Terukur</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Legend Items -->
+                        <!-- Legend Items (Real-time) -->
                         <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-[#0284c7]"></span>
-                                    <span class="text-slate-600 font-medium">Gizi Baik (Normal)</span>
+                            @foreach ($nutritionDistribution['items'] as $dItem)
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ $dItem['color'] }}"></span>
+                                        <span class="text-slate-600 font-medium">{{ $dItem['label'] }}</span>
+                                    </div>
+                                    <span class="font-bold text-slate-800">{{ $dItem['pct'] }} <span class="font-normal text-slate-400">({{ $dItem['count'] }})</span></span>
                                 </div>
-                                <span class="font-bold text-slate-800">82.3% <span class="font-normal text-slate-400">(918)</span></span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b]"></span>
-                                    <span class="text-slate-600 font-medium">Berisiko Gizi Kurang</span>
-                                </div>
-                                <span class="font-bold text-slate-800">11.1% <span class="font-normal text-slate-400">(124)</span></span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>
-                                    <span class="text-slate-600 font-medium">Wasting / Gizi Kurang</span>
-                                </div>
-                                <span class="font-bold text-slate-800">4.3% <span class="font-normal text-slate-400">(48)</span></span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-[#ec4899]"></span>
-                                    <span class="text-slate-600 font-medium">Gizi Lebih (Overweight)</span>
-                                </div>
-                                <span class="font-bold text-slate-800">2.3% <span class="font-normal text-slate-400">(26)</span></span>
-                            </div>
+                            @endforeach
                         </div>
                     </div>
 
@@ -360,56 +336,46 @@
                             <div class="flex items-center justify-between">
                                 <h3 class="text-sm font-bold text-slate-900 tracking-tight">Kategori Risiko &amp; Intervensi</h3>
                                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">
-                                    113 Kasus
+                                    {{ $totalRiskCases ?? 0 }} Kasus
                                 </span>
                             </div>
                             <p class="text-[11px] text-slate-400 mt-0.5">Faktor risiko klinis prioritas {{ $faskesName }}</p>
 
-                            <!-- List of Risk Categories -->
+                            <!-- List of Risk Categories (Real-time) -->
                             <div class="space-y-2.5 my-4">
-                                <!-- Item 1: Stunting -->
-                                <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-100/80 flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
-                                        </svg>
-                                        <span class="text-xs font-bold text-slate-800">Risiko Stunting TB/U &lt; -2 SD</span>
+                                @foreach ($riskCategories as $cat)
+                                    @php
+                                        $catStyle = match ($cat['badge_color'] ?? 'sky') {
+                                            'rose' => ['bg' => 'bg-rose-50/70 border-rose-100/80', 'text' => 'text-rose-600', 'icon' => 'text-rose-500'],
+                                            'amber' => ['bg' => 'bg-amber-50/70 border-amber-100/80', 'text' => 'text-amber-600', 'icon' => 'text-amber-500'],
+                                            'pink' => ['bg' => 'bg-pink-50/70 border-pink-100/80', 'text' => 'text-pink-600', 'icon' => 'text-pink-500'],
+                                            default => ['bg' => 'bg-sky-50/70 border-sky-100/80', 'text' => 'text-sky-600', 'icon' => 'text-sky-500'],
+                                        };
+                                    @endphp
+                                    <div class="p-2.5 rounded-xl {{ $catStyle['bg'] }} border flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            @if (($cat['icon'] ?? '') === 'arrow-down')
+                                                <svg class="w-4 h-4 {{ $catStyle['icon'] }}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                                                </svg>
+                                            @elseif (($cat['icon'] ?? '') === 'scale')
+                                                <svg class="w-4 h-4 {{ $catStyle['icon'] }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                                                </svg>
+                                            @elseif (($cat['icon'] ?? '') === 'heart')
+                                                <svg class="w-4 h-4 {{ $catStyle['icon'] }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                                </svg>
+                                            @else
+                                                <svg class="w-4 h-4 {{ $catStyle['icon'] }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                            @endif
+                                            <span class="text-xs font-bold text-slate-800">{{ $cat['title'] }}</span>
+                                        </div>
+                                        <span class="text-xs font-extrabold {{ $catStyle['text'] }}">{{ $cat['count'] }}</span>
                                     </div>
-                                    <span class="text-xs font-extrabold text-rose-600">48 anak</span>
-                                </div>
-
-                                <!-- Item 2: Weight Faltering -->
-                                <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100/80 flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
-                                        </svg>
-                                        <span class="text-xs font-bold text-slate-800">Weight Faltering BB Kurang</span>
-                                    </div>
-                                    <span class="text-xs font-extrabold text-amber-600">34 anak</span>
-                                </div>
-
-                                <!-- Item 3: BBLR -->
-                                <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100/80 flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                        <span class="text-xs font-bold text-slate-800">Riwayat BBLR (&lt; 2500 gr)</span>
-                                    </div>
-                                    <span class="text-xs font-extrabold text-sky-600">19 anak</span>
-                                </div>
-
-                                <!-- Item 4: KEK Ibu Hamil -->
-                                <div class="p-2.5 rounded-xl bg-pink-50/70 border border-pink-100/80 flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                                        </svg>
-                                        <span class="text-xs font-bold text-slate-800">Risiko KEK Ibu Hamil (LiLA &lt; 23.5)</span>
-                                    </div>
-                                    <span class="text-xs font-extrabold text-pink-600">12 ibu</span>
-                                </div>
+                                @endforeach
                             </div>
                         </div>
 
@@ -422,59 +388,50 @@
                         </div>
                     </div>
 
-                    <!-- Col 3: Tren Kunjungan & Skrining (Trend Line Chart) -->
+                    <!-- Col 3: Tren Kunjungan & Skrining (Real-time Trend Line Chart) -->
                     <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between">
                                 <h3 class="text-sm font-bold text-slate-900 tracking-tight">Tren Kunjungan &amp; Skrining</h3>
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[10px] font-bold text-emerald-700 border border-emerald-100">
-                                    <span>+32% Sem. II</span>
+                                    <span>{{ $visitTrend['badge'] }}</span>
                                 </span>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Kunjungan Posyandu Balita vs ANC Ibu Hamil (Mei - Okt 2026)</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Kunjungan Posyandu Balita vs ANC Ibu Hamil ({{ $visitTrend['period_label'] }})</p>
 
                             <!-- Smooth SVG Line Chart Graphic -->
                             <div class="w-full h-40 my-3 relative">
                                 <svg class="w-full h-full" viewBox="0 0 300 130" preserveAspectRatio="none">
                                     <defs>
-                                        <!-- Gradient Fill for Posyandu Balita (Blue) -->
                                         <linearGradient id="areaBlueGrad" x1="0" y1="0" x2="0" y2="1">
                                             <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25" />
                                             <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
                                         </linearGradient>
-                                        <!-- Gradient Fill for ANC Ibu Hamil (Pink) -->
                                         <linearGradient id="areaPinkGrad" x1="0" y1="0" x2="0" y2="1">
                                             <stop offset="0%" stop-color="#f472b6" stop-opacity="0.2" />
                                             <stop offset="100%" stop-color="#f472b6" stop-opacity="0.0" />
                                         </linearGradient>
                                     </defs>
 
-                                    <!-- Grid lines -->
                                     <line x1="0" y1="30" x2="300" y2="30" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3 3"/>
                                     <line x1="0" y1="70" x2="300" y2="70" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3 3"/>
                                     <line x1="0" y1="110" x2="300" y2="110" stroke="#f1f5f9" stroke-width="1"/>
 
-                                    <!-- Area & Line 1: Posyandu Balita (Blue) -->
-                                    <path d="M 10,95 Q 60,82 120,68 T 230,42 T 290,25 L 290,110 L 10,110 Z" fill="url(#areaBlueGrad)"/>
-                                    <path d="M 10,95 Q 60,82 120,68 T 230,42 T 290,25" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+                                    <polygon points="{{ $visitTrend['balita_area'] }}" fill="url(#areaBlueGrad)"/>
+                                    <polyline points="{{ $visitTrend['balita_points'] }}" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-                                    <!-- Area & Line 2: ANC Ibu Hamil (Pink) -->
-                                    <path d="M 10,105 Q 60,100 120,92 T 230,78 T 290,65 L 290,110 L 10,110 Z" fill="url(#areaPinkGrad)"/>
-                                    <path d="M 10,105 Q 60,100 120,92 T 230,78 T 290,65" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+                                    <polygon points="{{ $visitTrend['anc_area'] }}" fill="url(#areaPinkGrad)"/>
+                                    <polyline points="{{ $visitTrend['anc_points'] }}" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-                                    <!-- End dots -->
-                                    <circle cx="290" cy="25" r="3.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
-                                    <circle cx="290" cy="65" r="3.5" fill="#ec4899" stroke="#ffffff" stroke-width="1.5"/>
+                                    <circle cx="{{ $visitTrend['balita_last'][0] ?? 290 }}" cy="{{ $visitTrend['balita_last'][1] ?? 110 }}" r="3.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+                                    <circle cx="{{ $visitTrend['anc_last'][0] ?? 290 }}" cy="{{ $visitTrend['anc_last'][1] ?? 110 }}" r="3.5" fill="#ec4899" stroke="#ffffff" stroke-width="1.5"/>
                                 </svg>
 
                                 <!-- X-Axis Labels -->
                                 <div class="flex items-center justify-between text-[10px] text-slate-400 font-medium px-1">
-                                    <span>Mei</span>
-                                    <span>Jun</span>
-                                    <span>Jul</span>
-                                    <span>Ags</span>
-                                    <span>Sep</span>
-                                    <span>Okt</span>
+                                    @foreach ($visitTrend['months'] as $m)
+                                        <span>{{ $m['label'] }}</span>
+                                    @endforeach
                                 </div>
                             </div>
                         </div>
@@ -486,14 +443,14 @@
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#0284c7]"></span>
                                     <span class="text-slate-600 font-medium">Posyandu Balita</span>
                                 </div>
-                                <span class="font-bold text-slate-800">1.084 kunjungan</span>
+                                <span class="font-bold text-slate-800">{{ number_format($visitTrend['total_balita'], 0, ',', '.') }} kunjungan</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#ec4899]"></span>
                                     <span class="text-slate-600 font-medium">Pemeriksaan ANC</span>
                                 </div>
-                                <span class="font-bold text-slate-800">298 kunjungan</span>
+                                <span class="font-bold text-slate-800">{{ number_format($visitTrend['total_anc'], 0, ',', '.') }} kunjungan</span>
                             </div>
                         </div>
                     </div>
@@ -559,7 +516,7 @@
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100/80">
-                                        @foreach ($recentChildren as $child)
+                                        @forelse ($recentChildren as $child)
                                             <tr class="hover:bg-slate-50/60 transition group patient-row" data-name="{{ strtolower($child['nama']) }}" data-posyandu="{{ strtolower($child['sub_info']) }}" data-alert="{{ $child['is_alert'] ? '1' : '0' }}" data-badge="{{ $child['badge'] }}">
                                                 <td class="py-3 px-2">
                                                     <div class="flex items-center gap-1.5">
@@ -589,32 +546,28 @@
                                                             {{ $child['status_gizi'] }}
                                                         </span>
                                                     @else
-                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-50 text-sky-700 border border-sky-100">
+                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-700 border border-amber-100">
                                                             {{ $child['status_gizi'] }}
                                                         </span>
                                                     @endif
                                                 </td>
                                                 <td class="py-3 px-2 text-right">
-                                                    @if ($child['is_alert'])
-                                                        <button
-                                                            type="button"
-                                                            onclick="openInterventionModal('{{ $child['nama'] }}')"
-                                                            class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] border border-rose-200 transition cursor-pointer"
-                                                        >
-                                                            Intervensi
-                                                        </button>
-                                                    @else
-                                                        <button
-                                                            type="button"
-                                                            onclick="openDetailModal('{{ $child['nama'] }}', '{{ $child['sub_info'] }}', '{{ $child['bb_tb'] }}')"
-                                                            class="text-[#0284c7] hover:text-[#0369a1] font-bold text-[11px] hover:underline cursor-pointer"
-                                                        >
-                                                            Detail
-                                                        </button>
-                                                    @endif
+                                                    <a
+                                                        href="{{ $child['detail_url'] }}"
+                                                        class="{{ $child['is_alert'] ? 'px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-block' : 'text-[#0284c7] hover:text-[#0369a1] hover:underline' }} font-bold text-[11px] transition"
+                                                    >
+                                                        {{ $child['is_alert'] ? 'Tindak Lanjut' : 'Detail' }}
+                                                    </a>
                                                 </td>
                                             </tr>
-                                        @endforeach
+                                        @empty
+                                            <tr>
+                                                <td colspan="5" class="py-8 text-center text-slate-400">
+                                                    <p class="font-bold text-slate-600 text-xs">Belum Ada Data Pengukuran Anak Tercatat</p>
+                                                    <p class="text-[11px] text-slate-400 mt-0.5">Pengukuran antropometri balita yang diinput petugas akan tampil otomatis di sini.</p>
+                                                </td>
+                                            </tr>
+                                        @endforelse
                                         <tr id="emptyBalitaNotice" class="hidden">
                                             <td colspan="5" class="py-8 text-center text-slate-400">
                                                 <svg class="w-8 h-8 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -630,25 +583,25 @@
                                     </tbody>
                                 </table>
 
-                                <!-- 2. Tabel ANC Kehamilan (Terkondisi) -->
+                                <!-- 2. Tabel ANC Kehamilan -->
                                 <table id="ancTable" class="w-full text-left text-xs hidden">
                                     <thead>
                                         <tr class="text-[10px] uppercase tracking-wider font-bold text-slate-400 border-b border-slate-100">
                                             <th class="py-3 px-2">NAMA IBU HAMIL</th>
                                             <th class="py-3 px-2">TANGGAL</th>
-                                            <th class="py-3 px-2">HASIL UKUR (BB / TB)</th>
+                                            <th class="py-3 px-2">HASIL UKUR (BB / TD)</th>
                                             <th class="py-3 px-2">STATUS GIZI &amp; LILA</th>
                                             <th class="py-3 px-2 text-right">AKSI</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100/80">
-                                        @foreach ($recentPregnancies as $preg)
+                                        @forelse ($recentPregnancies as $preg)
                                             <tr class="hover:bg-slate-50/60 transition group patient-row" data-name="{{ strtolower($preg['nama']) }}" data-posyandu="{{ strtolower($preg['sub_info']) }}" data-alert="{{ $preg['is_alert'] ? '1' : '0' }}" data-badge="{{ $preg['badge'] }}">
                                                 <td class="py-3 px-2">
                                                     <div class="flex items-center gap-1.5">
                                                         <span class="font-bold text-slate-800">{{ $preg['nama'] }}</span>
                                                         @if ($preg['is_alert'])
-                                                            <span class="w-2 h-2 rounded-full bg-amber-500 inline-block" title="Perhatian KEK"></span>
+                                                            <span class="w-2 h-2 rounded-full bg-amber-500 inline-block" title="Perhatian Klinis"></span>
                                                         @endif
                                                     </div>
                                                     <span class="text-[10.5px] text-slate-400 font-normal block">{{ $preg['sub_info'] }}</span>
@@ -674,16 +627,22 @@
                                                     @endif
                                                 </td>
                                                 <td class="py-3 px-2 text-right">
-                                                    <button
-                                                        type="button"
-                                                        onclick="openDetailModal('{{ $preg['nama'] }}', '{{ $preg['sub_info'] }}', '{{ $preg['bb_tb'] }}')"
-                                                        class="text-[#0284c7] hover:text-[#0369a1] font-bold text-[11px] hover:underline cursor-pointer"
+                                                    <a
+                                                        href="{{ $preg['detail_url'] }}"
+                                                        class="text-[#0284c7] hover:text-[#0369a1] font-bold text-[11px] hover:underline"
                                                     >
                                                         Detail
-                                                    </button>
+                                                    </a>
                                                 </td>
                                             </tr>
-                                        @endforeach
+                                        @empty
+                                            <tr>
+                                                <td colspan="5" class="py-8 text-center text-slate-400">
+                                                    <p class="font-bold text-slate-600 text-xs">Belum Ada Data Pemeriksaan Kehamilan Tercatat</p>
+                                                    <p class="text-[11px] text-slate-400 mt-0.5">Hasil pemeriksaan ANC ibu hamil yang dicatat tenaga kesehatan akan tampil otomatis di sini.</p>
+                                                </td>
+                                            </tr>
+                                        @endforelse
                                         <tr id="emptyAncNotice" class="hidden">
                                             <td colspan="5" class="py-8 text-center text-slate-400">
                                                 <svg class="w-8 h-8 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -703,10 +662,9 @@
 
                         <!-- Table Footer -->
                         <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-xs">
-                            <span class="text-slate-400 text-[11px]">Menampilkan 4 entri pengukuran terakhir</span>
+                            <span class="text-slate-400 text-[11px]">Menampilkan {{ count($recentChildren) }} pengukuran anak &amp; {{ count($recentPregnancies) }} ANC terbaru</span>
                             <a
-                                href="javascript:void(0)"
-                                onclick="showFeatureNotice('Semua Rekam Medis Faskes')"
+                                href="{{ route('admin.pengukuran.index') }}"
                                 class="text-[#0284c7] hover:text-[#0369a1] font-bold inline-flex items-center gap-1 hover:underline"
                             >
                                 <span>Lihat Semua Rekam Medis</span>
@@ -726,78 +684,46 @@
                                 </div>
                                 <div class="flex items-center gap-1 text-[10.5px] font-bold text-rose-600">
                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
-                                    <span>Risk Alerts</span>
+                                    <span>{{ count($urgentAlerts) }} Peringatan</span>
                                 </div>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-1">Perlu tindakan lanjut &amp; koordinasi faskes</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Perlu tindak lanjut &amp; koordinasi faskes</p>
 
-                            <!-- Alert Cards Container -->
+                            <!-- Alert Cards Container (Real-time) -->
                             <div class="space-y-3 mt-3.5">
-                                <!-- Alert 1: Stunting -->
-                                <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200/70">
-                                    <div class="flex items-center justify-between text-[10px] font-bold mb-1.5">
-                                        <span class="inline-flex items-center gap-1 text-rose-700">
-                                            <svg class="w-3 h-3 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                                            </svg>
-                                            <span>STUNTING TB/U &lt; -2.4 SD</span>
-                                        </span>
-                                        <span class="text-slate-400 font-medium">Hari ini</span>
+                                @forelse ($urgentAlerts as $alert)
+                                    @php $isStunting = ($alert['type'] ?? '') === 'stunting'; @endphp
+                                    <div class="p-3.5 rounded-2xl {{ $isStunting ? 'bg-rose-50/60 border-rose-200/70' : 'bg-amber-50/60 border-amber-200/70' }} border">
+                                        <div class="flex items-center justify-between text-[10px] font-bold mb-1.5">
+                                            <span class="inline-flex items-center gap-1 {{ $isStunting ? 'text-rose-700' : 'text-amber-800' }}">
+                                                <svg class="w-3 h-3 {{ $isStunting ? 'text-rose-600' : 'text-amber-600' }}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                                </svg>
+                                                <span>{{ $alert['tag'] }}</span>
+                                            </span>
+                                            <span class="text-slate-400 font-medium">{{ $alert['time'] }}</span>
+                                        </div>
+                                        <h4 class="text-xs font-bold text-slate-900">{{ $alert['title'] }}</h4>
+                                        <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+                                            {{ $alert['detail'] }}
+                                        </p>
+                                        <div class="flex items-center gap-2 mt-3">
+                                            <a
+                                                href="{{ $alert['primary_url'] }}"
+                                                class="flex-1 py-1.5 px-3 rounded-xl {{ $isStunting ? 'bg-[#e11d48] hover:bg-[#be123c]' : 'bg-[#ec4899] hover:bg-[#db2777]' }} text-white text-[11px] font-bold shadow-2xs transition text-center"
+                                            >
+                                                {{ $alert['btn_primary'] }}
+                                            </a>
+                                        </div>
                                     </div>
-                                    <h4 class="text-xs font-bold text-slate-900">An. Dimas Nugraha (14 Bulan)</h4>
-                                    <p class="text-[11px] text-slate-600 mt-1 leading-snug">
-                                        Posyandu Melati 3 &bull; Rekomendasi: Konsul Dokter Spesialis Anak &amp; PKMK.
-                                    </p>
-                                    <div class="flex items-center gap-2 mt-3">
-                                        <button
-                                            type="button"
-                                            onclick="openRujukanModal('An. Dimas Nugraha')"
-                                            class="flex-1 py-1.5 px-3 rounded-xl bg-[#e11d48] hover:bg-[#be123c] text-white text-[11px] font-bold shadow-2xs transition cursor-pointer text-center"
-                                        >
-                                            Tindak Lanjut Rujukan
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onclick="openRekamModal('An. Dimas Nugraha')"
-                                            class="py-1.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer"
-                                        >
-                                            Rekam Medis
-                                        </button>
+                                @empty
+                                    <div class="p-6 text-center rounded-2xl bg-slate-50 border border-slate-100">
+                                        <p class="text-xs font-bold text-slate-700">Tidak Ada Peringatan Klinis Mendesak</p>
+                                        <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                                            Semua pasien yang tercatat saat ini berada dalam pantauan normal atau belum memiliki indikator risiko tinggi.
+                                        </p>
                                     </div>
-                                </div>
-
-                                <!-- Alert 2: Ibu Hamil KEK -->
-                                <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/70">
-                                    <div class="flex items-center justify-between text-[10px] font-bold mb-1.5">
-                                        <span class="inline-flex items-center gap-1 text-amber-800">
-                                            <svg class="w-3 h-3 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                                            </svg>
-                                            <span>IBU HAMIL RISIKO KEK</span>
-                                        </span>
-                                        <span class="text-slate-400 font-medium">Kemarin</span>
-                                    </div>
-                                    <h4 class="text-xs font-bold text-slate-900">Ny. Linda Permata (G1P0A0, 28 Mgg)</h4>
-                                    <p class="text-[11px] text-slate-600 mt-1 leading-snug">
-                                        LiLA: 21.5 cm (&lt; 23.5 cm) &bull; Rekomendasi: Distribusi biskuit PMT Pemulihan.
-                                    </p>
-                                    <div class="flex items-center gap-2 mt-3">
-                                        <button
-                                            type="button"
-                                            onclick="openPmtModal('Ny. Linda Permata')"
-                                            class="flex-1 py-1.5 px-3 rounded-xl bg-[#ec4899] hover:bg-[#db2777] text-white text-[11px] font-bold shadow-2xs transition cursor-pointer text-center"
-                                        >
-                                            Jadwalkan PMT
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onclick="openKiaModal('Ny. Linda Permata')"
-                                            class="py-1.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer"
-                                        >
-                                            Buku KIA
-                                        </button>
-                                    </div>
-                                </div>
+                                @endforelse
                             </div>
                         </div>
 
@@ -860,7 +786,7 @@
             <form onsubmit="handleFormSubmit(event, 'Data tumbuh kembang balita berhasil dicatat dan disinkronisasi ke e-PPGBM!')" class="mt-4 space-y-3.5 text-xs">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nama Balita / NIK Anak</label>
-                    <input type="text" required placeholder="Contoh: Muhammad Rayyan (31710...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-rose-500">
+                    <input type="text" required placeholder="Masukkan nama anak atau NIK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-rose-500">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -878,7 +804,7 @@
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Lokasi Posyandu / Faskes</label>
-                    <input type="text" value="Posyandu Melati 2 - Puskesmas Gambir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
+                    <input type="text" value="{{ $faskesName }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
                 </div>
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeGrowthModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">Batal</button>
@@ -908,7 +834,7 @@
             <form onsubmit="handleFormSubmit(event, 'Pemeriksaan kehamilan berhasil dicatat dan terintegrasi!')" class="mt-4 space-y-3.5 text-xs">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nama Ibu Hamil / NIK</label>
-                    <input type="text" required placeholder="Contoh: Ny. Linda Permata" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-sky-500">
+                    <input type="text" required placeholder="Masukkan nama ibu hamil atau NIK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-sky-500">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
