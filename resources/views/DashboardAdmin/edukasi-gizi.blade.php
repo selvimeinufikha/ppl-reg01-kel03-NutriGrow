@@ -195,29 +195,17 @@
                     </div>
                 </div>
 
-                <!-- Notifikasi Banner Kotak Hijau di Atas Saat Data Berhasil Dihapus (Auto-dismiss 3 Detik) -->
-                @php
-                    $flashSuccessMsg = session('success');
-                    $isHapus = session('action') === 'delete' || session('deleted') || ($flashSuccessMsg && str_contains(strtolower($flashSuccessMsg), 'hapus'));
-                @endphp
-
-                @if($isHapus && $flashSuccessMsg)
-                <div id="alertSuccessBanner" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between shadow-xs transition-all duration-500 animate-scale-up">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                <!-- Alert Flash Messages -->
+                @if(session('success'))
+                    <div id="alertSuccessBanner" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
+                            <span>{{ session('success') }}</span>
                         </div>
-                        <div>
-                            <p class="font-bold text-emerald-950 text-xs">Berhasil Dihapus!</p>
-                            <p class="text-[11.5px] text-emerald-700 mt-0.5">{{ $flashSuccessMsg }}</p>
-                        </div>
+                        <button type="button" onclick="dismissAlertBanner()" class="text-emerald-500 hover:text-emerald-700 cursor-pointer">&times;</button>
                     </div>
-                    <button type="button" onclick="dismissAlertBanner()" class="text-emerald-500 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-emerald-100/50 transition cursor-pointer" aria-label="Tutup notifikasi">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
                 @endif
 
 
@@ -925,10 +913,10 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- MODAL POP UP SUKSES & ERROR (PERSIS MOCKUP REFERENSI)               -->
+    <!-- MODAL POP UP SUKSES & ERROR                                         -->
     <!-- =================================================================== -->
     @php
-        $hasFlashSuccess = session()->has('success') && !($isHapus ?? false);
+        $hasFlashSuccess = false;
         $flashSuccessMsg = session('success');
         $hasFlashError = session()->has('error') || (isset($errors) && $errors->any());
         $flashErrorMsg = session('error') ?? ($hasFlashError && isset($errors) ? $errors->first() : '');
@@ -1261,35 +1249,13 @@
             document.getElementById('logoutModal').classList.add('hidden');
         }
 
-        // Auto-dismiss Banner Notifikasi Hijau setelah 3 detik
+        // Tutup Banner Notifikasi Hijau
         function dismissAlertBanner() {
             const banner = document.getElementById('alertSuccessBanner');
             if (banner) {
-                banner.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
-                banner.style.opacity = '0';
-                banner.style.transform = 'translateY(-10px)';
-                setTimeout(function() {
-                    banner.remove();
-                }, 500);
+                banner.remove();
             }
         }
-
-        // Auto-dismiss popup sukses & banner setelah 3 detik
-        document.addEventListener('DOMContentLoaded', function() {
-            const banner = document.getElementById('alertSuccessBanner');
-            if (banner) {
-                setTimeout(function() {
-                    dismissAlertBanner();
-                }, 3000);
-            }
-
-            const successPopup = document.getElementById('successModalPopup');
-            if (successPopup && !successPopup.classList.contains('hidden')) {
-                setTimeout(function() {
-                    closeSuccessModalPopup();
-                }, 3000);
-            }
-        });
     </script>
 </body>
 </html>
