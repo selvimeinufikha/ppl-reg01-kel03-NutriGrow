@@ -53,19 +53,11 @@
                         <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM Y') }}
                     </span>
-                    <span class="text-slate-300">•</span>
-                    <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold border border-blue-100">
-                        Faskes: Posyandu Mawar 1 &amp; Puskesmas Sejahtera
-                    </span>
                 </div>
             </div>
 
-            <!-- Profile & Family Pill -->
+            <!-- Profile & Notification -->
             <div class="flex items-center gap-3">
-                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-pink-50 border border-pink-100 text-xs font-semibold text-brand-700">
-                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-                    <span>Keluarga {{ $userName }}</span>
-                </div>
                 @include('components.user-notification-bell')
                 <a href="{{ route('profil.index') }}" class="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-600 via-pink-600 to-rose-500 text-white font-bold text-xs flex items-center justify-center shadow-xs ring-2 ring-white hover:ring-brand-200 transition" title="Profil Pengguna">
                     @if (Auth::user()?->foto_profil)

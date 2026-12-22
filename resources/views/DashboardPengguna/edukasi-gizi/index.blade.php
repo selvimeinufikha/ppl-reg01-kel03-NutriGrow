@@ -82,20 +82,6 @@
                     </svg>
                     <span>{{ $tanggalHariIni }}</span>
                 </div>
-
-                <!-- Pill 2: Faskes Binaan -->
-                <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200/90 text-sky-700 text-[11px] sm:text-xs font-bold">
-                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                    </svg>
-                    <span>Posyandu Mawar 1 &amp; Puskesmas Sejahtera</span>
-                </div>
-
-                <!-- Pill 3: Keluarga Pengguna -->
-                <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50/80 border border-pink-200/80 text-brand-700 text-[11px] sm:text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-                    <span>Keluarga {{ $userName }}</span>
-                </div>
             </div>
 
             <!-- Right Profile & Notification Controls -->
