@@ -134,5 +134,34 @@ class LihatUsiaKehamilanTrimesterTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('20'); // usia minggu
         $response->assertSee('Trimester 2');
+        $response->assertDontSee('Catat Keluhan/Gejala');
+        $response->assertDontSee('Input Hasil USG');
+        $response->assertDontSee('Konsultasi Bidan');
+        $response->assertDontSee('Kepatuhan TTD (Tablet Darah)');
+        $response->assertDontSee('Aksi Cepat Layanan NutriGrow');
+        $response->assertDontSee('Integrasi SatuSehat Kemenkes');
+        $response->assertDontSee('Konsultasi Prioritas');
+    }
+
+    /**
+     * Test: Pengguna baru tanpa kehamilan atau jadwal tampil kosong (real-time, tidak bocor data pengguna lain).
+     */
+    public function test_dashboard_pengguna_baru_menampilkan_empty_state_realtime(): void
+    {
+        $newUser = User::factory()->create(['role' => 'user']);
+
+        $response = $this->actingAs($newUser)->get(route('dashboard.pengguna'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Belum Ada Data Kehamilan Aktif');
+        $response->assertSee('Belum Ada Jadwal Pemeriksaan Terdekat');
+        $response->assertDontSee('Minggu ke-20');
+        $response->assertDontSee('Minggu ke-24');
+        $response->assertDontSee('+6.5 kg');
+        $response->assertDontSee('115 / 75');
+        $response->assertDontSee('Sabtu, 28 Oktober 2025');
+        $response->assertDontSee('Aksi Cepat Layanan NutriGrow');
+        $response->assertDontSee('Integrasi SatuSehat Kemenkes');
+        $response->assertDontSee('Konsultasi Prioritas');
     }
 }

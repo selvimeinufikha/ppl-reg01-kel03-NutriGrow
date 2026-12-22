@@ -126,115 +126,151 @@
                 </p>
             </div>
 
-            <!-- BIG HERO CARD: MINGGU KE-24 & VISUALISASI JANIN -->
+            <!-- BIG HERO CARD: STATUS KEHAMILAN REAL-TIME / ONBOARDING KELUARGA -->
             <div class="rounded-[28px] bg-white border border-pink-100 shadow-xl shadow-pink-900/5 p-5 sm:p-7 relative overflow-hidden">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    
-                    <!-- Left Column: Kehamilan Progress & Info -->
-                    <div class="lg:col-span-7 xl:col-span-8 space-y-4">
-                        <!-- Badges Row -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100/80 border border-pink-200/90 text-brand-600 text-xs font-bold">
-                                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-                                Trimester {{ $kehamilanStatus['trimester'] }} (Masa Emas Perkembangan Organ)
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-600 text-xs font-semibold">
-                                HPL: {{ $kehamilanStatus['hpl'] }} (~{{ $kehamilanStatus['sisaHari'] }} Hari Lagi)
-                            </span>
-                        </div>
-
-                        <!-- Big Gestational Age Title -->
-                        <div class="pt-1">
-                            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-                                Minggu ke-{{ $kehamilanStatus['minggu'] }} Hari ke-{{ $kehamilanStatus['hari'] }}
-                            </h2>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                                Janin sekarang seukuran <strong class="text-brand-600 font-bold">{{ $kehamilanStatus['ukuranJanin'] }}</strong>. Pendengaran janin semakin peka terhadap suara Ibu dan detak jantung telah terdengar mantap.
-                            </p>
-                        </div>
-
-                        <!-- Progress Bar Section -->
-                        <div class="pt-2">
-                            <div class="flex items-center justify-between text-xs mb-1.5">
-                                <span class="font-bold text-slate-700">Progres Kehamilan</span>
-                                <span class="font-extrabold text-brand-600">{{ round(($kehamilanStatus['minggu'] / 40) * 100) }}% Tercapai ({{ $kehamilanStatus['minggu'] }}/40 Minggu)</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-100">
-                                <div class="h-full bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 rounded-full transition-all duration-1000" style="width: {{ min(100, round(($kehamilanStatus['minggu'] / 40) * 100)) }}%"></div>
-                            </div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-400 font-medium mt-1.5">
-                                <span class="{{ $kehamilanStatus['trimester'] == 1 ? 'font-bold text-brand-600' : '' }}">Trimester 1 (Mg 1&ndash;13)</span>
-                                <span class="{{ $kehamilanStatus['trimester'] == 2 ? 'font-bold text-brand-600' : '' }}">Trimester 2 (Mg 14&ndash;27)</span>
-                                <span class="{{ $kehamilanStatus['trimester'] == 3 ? 'font-bold text-brand-600' : '' }}">Trimester 3 (Mg 28&ndash;40)</span>
-                            </div>
-                        </div>
-
-                        <!-- 3 Action Buttons -->
-                        <div class="flex flex-wrap items-center gap-2.5 pt-3">
-                            <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                                </svg>
-                                <span>Catat Keluhan/Gejala</span>
-                            </button>
-                            <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-brand-600 hover:bg-slate-50 font-bold text-xs shadow-2xs transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                </svg>
-                                <span>Input Hasil USG</span>
-                            </button>
-                            <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-brand-600 hover:bg-slate-50 font-bold text-xs shadow-2xs transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
-                                </svg>
-                                <span>Konsultasi Bidan</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Right Column: Visualisasi Janin 3D Card -->
-                    <div class="lg:col-span-5 xl:col-span-4">
-                        <div class="relative rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden p-3 group">
-                            <!-- Header Text -->
-                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2 px-1">
-                                <span class="font-semibold text-slate-300">Perkembangan Janin &bull; Minggu 24</span>
-                                <span class="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Terintegrasi
-                                </span>
+                @if($kehamilanStatus)
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <!-- Left Column: Kehamilan Progress & Info -->
+                        <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+                            <!-- Badges Row -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if($kehamilanStatus['trimester'])
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100/80 border border-pink-200/90 text-brand-600 text-xs font-bold">
+                                        <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                                        Trimester {{ $kehamilanStatus['trimester'] }}@if($kehamilanStatus['trimesterLabel']) ({{ $kehamilanStatus['trimesterLabel'] }})@endif
+                                    </span>
+                                @endif
+                                @if($kehamilanStatus['hpl'])
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-600 text-xs font-semibold">
+                                        HPL: {{ $kehamilanStatus['hpl'] }}@if($kehamilanStatus['sisaHari'] !== null) (~{{ $kehamilanStatus['sisaHari'] }} Hari Lagi)@endif
+                                    </span>
+                                @endif
                             </div>
 
-                            <!-- 3D Fetus Image -->
-                            <div class="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-black flex items-center justify-center">
-                                <img
-                                    src="{{ asset('images/fetus-24-weeks.jpg') }}"
-                                    alt="Visualisasi Janin Minggu 24"
-                                    class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                                    onerror="this.onerror=null; this.src='{{ asset('images/register-mother-child.jpg') }}';"
-                                />
-                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
-                                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-white/90 font-semibold px-1">
-                                    <span>Est. Berat: 600g</span>
-                                    <span>Panjang: 30 cm</span>
-                                    <span class="text-emerald-300 font-bold">&check; Sehat</span>
+                            <!-- Big Gestational Age Title -->
+                            <div class="pt-1">
+                                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                                    @if($kehamilanStatus['minggu'] !== null)
+                                        Minggu ke-{{ $kehamilanStatus['minggu'] }} Hari ke-{{ $kehamilanStatus['hari'] }}
+                                    @else
+                                        Kehamilan Aktif Tercatat
+                                    @endif
+                                </h2>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                                    @if($kehamilanStatus['ukuranJanin'])
+                                        Janin sekarang seukuran <strong class="text-brand-600 font-bold">{{ $kehamilanStatus['ukuranJanin'] }}</strong>. {{ $kehamilanStatus['milestoneDeskripsi'] }}
+                                    @else
+                                        Lengkapi tanggal HPHT pada data kehamilan Anda untuk melihat estimasi usia gestasi dan perkiraan ukuran janin.
+                                    @endif
+                                </p>
+                            </div>
+
+                            <!-- Progress Bar Section -->
+                            @if($kehamilanStatus['minggu'] !== null)
+                                @php $progressPct = min(100, (int) round(($kehamilanStatus['minggu'] / 40) * 100)); @endphp
+                                <div class="pt-2">
+                                    <div class="flex items-center justify-between text-xs mb-1.5">
+                                        <span class="font-bold text-slate-700">Progres Kehamilan</span>
+                                        <span class="font-extrabold text-brand-600">{{ $progressPct }}% Tercapai ({{ $kehamilanStatus['minggu'] }}/40 Minggu)</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-100">
+                                        <div class="h-full bg-gradient-to-r from-brand-600 via-rose-500 to-pink-500 rounded-full transition-all duration-1000" style="width: {{ $progressPct }}%"></div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[11px] text-slate-400 font-medium mt-1.5">
+                                        <span class="{{ $kehamilanStatus['trimester'] == 1 ? 'font-bold text-brand-600' : '' }}">Trimester 1 (Mg 1&ndash;13)</span>
+                                        <span class="{{ $kehamilanStatus['trimester'] == 2 ? 'font-bold text-brand-600' : '' }}">Trimester 2 (Mg 14&ndash;27)</span>
+                                        <span class="{{ $kehamilanStatus['trimester'] == 3 ? 'font-bold text-brand-600' : '' }}">Trimester 3 (Mg 28&ndash;40)</span>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- Right Column: Visualisasi Janin Card (Real-time) -->
+                        <div class="lg:col-span-5 xl:col-span-4">
+                            <div class="relative rounded-2xl bg-slate-900 border border-slate-800 shadow-xl overflow-hidden p-3 group">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2 px-1">
+                                    <span class="font-semibold text-slate-300">
+                                        Perkembangan Janin @if($kehamilanStatus['minggu'] !== null) &bull; Minggu {{ $kehamilanStatus['minggu'] }} @endif
+                                    </span>
+                                    <span class="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Real-time
+                                    </span>
+                                </div>
+
+                                <div class="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-black flex items-center justify-center">
+                                    <img
+                                        src="{{ asset('images/fetus-24-weeks.jpg') }}"
+                                        alt="Visualisasi Perkembangan Janin"
+                                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/register-mother-child.jpg') }}';"
+                                    />
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"></div>
+                                    <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-white/90 font-semibold px-1">
+                                        <span>Est. Berat: {{ $kehamilanStatus['milestoneBerat'] ?? '-' }}</span>
+                                        <span>Panjang: {{ $kehamilanStatus['milestonePanjang'] ?? '-' }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-2 text-center">
+                                    <span class="inline-block text-[11px] font-bold text-slate-300">
+                                        {{ $kehamilanStatus['minggu'] !== null ? 'Estimasi Janin Minggu ke-' . $kehamilanStatus['minggu'] : 'Data Kehamilan Aktif' }}
+                                    </span>
                                 </div>
                             </div>
-
-                            <!-- Bottom Caption Badge -->
-                            <div class="mt-2 text-center">
-                                <span class="inline-block text-[11px] font-bold text-slate-300">
-                                    Visualisasi Janin Minggu ke-24
-                                </span>
+                        </div>
+                    </div>
+                @else
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-7 xl:col-span-8 space-y-3">
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                Belum Ada Data Kehamilan Aktif
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                                Selamat Datang di NutriGrow
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
+                                @if(isset($anakList) && $anakList->isNotEmpty())
+                                    Anda memiliki <strong>{{ $anakList->count() }} data anak</strong> terdaftar. Catat kehamilan aktif jika sedang mengandung, atau lanjutkan pemantauan tumbuh kembang buah hati Anda.
+                                @else
+                                    Data kehamilan dan riwayat pemeriksaan Anda masih kosong. Tambahkan data kehamilan atau data anak terlebih dahulu untuk menampilkan ringkasan kesehatan secara real-time.
+                                @endif
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                                <a href="{{ route('kehamilan.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition">
+                                    + Catat Data Kehamilan
+                                </a>
+                                <a href="{{ route('data-anak.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-brand-600 hover:border-pink-200 font-bold text-xs shadow-2xs transition">
+                                    Kelola Data Anak
+                                </a>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 xl:col-span-4">
+                            <div class="rounded-2xl bg-pink-50/60 border border-pink-100 p-5 space-y-3">
+                                <div class="text-xs font-extrabold text-slate-800">Ringkasan Data Keluarga</div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="p-3 rounded-xl bg-white border border-pink-100">
+                                        <div class="text-[11px] text-slate-400 font-medium">Kehamilan Aktif</div>
+                                        <div class="text-xl font-black text-slate-900 mt-0.5">0</div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-white border border-pink-100">
+                                        <div class="text-[11px] text-slate-400 font-medium">Anak Terdaftar</div>
+                                        <div class="text-xl font-black text-slate-900 mt-0.5">{{ isset($anakList) ? $anakList->count() : 0 }}</div>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-500 leading-relaxed">
+                                    Semua metrik klinis dan jadwal akan tampil otomatis setelah data tercatat atau diinput oleh tenaga kesehatan.
+                                </p>
                             </div>
                         </div>
                     </div>
-
-                </div>
+                @endif
             </div>
 
-            <!-- 3 METRIC SUMMARY CARDS -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- 2 METRIC SUMMARY CARDS (REAL-TIME) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 
-                <!-- Card 1: Kenaikan Berat Badan -->
+                <!-- Card 1: Berat Badan / Perubahan Berat Badan -->
                 <div class="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs hover:shadow-xs transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-3">
@@ -243,17 +279,28 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
                                 </svg>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold border border-sky-200/60">
-                                Normal
+                            <span class="px-2.5 py-0.5 rounded-full {{ ($kehamilanStatus['beratBadan'] ?? null) ? 'bg-sky-50 text-sky-700 border-sky-200/60' : 'bg-slate-100 text-slate-500 border-slate-200' }} text-[11px] font-bold border">
+                                {{ ($kehamilanStatus['beratBadan'] ?? null) ? 'Tercatat' : 'Belum Ada Data' }}
                             </span>
                         </div>
-                        <div class="text-xs text-slate-400 font-medium">Kenaikan Berat Badan</div>
+                        <div class="text-xs text-slate-400 font-medium">Berat Badan Kehamilan Terakhir</div>
                         <div class="text-2xl font-black text-slate-900 tracking-tight mt-1">
-                            +6.5 kg <span class="text-xs text-slate-400 font-normal">/ Target 11.5 &ndash; 16 kg</span>
+                            @if($kehamilanStatus && $kehamilanStatus['beratBadan'])
+                                {{ $kehamilanStatus['beratBadan'] }}
+                                @if($kehamilanStatus['beratBadanTerakhir'] && $kehamilanStatus['beratBadan'] !== $kehamilanStatus['beratBadanTerakhir'])
+                                    <span class="text-xs text-slate-400 font-normal">(Total {{ $kehamilanStatus['beratBadanTerakhir'] }})</span>
+                                @endif
+                            @else
+                                <span class="text-base font-bold text-slate-400">Belum ada data</span>
+                            @endif
                         </div>
                     </div>
                     <div class="text-[11px] text-slate-500 font-medium mt-3 pt-2.5 border-t border-slate-100">
-                        Laju kenaikan 0.4 kg/minggu sesuai kurva IOM.
+                        @if($pemeriksaanTerbaru && $pemeriksaanTerbaru->berat_badan !== null)
+                            Pemeriksaan terakhir pada {{ \Carbon\Carbon::parse($pemeriksaanTerbaru->tgl_periksa)->translatedFormat('j M Y') }}.
+                        @else
+                            Data akan terisi otomatis setelah pemeriksaan kehamilan dicatat oleh tenaga kesehatan.
+                        @endif
                     </div>
                 </div>
 
@@ -266,56 +313,105 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                                 </svg>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold border border-sky-200/60">
-                                Optimal
+                            <span class="px-2.5 py-0.5 rounded-full {{ ($kehamilanStatus['tensi'] ?? null) ? 'bg-sky-50 text-sky-700 border-sky-200/60' : 'bg-slate-100 text-slate-500 border-slate-200' }} text-[11px] font-bold border">
+                                {{ ($kehamilanStatus['statusTensi'] ?? null) ?: 'Belum Ada Data' }}
                             </span>
                         </div>
                         <div class="text-xs text-slate-400 font-medium">Tekanan Darah Terakhir</div>
                         <div class="text-2xl font-black text-slate-900 tracking-tight mt-1">
-                            115 / 75 <span class="text-xs text-slate-400 font-normal">mmHg</span>
+                            @if($kehamilanStatus && $kehamilanStatus['tensi'])
+                                {{ $kehamilanStatus['tensi'] }} <span class="text-xs text-slate-400 font-normal">mmHg</span>
+                            @else
+                                <span class="text-base font-bold text-slate-400">Belum ada data</span>
+                            @endif
                         </div>
                     </div>
                     <div class="text-[11px] text-slate-500 font-medium mt-3 pt-2.5 border-t border-slate-100">
-                        Bebas risiko preeklamsia (Evaluasi Posyandu).
-                    </div>
-                </div>
-
-                <!-- Card 3: Kepatuhan TTD (Tablet Darah) -->
-                <div class="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs hover:shadow-xs transition flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <div class="w-8 h-8 rounded-xl bg-pink-50 text-brand-600 flex items-center justify-center">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-                                </svg>
-                            </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-pink-100/80 text-brand-700 text-[11px] font-bold border border-pink-200/60">
-                                Bulan Ini
-                            </span>
-                        </div>
-                        <div class="text-xs text-slate-400 font-medium">Kepatuhan TTD (Tablet Darah)</div>
-                        <div class="text-2xl font-black text-slate-900 tracking-tight mt-1">
-                            21 / 30 <span class="text-xs text-slate-400 font-normal">Hari Tercatat</span>
-                        </div>
-                    </div>
-                    <!-- Progress mini -->
-                    <div class="mt-3 pt-2.5 border-t border-slate-100">
-                        <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-brand-600 to-rose-500 rounded-full" style="width: 70%"></div>
-                        </div>
+                        @if($pemeriksaanTerbaru && $pemeriksaanTerbaru->tekanan_darah)
+                            Evaluasi {{ $pemeriksaanTerbaru->faskes_pemeriksa ?: 'Tenaga Kesehatan' }} ({{ \Carbon\Carbon::parse($pemeriksaanTerbaru->tgl_periksa)->translatedFormat('j M Y') }}).
+                        @else
+                            Belum ada hasil pengukuran tekanan darah yang tercatat.
+                        @endif
                     </div>
                 </div>
 
             </div>
 
             <!-- ======================================================== -->
-            <!-- SECTION 2: JADWAL PEMERIKSAAN & FOKUS GIZI TRIMESTER 2  -->
+            <!-- SECTION 2: JADWAL PEMERIKSAAN TERDEKAT & FOKUS GIZI      -->
             <!-- ======================================================== -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 
                 <!-- Left: Jadwal Pemeriksaan Terdekat -->
                 <div class="lg:col-span-7 xl:col-span-8 rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
-                    <div>
+                    @if($jadwalTerdekat)
+                        <div>
+                            <div class="flex items-center justify-between mb-3.5">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-lg bg-pink-50 text-brand-600 flex items-center justify-center">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="font-extrabold text-sm sm:text-base text-slate-900">
+                                        Jadwal Pemeriksaan Terdekat
+                                    </h3>
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/70 text-xs font-bold">
+                                    {{ $jadwalTerdekat['sisaHari'] }}
+                                </span>
+                            </div>
+
+                            <!-- Card Detail Pemeriksaan -->
+                            <div class="rounded-2xl bg-slate-50/70 border border-slate-200/70 p-4 mb-4">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                    <h4 class="font-extrabold text-sm sm:text-[15px] text-slate-900">
+                                        {{ $jadwalTerdekat['nama'] }}
+                                    </h4>
+                                    <span class="self-start sm:self-auto px-2 py-0.5 rounded-md bg-sky-100/80 text-sky-700 text-[10px] font-bold">
+                                        {{ $jadwalTerdekat['status'] }}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-500 font-medium mb-3">
+                                    {{ $jadwalTerdekat['pemeriksa'] }} &mdash; {{ $jadwalTerdekat['faskes'] }}
+                                </p>
+
+                                <!-- Date & Time Row -->
+                                <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700 pt-2 border-t border-slate-200/60">
+                                    <span class="flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                        {{ $jadwalTerdekat['hariTanggal'] }}
+                                    </span>
+                                    <span class="flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        {{ $jadwalTerdekat['waktu'] }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Action Button -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <a href="{{ $jadwalTerdekat['detailUrl'] }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition cursor-pointer">
+                                    <span>Lihat Detail Jadwal &amp; Reminder</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        @if(!empty($jadwalTerdekat['indikator']))
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
+                                @foreach($jadwalTerdekat['indikator'] as $item)
+                                    <div class="px-3 py-2 rounded-xl bg-sky-50/70 border border-sky-100 text-center">
+                                        <div class="text-[10px] text-slate-400 font-medium">{{ $item['label'] }}</div>
+                                        <div class="text-xs font-bold text-sky-800">{{ $item['value'] }}</div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    @else
                         <div class="flex items-center justify-between mb-3.5">
                             <div class="flex items-center gap-2">
                                 <div class="w-7 h-7 rounded-lg bg-pink-50 text-brand-600 flex items-center justify-center">
@@ -327,126 +423,61 @@
                                     Jadwal Pemeriksaan Terdekat
                                 </h3>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/70 text-xs font-bold">
-                                {{ $jadwalTerdekat['sisaHari'] }}
-                            </span>
                         </div>
-
-                        <!-- Card Detail Pemeriksaan -->
-                        <div class="rounded-2xl bg-slate-50/70 border border-slate-200/70 p-4 mb-4">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                                <h4 class="font-extrabold text-sm sm:text-[15px] text-slate-900">
-                                    {{ $jadwalTerdekat['nama'] }}
-                                </h4>
-                                <span class="self-start sm:self-auto px-2 py-0.5 rounded-md bg-sky-100/80 text-sky-700 text-[10px] font-bold">
-                                    {{ $jadwalTerdekat['status'] }}
-                                </span>
-                            </div>
-                            <p class="text-xs text-slate-500 font-medium mb-3">
-                                {{ $jadwalTerdekat['dokter'] }} &mdash; {{ $faskesName }}
+                        <div class="p-6 text-center rounded-2xl bg-slate-50 border border-slate-100 my-auto">
+                            <p class="text-xs font-bold text-slate-700">Belum Ada Jadwal Pemeriksaan Terdekat</p>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                                Jadwal kontrol kehamilan atau penimbangan &amp; imunisasi anak yang dijadwalkan tenaga kesehatan akan tampil otomatis di sini.
                             </p>
-
-                            <!-- Date & Time Row -->
-                            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700 pt-2 border-t border-slate-200/60">
-                                <span class="flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                    </svg>
-                                    {{ $jadwalTerdekat['hariTanggal'] }}
-                                </span>
-                                <span class="flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    {{ $jadwalTerdekat['waktu'] }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Action Button & Nomor Antrean -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                            <a href="{{ route('reminder-pemeriksaan.index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/20 transition cursor-pointer">
-                                <span>Lihat Detail Jadwal &amp; Reminder</span>
+                            <a href="{{ route('reminder-pemeriksaan.index') }}" class="inline-flex items-center gap-1.5 mt-3 px-4 py-2 rounded-full bg-white border border-pink-200 text-brand-600 hover:bg-pink-50 font-bold text-xs transition">
+                                Buka Reminder Pemeriksaan &rarr;
                             </a>
-                            <span class="text-xs font-bold text-slate-600">
-                                Nomor Antrean: <span class="text-brand-600 font-extrabold text-sm">{{ $jadwalTerdekat['nomorAntrean'] }}</span>
-                            </span>
                         </div>
-                    </div>
-
-                    <!-- 3 Lab Indicators Row -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
-                        <div class="px-3 py-2 rounded-xl bg-sky-50/70 border border-sky-100 text-center">
-                            <div class="text-[10px] text-slate-400 font-medium">Protein Urin</div>
-                            <div class="text-xs font-bold text-sky-800">{{ $jadwalTerdekat['proteinUrin'] }}</div>
-                        </div>
-                        <div class="px-3 py-2 rounded-xl bg-sky-50/70 border border-sky-100 text-center">
-                            <div class="text-[10px] text-slate-400 font-medium">Glukosa Puasa</div>
-                            <div class="text-xs font-bold text-sky-800">{{ $jadwalTerdekat['glukosaPuasa'] }}</div>
-                        </div>
-                        <div class="px-3 py-2 rounded-xl bg-sky-50/70 border border-sky-100 text-center">
-                            <div class="text-[10px] text-slate-400 font-medium">Detak Jantung Janin</div>
-                            <div class="text-xs font-bold text-sky-800">{{ $jadwalTerdekat['detakJantung'] }}</div>
-                        </div>
-                    </div>
+                    @endif
                 </div>
 
-                <!-- Right: Fokus Gizi Trimester 2 -->
+                <!-- Right: Fokus Gizi Real-time dari Katalog Nutrisi -->
                 <div class="lg:col-span-5 xl:col-span-4 rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-extrabold text-sm sm:text-base text-slate-900">
-                                Fokus Gizi Trimester 2
+                                {{ $fokusGiziTitle }}
                             </h3>
-                            <a href="#edukasi-gizi" class="text-xs font-bold text-brand-600 hover:text-brand-700 transition">
+                            <a href="{{ route('rekomendasi-nutrisi.index') }}" class="text-xs font-bold text-brand-600 hover:text-brand-700 transition">
                                 Semua Menu
                             </a>
                         </div>
 
-                        <!-- List Gizi -->
                         <div class="space-y-3">
-                            <!-- Item 1: Protein Hewani Ganda -->
-                            <div class="p-3.5 rounded-2xl bg-rose-50/50 border border-rose-100 flex items-start gap-3">
-                                <div class="w-8 h-8 rounded-xl bg-pink-100 text-brand-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-xs sm:text-sm text-slate-900 leading-tight">
-                                        Protein Hewani Ganda
-                                    </h4>
-                                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                                        Tambahkan 1 porsi ikan kembung segar &amp; 1 butir telur rebus setiap hari untuk neurogenesis otak janin.
+                            @forelse($fokusGiziItems as $item)
+                                <a href="{{ route('rekomendasi-nutrisi.index') }}" class="block p-3.5 rounded-2xl bg-rose-50/40 hover:bg-pink-50/70 border border-rose-100 transition">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <h4 class="font-bold text-xs sm:text-sm text-slate-900 leading-tight">
+                                            {{ $item->nama_bahan_menu }}
+                                        </h4>
+                                        @if($item->kategori_kondisi)
+                                            <span class="px-2 py-0.5 rounded-md bg-white text-brand-600 border border-pink-100 text-[10px] font-bold shrink-0">
+                                                {{ $item->kategori_kondisi }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+                                        {{ $item->kandungan_gizi ?: ($item->deskripsi_manfaat ?: 'Lihat detail anjuran konsumsi nutrisi.') }}
+                                    </p>
+                                </a>
+                            @empty
+                                <div class="p-5 text-center rounded-2xl bg-slate-50 border border-slate-100">
+                                    <p class="text-xs font-bold text-slate-700">Belum Ada Informasi Nutrisi</p>
+                                    <p class="text-[11px] text-slate-500 mt-1">
+                                        Rekomendasi bahan pangan dan gizi sesuai fase akan muncul setelah data nutrisi tersedia.
                                     </p>
                                 </div>
-                            </div>
-
-                            <!-- Item 2: Kalsium 1200 mg / Hari -->
-                            <div class="p-3.5 rounded-2xl bg-sky-50/50 border border-sky-100 flex items-start gap-3">
-                                <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-xs sm:text-sm text-slate-900 leading-tight">
-                                        Kalsium 1200 mg / Hari
-                                    </h4>
-                                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                                        Dua gelas susu pasteurisasi atau yoghurt probiotik demi kepadatan pembentukan tulang belulang janin.
-                                    </p>
-                                </div>
-                            </div>
+                            @endforelse
                         </div>
                     </div>
 
-                    <!-- Item 3: Camilan Sehat -->
-                    <a href="#camilan" class="mt-3 p-3 rounded-xl bg-slate-50 hover:bg-pink-50/60 border border-slate-200/80 flex items-center justify-between text-xs font-semibold text-slate-700 hover:text-brand-600 transition group">
-                        <span class="flex items-center gap-2">
-                            <span>🍎</span>
-                            <span>Camilan Sehat: Buah Naga &amp; Biji Bunga Matahari</span>
-                        </span>
+                    <a href="{{ route('rekomendasi-nutrisi.index') }}" class="mt-3 p-3 rounded-xl bg-slate-50 hover:bg-pink-50/60 border border-slate-200/80 flex items-center justify-between text-xs font-semibold text-slate-700 hover:text-brand-600 transition group">
+                        <span>Jelajahi Rekomendasi Nutrisi</span>
                         <svg class="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                         </svg>
@@ -585,74 +616,9 @@
             </div>
 
             <!-- ======================================================== -->
-            <!-- SECTION 3: AKSI CEPAT LAYANAN NUTRIGROW                 -->
+            <!-- SECTION: NOTIFIKASI KESEHATAN TERKINI                    -->
             <!-- ======================================================== -->
-            <div>
-                <div class="mb-3.5">
-                    <h3 class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">
-                        Aksi Cepat Layanan NutriGrow
-                    </h3>
-                    <p class="text-xs text-slate-500">
-                        Akses instan fitur operasional kesehatan harian keluarga Anda.
-                    </p>
-                </div>
-
-                <!-- 4 Action Cards -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Action 1: Tambah Catatan -->
-                    <a href="#catatan" class="p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-pink-300 shadow-2xs hover:shadow-md transition group">
-                        <div class="w-10 h-10 rounded-xl bg-rose-50 text-brand-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                        </div>
-                        <h4 class="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand-600 transition-colors">Tambah Catatan</h4>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Input data klinis &amp; lab</p>
-                    </a>
-
-                    <!-- Action 2: Cari Faskes / Posyandu -->
-                    <a href="#faskes" class="p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-sky-300 shadow-2xs hover:shadow-md transition group">
-                        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                        </div>
-                        <h4 class="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-sky-600 transition-colors">Cari Faskes / Posyandu</h4>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Lokasi &amp; rujukan terdekat</p>
-                    </a>
-
-                    <!-- Action 3: Tanya Ahli Gizi -->
-                    <a href="#tanya-gizi" class="p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-pink-300 shadow-2xs hover:shadow-md transition group">
-                        <div class="w-10 h-10 rounded-xl bg-pink-50 text-brand-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-                            </svg>
-                        </div>
-                        <h4 class="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand-600 transition-colors">Tanya Ahli Gizi</h4>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Konsultasi diet spesifik</p>
-                    </a>
-
-                    <!-- Action 4: Edukasi Stunting -->
-                    <a href="#edukasi" class="p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-purple-300 shadow-2xs hover:shadow-md transition group">
-                        <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                            </svg>
-                        </div>
-                        <h4 class="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-purple-600 transition-colors">Edukasi Stunting</h4>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Modul resmi Kemenkes RI</p>
-                    </a>
-                </div>
-            </div>
-
-            <!-- ======================================================== -->
-            <!-- SECTION 4: NOTIFIKASI KESEHATAN & INTEGRASI SATUSEHAT    -->
-            <!-- ======================================================== -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pb-6">
-                
-                <!-- Left: Notifikasi Kesehatan Terkini -->
-                <div class="lg:col-span-7 xl:col-span-8 rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+            <div class="rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4 mb-6">
                     <div class="flex items-center justify-between mb-2">
                         <div class="flex items-center gap-2">
                             <div class="w-7 h-7 rounded-lg bg-pink-50 text-brand-600 flex items-center justify-center">
@@ -856,63 +822,6 @@
                             </p>
                         </div>
                     @endforelse
-                </div>
-
-                <!-- Right: Integrasi SatuSehat & Konsultasi Prioritas -->
-                <div class="lg:col-span-5 xl:col-span-4 space-y-5">
-                    
-                    <!-- Card Top: Integrasi SatuSehat Kemenkes -->
-                    <div class="rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                            <h4 class="font-bold text-xs sm:text-sm text-slate-900">
-                                Integrasi SatuSehat Kemenkes
-                            </h4>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                            Data pemeriksaan terhubung aman secara bidirectional dengan Puskesmas Melati dan Posyandu terdaftar.
-                        </p>
-                        <div class="flex items-center justify-between text-[11px] text-slate-400 font-medium pt-3 border-t border-slate-100">
-                            <span>Sinkronisasi Terakhir: 10 mnt lalu</span>
-                            <span class="text-emerald-500 font-bold">&check;</span>
-                        </div>
-                    </div>
-
-                    <!-- Card Bottom: Konsultasi Prioritas Image Card -->
-                    <div class="relative rounded-3xl overflow-hidden shadow-xl p-5 sm:p-6 text-white min-h-[220px] flex flex-col justify-between">
-                        <!-- Background Image -->
-                        <img
-                            src="{{ asset('images/konsultasi-bidan-anak.jpg') }}"
-                            alt="Konsultasi Bidan NutriGrow"
-                            class="absolute inset-0 w-full h-full object-cover object-center"
-                            onerror="this.onerror=null; this.src='{{ asset('images/register-mother-child.jpg') }}';"
-                        />
-                        <!-- Gradient Dark Overlay -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/75 to-slate-900/40"></div>
-
-                        <!-- Top Tag -->
-                        <div class="relative z-10">
-                            <span class="inline-block px-3 py-1 rounded-full bg-brand-600 text-white text-[10px] font-bold uppercase tracking-wider mb-2 shadow-xs">
-                                Konsultasi Prioritas
-                            </span>
-                            <h4 class="text-lg sm:text-xl font-extrabold text-white leading-snug">
-                                Punya Pertanyaan Seputar MPASI?
-                            </h4>
-                            <p class="text-xs text-white/80 mt-1 leading-relaxed">
-                                Bidan dan ahli gizi NutriGrow siap mendampingi panduan tekstur makanan...
-                            </p>
-                        </div>
-
-                        <!-- Bottom Button -->
-                        <div class="relative z-10 pt-4">
-                            <a href="#konsultasi" class="inline-block px-5 py-2.5 rounded-full bg-white text-slate-900 hover:bg-pink-50 font-bold text-xs shadow-md transition transform hover:-translate-y-0.5">
-                                Hubungi Sekarang
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-
             </div>
 
         </main>
