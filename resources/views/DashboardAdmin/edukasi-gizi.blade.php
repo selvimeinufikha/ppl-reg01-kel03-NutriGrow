@@ -180,20 +180,18 @@
                             <span>Pratinjau Portal Edukasi Pengguna</span>
                         </a>
 
-                        <!-- 2. Tambah Artikel (Khusus Nakes / Admin Biasa) / Mode Lihat Super Admin -->
-                        @if(!$isSuperAdmin)
-                            <button
-                                type="button"
-                                onclick="openAddArticleModal()"
-                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0284c7] hover:bg-sky-700 text-white text-xs font-bold shadow-xs hover:shadow transition cursor-pointer"
-                            >
-                                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="12" r="9.5"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/>
-                                </svg>
-                                <span>Tambah Artikel</span>
-                            </button>
-                        @endif
+                        <!-- 2. Tambah Edukasi Gizi (Persis di Bawah Pratinjau) -->
+                        <button
+                            type="button"
+                            onclick="openAddArticleModal()"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0284c7] hover:bg-sky-700 text-white text-xs font-bold shadow-xs hover:shadow transition cursor-pointer"
+                        >
+                            <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9.5"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/>
+                            </svg>
+                            <span>Tambah Edukasi Gizi</span>
+                        </button>
                     </div>
                 </div>
 
@@ -469,92 +467,60 @@
                                         @endif
                                     </td>
 
-                                    <!-- Kolom 4: Status Publikasi (dengan Quick Toggle jika bukan Super Admin) -->
+                                    <!-- Kolom 4: Status Publikasi (Quick Toggle) -->
                                     <td class="py-4 px-4 whitespace-nowrap" onclick="event.stopPropagation()">
-                                        @if($isSuperAdmin)
-                                            @if($article['status'] === 'terbit')
-                                                <div class="text-left">
-                                                    <div class="flex items-center gap-1.5 font-bold text-emerald-700">
-                                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                        @if($article['status'] === 'terbit')
+                                            <form method="POST" action="{{ url('/admin/edukasi-gizi/' . $article['id'] . '/toggle-status') }}" class="inline">
+                                                @csrf
+                                                <button type="submit" class="text-left group/status cursor-pointer" title="Klik untuk ubah ke Draft">
+                                                    <div class="flex items-center gap-1.5 font-bold text-emerald-700 group-hover/status:text-amber-600 transition">
+                                                        <span class="w-2 h-2 rounded-full bg-emerald-500 group-hover/status:bg-amber-500 transition"></span>
                                                         <span>Terbit</span>
                                                     </div>
-                                                    <div class="text-[10.5px] text-slate-400">{{ $article['status_note'] }}</div>
-                                                </div>
-                                            @else
-                                                <div class="text-left">
-                                                    <div class="flex items-center gap-1.5 font-bold text-slate-500">
-                                                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                                    <div class="text-[10.5px] text-slate-400 group-hover/status:text-amber-500 transition">{{ $article['status_note'] }}</div>
+                                                </button>
+                                            </form>
+                                        @else
+                                            <form method="POST" action="{{ url('/admin/edukasi-gizi/' . $article['id'] . '/toggle-status') }}" class="inline">
+                                                @csrf
+                                                <button type="submit" class="text-left group/status cursor-pointer" title="Klik untuk Terbitkan">
+                                                    <div class="flex items-center gap-1.5 font-bold text-slate-500 group-hover/status:text-emerald-600 transition">
+                                                        <span class="w-2 h-2 rounded-full bg-slate-400 group-hover/status:bg-emerald-500 transition"></span>
                                                         <span>Draft</span>
                                                     </div>
-                                                    <div class="text-[10.5px] text-slate-400">{{ $article['status_note'] }}</div>
-                                                </div>
-                                            @endif
-                                        @else
-                                            @if($article['status'] === 'terbit')
-                                                <form method="POST" action="{{ url('/admin/edukasi-gizi/' . $article['id'] . '/toggle-status') }}" class="inline">
-                                                    @csrf
-                                                    <button type="submit" class="text-left group/status cursor-pointer" title="Klik untuk ubah ke Draft">
-                                                        <div class="flex items-center gap-1.5 font-bold text-emerald-700 group-hover/status:text-amber-600 transition">
-                                                            <span class="w-2 h-2 rounded-full bg-emerald-500 group-hover/status:bg-amber-500 transition"></span>
-                                                            <span>Terbit</span>
-                                                        </div>
-                                                        <div class="text-[10.5px] text-slate-400 group-hover/status:text-amber-500 transition">{{ $article['status_note'] }}</div>
-                                                    </button>
-                                                </form>
-                                            @else
-                                                <form method="POST" action="{{ url('/admin/edukasi-gizi/' . $article['id'] . '/toggle-status') }}" class="inline">
-                                                    @csrf
-                                                    <button type="submit" class="text-left group/status cursor-pointer" title="Klik untuk Terbitkan">
-                                                        <div class="flex items-center gap-1.5 font-bold text-slate-500 group-hover/status:text-emerald-600 transition">
-                                                            <span class="w-2 h-2 rounded-full bg-slate-400 group-hover/status:bg-emerald-500 transition"></span>
-                                                            <span>Draft</span>
-                                                        </div>
-                                                        <div class="text-[10.5px] text-slate-400 group-hover/status:text-emerald-500 transition">{{ $article['status_note'] }}</div>
-                                                    </button>
-                                                </form>
-                                            @endif
+                                                    <div class="text-[10.5px] text-slate-400 group-hover/status:text-emerald-500 transition">{{ $article['status_note'] }}</div>
+                                                </button>
+                                            </form>
                                         @endif
                                     </td>
 
-                                    <!-- Kolom 5: Aksi (Read-Only Detail untuk Super Admin, CRUD untuk Tenaga Kesehatan) -->
+                                    <!-- Kolom 5: Aksi (Edit & Hapus) -->
                                     <td class="py-4 px-4 whitespace-nowrap text-center" onclick="event.stopPropagation()">
-                                        @if($isSuperAdmin)
+                                        <div class="flex items-center justify-center gap-1">
+                                            <!-- Button Edit / Perbarui -->
                                             <button
                                                 type="button"
-                                                onclick="openArticleDetail({{ json_encode($article) }})"
-                                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 text-[#0284c7] hover:bg-sky-100 border border-sky-200/80 text-xs font-bold transition cursor-pointer"
-                                                title="Lihat Detail Artikel"
+                                                onclick="openEditArticleModal({{ json_encode($article) }})"
+                                                class="p-1.5 rounded-lg text-slate-500 hover:text-[#0284c7] hover:bg-sky-50 transition cursor-pointer"
+                                                title="Perbarui / Ubah Artikel"
                                             >
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                                <span>Detail</span>
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                </svg>
                                             </button>
-                                        @else
-                                            <div class="flex items-center justify-center gap-1">
-                                                <!-- Button Edit / Perbarui -->
-                                                <button
-                                                    type="button"
-                                                    onclick="openEditArticleModal({{ json_encode($article) }})"
-                                                    class="p-1.5 rounded-lg text-slate-500 hover:text-[#0284c7] hover:bg-sky-50 transition cursor-pointer"
-                                                    title="Perbarui / Ubah Artikel"
-                                                >
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                                    </svg>
-                                                </button>
 
-                                                <!-- Button Hapus -->
-                                                <button
-                                                    type="button"
-                                                    onclick="openDeleteArticleModal({{ $article['id'] }}, '{{ addslashes($article['title']) }}')"
-                                                    class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                                    title="Hapus Artikel"
-                                                >
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        @endif
+                                            <!-- Button Hapus -->
+                                            <button
+                                                type="button"
+                                                onclick="openDeleteArticleModal({{ $article['id'] }}, '{{ addslashes($article['title']) }}')"
+                                                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                                title="Hapus Artikel"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                            </button>
+                                        </div>
                                     </td>
 
                                 </tr>
@@ -907,19 +873,17 @@
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex items-center {{ $isSuperAdmin ? 'justify-end' : 'justify-between' }} gap-2.5">
-                    @if(!$isSuperAdmin)
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="openEditFromDetail()" class="px-4 py-2 rounded-xl bg-sky-50 text-[#0284c7] hover:bg-sky-100 border border-sky-200/80 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                <span>Ubah Artikel</span>
-                            </button>
-                            <button type="button" onclick="openDeleteFromDetail()" class="px-4 py-2 rounded-xl bg-rose-50 text-[#e11d48] hover:bg-rose-100 border border-rose-200/80 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                <span>Hapus</span>
-                            </button>
-                        </div>
-                    @endif
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openEditFromDetail()" class="px-4 py-2 rounded-xl bg-sky-50 text-[#0284c7] hover:bg-sky-100 border border-sky-200/80 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            <span>Ubah Artikel</span>
+                        </button>
+                        <button type="button" onclick="openDeleteFromDetail()" class="px-4 py-2 rounded-xl bg-rose-50 text-[#e11d48] hover:bg-rose-100 border border-rose-200/80 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <span>Hapus</span>
+                        </button>
+                    </div>
                     <button type="button" onclick="closeArticleDetail()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">Tutup</button>
                 </div>
             </div>

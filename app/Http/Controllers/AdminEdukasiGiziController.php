@@ -174,12 +174,6 @@ class AdminEdukasiGiziController extends Controller
      */
     public function store(Request $request)
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            return redirect()->route('admin.edukasi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data edukasi gizi. Penambahan konten merupakan kewenangan Tenaga Kesehatan.',
-            ]);
-        }
-
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'phase' => 'required|string|in:pra-hamil,hamil,anak',
@@ -220,6 +214,7 @@ class AdminEdukasiGiziController extends Controller
 
         // Sinkronkan ke database artikels jika tabel tersedia
         try {
+            $phase = $validated['phase'];
             \App\Models\Artikel::create([
                 'title' => $validated['title'],
                 'full_title' => $validated['title'],
@@ -230,7 +225,7 @@ class AdminEdukasiGiziController extends Controller
                 'publish_date' => $isPublished ? Carbon::now()->translatedFormat('d M Y') : '-',
                 'publish_time' => $isPublished ? Carbon::now()->format('H:i') . ' WIB' : 'Belum Terbit',
                 'status' => $validated['status'],
-                'image' => $imageUrl,
+                'image' => $imagePath,
                 'views' => $isPublished ? 1 : 0,
                 'summary' => $validated['summary'],
                 'content' => $validated['summary'],
@@ -252,12 +247,6 @@ class AdminEdukasiGiziController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            return redirect()->route('admin.edukasi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data edukasi gizi. Pengubahan konten merupakan kewenangan Tenaga Kesehatan.',
-            ]);
-        }
-
         $artikel = EdukasiGizi::find($id);
         if (!$artikel) {
             return redirect()->route('admin.edukasi.index')->withErrors(['error' => 'Artikel tidak ditemukan.']);
@@ -288,6 +277,7 @@ class AdminEdukasiGiziController extends Controller
         $wasDraft = $artikel->status !== 'terbit';
         $isPublished = $validated['status'] === 'terbit';
 
+        $oldTitle = $artikel->title;
         $artikel->update([
             'title' => $validated['title'],
             'full_title' => $validated['title'],
@@ -299,6 +289,22 @@ class AdminEdukasiGiziController extends Controller
             'image' => $imagePath,
             'published_at' => ($isPublished && !$artikel->published_at) ? Carbon::now() : $artikel->published_at,
         ]);
+
+        try {
+            \App\Models\Artikel::where('title', $oldTitle)->update([
+                'title' => $validated['title'],
+                'full_title' => $validated['title'],
+                'read_time' => $validated['read_time'],
+                'author' => $validated['author'],
+                'phase' => $validated['phase'],
+                'status' => $validated['status'],
+                'image' => $imagePath,
+                'summary' => $validated['summary'],
+                'content' => $validated['summary'],
+            ]);
+        } catch (\Throwable $e) {
+            // Abaikan jika tabel artikels belum siap
+        }
 
         // PBI-041: Kirim notifikasi jika artikel berpindah status menjadi terbit
         if ($wasDraft && $isPublished) {
@@ -313,15 +319,15 @@ class AdminEdukasiGiziController extends Controller
      */
     public function destroy($id)
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            return redirect()->route('admin.edukasi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data edukasi gizi. Penghapusan konten merupakan kewenangan Tenaga Kesehatan.',
-            ]);
-        }
-
         $artikel = EdukasiGizi::find($id);
         if ($artikel) {
+            $title = $artikel->title;
             $artikel->delete();
+            try {
+                \App\Models\Artikel::where('title', $title)->delete();
+            } catch (\Throwable $e) {
+                // Abaikan jika tabel artikels belum siap
+            }
         }
 
         return redirect()->route('admin.edukasi.index')
@@ -336,12 +342,6 @@ class AdminEdukasiGiziController extends Controller
      */
     public function toggleStatus($id)
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isSuperAdmin') && Auth::user()->isSuperAdmin()) {
-            return redirect()->route('admin.edukasi.index')->withErrors([
-                'error' => 'Akun Super Administrator berstatus Lihat-Saja (Read-Only) untuk data edukasi gizi.',
-            ]);
-        }
-
         $artikel = EdukasiGizi::find($id);
         if (!$artikel) {
             return redirect()->route('admin.edukasi.index')->withErrors(['error' => 'Artikel tidak ditemukan.']);
@@ -364,6 +364,12 @@ class AdminEdukasiGiziController extends Controller
         $msg = $artikel->status === 'terbit'
             ? 'Artikel berhasil diterbitkan dan kini tampil di aplikasi pengguna.'
             : 'Artikel berhasil disimpan sebagai Draft.';
+
+        try {
+            \App\Models\Artikel::where('title', $artikel->title)->update(['status' => $artikel->status]);
+        } catch (\Throwable $e) {
+            // Abaikan jika tabel artikels belum siap
+        }
 
         return redirect()->route('admin.edukasi.index')->with('success', $msg);
     }
