@@ -44,6 +44,7 @@ class UserEdukasiGiziController extends Controller
         $totalTerbit = $allTerbit->count();
         $giziSeimbangCount = $allTerbit->where('category', 'gizi-seimbang')->count();
         $zatGiziCount = $allTerbit->where('category', 'zat-gizi')->count();
+        $praHamilCount = $allTerbit->where('phase', 'pra-hamil')->count();
         $ibuHamilCount = $allTerbit->where('phase', 'hamil')->count();
         $anakCount = $allTerbit->where('phase', 'anak')->count();
 
@@ -61,6 +62,7 @@ class UserEdukasiGiziController extends Controller
             'totalTerbit',
             'giziSeimbangCount',
             'zatGiziCount',
+            'praHamilCount',
             'ibuHamilCount',
             'anakCount'
         ));

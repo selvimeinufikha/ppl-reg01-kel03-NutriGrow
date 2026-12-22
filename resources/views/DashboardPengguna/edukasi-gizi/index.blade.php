@@ -209,7 +209,7 @@
                 </div>
             @endif
 
-            <!-- JELAJAHI KATEGORI EDUKASI (4 KARTU) -->
+            <!-- JELAJAHI KATEGORI EDUKASI (SESUAI FASE SASARAN ADMIN) -->
             <div>
                 <div class="flex items-center justify-between mb-3.5">
                     <div>
@@ -217,7 +217,7 @@
                             Jelajahi Kategori Edukasi
                         </h3>
                         <p class="text-xs text-slate-400 font-medium">
-                            Pilih topik gizi yang sesuai dengan tahapan kebutuhan kesehatan keluarga Anda
+                            Pilih fase sasaran sesuai kategori artikel yang dipublikasikan tenaga kesehatan
                         </p>
                     </div>
                     <span class="text-[11px] text-slate-400 font-medium hidden sm:inline">
@@ -225,80 +225,55 @@
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Kategori 1: Gizi Seimbang -->
-                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'pra-hamil']) }}" class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-pink-300 hover:shadow-md transition group flex flex-col justify-between">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Fase 1: Anak & Balita (0-59 Bulan) -->
+                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'anak']) }}" class="bg-white rounded-2xl border {{ $filterPhase === 'anak' ? 'border-sky-400 ring-2 ring-sky-100 shadow-sm' : 'border-slate-200/90' }} p-4 hover:border-sky-300 hover:shadow-md transition group flex flex-col justify-between">
                         <div>
-                            <div class="w-9 h-9 rounded-xl bg-pink-50 text-brand-600 flex items-center justify-center mb-3">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                </svg>
+                            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3 text-lg">
+                                👶
                             </div>
-                            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Gizi Seimbang</h4>
+                            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Anak &amp; Balita (0–59 Bulan)</h4>
                             <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                                Mengenal kelompok makanan, pedoman Isi Piringku, dan variasi asupan bergizi sehari-hari.
-                            </p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-brand-600 group-hover:underline">Lihat Materi →</span>
-                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $giziSeimbangCount }}</span>
-                        </div>
-                    </a>
-
-                    <!-- Kategori 2: Zat Gizi Penting -->
-                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'anak']) }}" class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-sky-300 hover:shadow-md transition group flex flex-col justify-between">
-                        <div>
-                            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-                                </svg>
-                            </div>
-                            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Zat Gizi Penting</h4>
-                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                                Mempelajari peran protein hewani, zat besi, asam folat, vitamin, dan zinc penting.
+                                Panduan MPASI kaya protein hewani, pemantauan berat badan, dan pencegahan stunting anak.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
                             <span class="font-bold text-sky-600 group-hover:underline">Lihat Materi →</span>
-                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $zatGiziCount }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $anakCount }}</span>
                         </div>
                     </a>
 
-                    <!-- Kategori 3: Gizi Ibu & Kehamilan -->
-                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'hamil']) }}" class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-rose-300 hover:shadow-md transition group flex flex-col justify-between">
+                    <!-- Fase 2: Ibu Hamil -->
+                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'hamil']) }}" class="bg-white rounded-2xl border {{ $filterPhase === 'hamil' ? 'border-pink-400 ring-2 ring-pink-100 shadow-sm' : 'border-slate-200/90' }} p-4 hover:border-pink-300 hover:shadow-md transition group flex flex-col justify-between">
                         <div>
-                            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                </svg>
+                            <div class="w-9 h-9 rounded-xl bg-pink-50 text-brand-600 flex items-center justify-center mb-3 text-lg">
+                                🤰
                             </div>
-                            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Gizi Ibu &amp; Kehamilan</h4>
+                            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Ibu Hamil</h4>
                             <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                                Informasi asupan gizi pra-nikah, kehamilan trimester 1-3, dan masa menyusui eksklusif.
+                                Kebutuhan nutrisi kehamilan trimester 1–3, pencegahan KEK, anemia, dan pemeriksaan ANC rutin.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-rose-600 group-hover:underline">Lihat Materi →</span>
+                            <span class="font-bold text-brand-600 group-hover:underline">Lihat Materi →</span>
                             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $ibuHamilCount }}</span>
                         </div>
                     </a>
 
-                    <!-- Kategori 4: Gizi Anak & Stunting -->
-                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'anak']) }}" class="bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-amber-300 hover:shadow-md transition group flex flex-col justify-between">
+                    <!-- Fase 3: Calon Ibu / Pra-Hamil -->
+                    <a href="{{ route('edukasi-gizi.index', ['fase' => 'pra-hamil']) }}" class="bg-white rounded-2xl border {{ $filterPhase === 'pra-hamil' ? 'border-cyan-400 ring-2 ring-cyan-100 shadow-sm' : 'border-slate-200/90' }} p-4 hover:border-cyan-300 hover:shadow-md transition group flex flex-col justify-between">
                         <div>
-                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
+                            <div class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center mb-3 text-lg">
+                                💙
                             </div>
-                            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Gizi Anak &amp; Stunting</h4>
+                            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Calon Ibu / Pra-Hamil</h4>
                             <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                                Kebutuhan MPASI kaya protein hewani dan pemantauan berat badan secara berkala.
+                                Persiapan gizi prakonsepsi, pemenuhan asam folat, dan pola makan seimbang menjelang kehamilan.
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-amber-600 group-hover:underline">Lihat Materi →</span>
-                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $anakCount }}</span>
+                            <span class="font-bold text-cyan-600 group-hover:underline">Lihat Materi →</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">{{ $praHamilCount }}</span>
                         </div>
                     </a>
                 </div>
@@ -322,12 +297,12 @@
                     </div>
 
                     <!-- Dropdown Kategori / Fase -->
-                    <div class="w-full sm:w-56">
+                    <div class="w-full sm:w-64">
                         <select name="fase" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-xs sm:text-sm text-slate-700 bg-white">
-                            <option value="">Semua Kategori</option>
-                            <option value="pra-hamil" {{ request('fase') === 'pra-hamil' ? 'selected' : '' }}>Pra-Hamil</option>
-                            <option value="hamil" {{ request('fase') === 'hamil' ? 'selected' : '' }}>Hamil</option>
-                            <option value="anak" {{ request('fase') === 'anak' ? 'selected' : '' }}>Anak</option>
+                            <option value="">Semua Kategori Fase</option>
+                            <option value="anak" {{ request('fase') === 'anak' ? 'selected' : '' }}>👶 Anak &amp; Balita (0–59 Bulan)</option>
+                            <option value="hamil" {{ request('fase') === 'hamil' ? 'selected' : '' }}>🤰 Ibu Hamil</option>
+                            <option value="pra-hamil" {{ request('fase') === 'pra-hamil' ? 'selected' : '' }}>💙 Calon Ibu / Pra-Hamil</option>
                         </select>
                     </div>
 

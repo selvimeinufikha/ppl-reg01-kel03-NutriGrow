@@ -49,5 +49,18 @@ class AdminEdukasiGiziTest extends TestCase
             'phase' => 'anak',
             'status' => 'terbit',
         ]);
+
+        $user = User::factory()->create(['role' => 'user', 'status' => 'active']);
+
+        $userEdukasi = $this->actingAs($user)->get(route('edukasi-gizi.index'));
+        $userEdukasi->assertOk();
+        $userEdukasi->assertSee('Anak & Balita (0–59 Bulan)');
+        $userEdukasi->assertSee('Ibu Hamil');
+        $userEdukasi->assertSee('Calon Ibu / Pra-Hamil');
+        $userEdukasi->assertSee('Pentingnya Protein Hewani untuk Cegah Stunting');
+
+        $rekomendasiPage = $this->actingAs($user)->get(route('rekomendasi-gizi.index'));
+        $rekomendasiPage->assertOk();
+        $rekomendasiPage->assertDontSee('Panduan Gizi Terpersonalisasi');
     }
 }
