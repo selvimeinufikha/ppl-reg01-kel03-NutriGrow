@@ -186,20 +186,6 @@
 
                 <!-- Right Header Elements -->
                 <div class="flex items-center gap-3 sm:gap-4">
-                    <!-- Pill Search Bar -->
-                    <div class="relative hidden md:block w-64 lg:w-72">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
-                        </span>
-                        <input
-                            type="text"
-                            placeholder="Cari faskes, NIK, atau nama..."
-                            class="w-full pl-9 pr-4 py-1.5 rounded-full bg-slate-50 border border-slate-200/90 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:border-sky-500 transition"
-                        >
-                    </div>
-
                     <!-- Notification Bell -->
                     <div class="relative">
                         <button class="p-2 rounded-full text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition relative" title="Notifikasi Faskes">

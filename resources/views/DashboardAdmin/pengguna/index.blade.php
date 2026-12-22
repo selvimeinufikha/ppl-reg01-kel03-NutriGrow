@@ -97,21 +97,9 @@
             <!-- Top Header Bar -->
             <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4 sticky top-0 z-30">
                 <div class="flex items-center gap-4 min-w-0 flex-1">
-                    <span class="text-xs font-bold text-slate-700 whitespace-nowrap hidden sm:inline">
+                    <span class="text-xs font-bold text-slate-700 whitespace-nowrap">
                         Manajemen Pasien &amp; Pengguna
                     </span>
-
-                    <!-- Header Quick Search -->
-                    <form action="{{ route('admin.pengguna.index') }}" method="GET" class="relative max-w-sm w-full">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <input type="text"
-                               name="search"
-                               value="{{ $filterSearch }}"
-                               placeholder="Cari nama, email, atau NIK..."
-                               class="w-full pl-9 pr-4 py-1.5 text-xs rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
-                    </form>
                 </div>
 
                 <!-- Right Controls: Notification + Admin Profile -->
