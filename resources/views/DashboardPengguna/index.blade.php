@@ -75,20 +75,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
-
-                <!-- Pill 1: Faskes Aktif -->
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200/90 text-sky-700 text-[11px] sm:text-xs font-bold">
-                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Faskes Aktif &bull;</span>
-                </div>
-
-                <!-- Pill 2: Pengguna Keluarga -->
-                <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50/80 border border-pink-200/80 text-slate-700 text-[11px] sm:text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-                    <span>{{ $userName }} <span class="text-slate-400 font-normal">(Pengguna Keluarga)</span></span>
-                </div>
             </div>
 
             <!-- Right Profile & Notification Controls -->
