@@ -269,6 +269,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/pengguna/export-xls', [AdminPenggunaController::class, 'exportXls'])->name('admin.pengguna.export');
         Route::post('/pengguna', [AdminPenggunaController::class, 'store'])->name('admin.pengguna.store');
         Route::get('/pengguna/{id}', [AdminPenggunaController::class, 'show'])->name('admin.pengguna.show');
+        Route::post('/pengguna/{id}/kehamilan', [AdminPenggunaController::class, 'storeKehamilan'])->name('admin.pengguna.kehamilan.store');
+        Route::post('/pengguna/{id}/anak', [AdminPenggunaController::class, 'storeAnak'])->name('admin.pengguna.anak.store');
         Route::post('/pengguna/{id}/verify', [AdminPenggunaController::class, 'verify'])->name('admin.pengguna.verify');
         Route::post('/pengguna/{id}/toggle-status', [AdminPenggunaController::class, 'toggleStatus'])->name('admin.pengguna.toggle-status');
         Route::delete('/pengguna/{id}', [AdminPenggunaController::class, 'destroy'])->name('admin.pengguna.destroy');

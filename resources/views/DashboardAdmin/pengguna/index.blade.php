@@ -181,6 +181,14 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <button type="button"
+                                onclick="openAddPenggunaModal()"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                            </svg>
+                            <span>Tambah Pengguna</span>
+                        </button>
                         <a href="{{ route('admin.pengguna.export', request()->query()) }}"
                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shadow-2xs transition">
                             <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -403,6 +411,11 @@
                                                         <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $kategoriBadge }}">
                                                             {{ $kategori }}
                                                         </span>
+                                                        @if (!($pengguna->is_registered ?? true))
+                                                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-50 text-amber-700 border-amber-200">
+                                                                Belum Daftar Aplikasi
+                                                            </span>
+                                                        @endif
                                                     </div>
                                                     <p class="text-[10.5px] text-slate-400 font-mono flex items-center gap-1">
                                                         <span>NIK:</span>
@@ -415,7 +428,7 @@
                                         <!-- 2. EMAIL & KONTAK -->
                                         <td class="px-5 py-4">
                                             <div class="space-y-1">
-                                                <p class="font-semibold text-slate-800 text-xs">{{ $pengguna->email }}</p>
+                                                <p class="font-semibold {{ $pengguna->email ? 'text-slate-800' : 'text-slate-400 italic' }} text-xs">{{ $pengguna->email ?: 'Belum ada email' }}</p>
                                                 @if ($telepon)
                                                     <p class="text-[11px] font-medium text-slate-600 flex items-center gap-1.5">
                                                         <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -800,6 +813,183 @@
     </div>
 
     @include('DashboardAdmin.pengguna._confirm-action-modal')
+
+    <!-- =================================================================== -->
+    <!-- MODAL 2: TAMBAH PENGGUNA / PASIEN BARU OLEH NAKES / ADMIN           -->
+    <!-- =================================================================== -->
+    <div id="addPenggunaModalBackdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto" onclick="if(event.target === this) closeAddPenggunaModal()">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 animate-modal-pop max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white sticky top-0 z-10">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Tambah Data Pengguna / Pasien</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                        Pasien yang belum mendaftar di aplikasi tetap dapat dicatat data kehamilan, anak, dan pemeriksaannya sekarang.
+                    </p>
+                </div>
+                <button type="button" onclick="closeAddPenggunaModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form action="{{ route('admin.pengguna.store') }}" method="POST" class="p-6 space-y-4 overflow-y-auto text-xs bg-slate-50/40">
+                @csrf
+                <input type="hidden" name="_form_type" value="admin_add_pengguna">
+
+                @if ($errors->any() && old('_form_type') === 'admin_add_pengguna')
+                    <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-700">
+                        <p class="font-bold text-rose-800 mb-1">Gagal menyimpan data pengguna:</p>
+                        <ul class="list-disc list-inside space-y-0.5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <div class="bg-sky-50/70 border border-sky-200/80 rounded-2xl p-3.5 text-[11px] text-sky-800 leading-relaxed">
+                    <strong>Sinkronisasi Otomatis:</strong> Isi <strong>Email</strong> atau <strong>NIK</strong> pasien jika tersedia. Saat pasien mendaftar akun nanti menggunakan Email atau NIK tersebut, seluruh riwayat pemeriksaannya akan langsung terhubung ke akunnya.
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Pasien <span class="text-rose-500">*</span></label>
+                        <input type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Ibu Rina Wati"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-sky-500">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">NIK (Disarankan untuk Klaim Akun)</label>
+                        <input type="text" name="nik" value="{{ old('nik') }}" maxlength="20" placeholder="16 digit NIK"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:border-sky-500">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Email (Opsional)</label>
+                        <input type="email" name="email" value="{{ old('email') }}" placeholder="Kosongkan jika belum punya email"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-sky-500">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">No. Telepon / WhatsApp</label>
+                        <input type="text" name="no_telepon" value="{{ old('no_telepon') }}" maxlength="25" placeholder="08..."
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-sky-500">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tanggal Lahir</label>
+                        <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" max="{{ date('Y-m-d', strtotime('-1 day')) }}"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-sky-500">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">No. Buku KIA</label>
+                        <input type="text" name="no_kia" value="{{ old('no_kia') }}" maxlength="30" placeholder="Opsional"
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-sky-500">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Golongan Darah</label>
+                        <select name="golongan_darah" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-sky-500">
+                            <option value="">-- Pilih (Opsional) --</option>
+                            <option value="A" {{ old('golongan_darah') === 'A' ? 'selected' : '' }}>A</option>
+                            <option value="B" {{ old('golongan_darah') === 'B' ? 'selected' : '' }}>B</option>
+                            <option value="AB" {{ old('golongan_darah') === 'AB' ? 'selected' : '' }}>AB</option>
+                            <option value="O" {{ old('golongan_darah') === 'O' ? 'selected' : '' }}>O</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Alamat Domisili</label>
+                        <textarea name="alamat" rows="2" placeholder="Alamat lengkap pasien..."
+                                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-sky-500">{{ old('alamat') }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Optional: Data Kehamilan Awal -->
+                <div class="bg-rose-50/40 rounded-2xl p-4 border border-rose-200/70 space-y-3">
+                    <label class="inline-flex items-center gap-2 font-extrabold text-rose-800 cursor-pointer">
+                        <input type="checkbox" id="toggleTambahKehamilan" name="tambah_kehamilan" value="1"
+                               {{ old('tambah_kehamilan') ? 'checked' : '' }}
+                               onchange="document.getElementById('addKehamilanFields').classList.toggle('hidden', !this.checked)"
+                               class="rounded border-rose-300 text-rose-600 focus:ring-rose-500">
+                        <span>Tambahkan Data Kehamilan Awal (agar bisa langsung dicatat pemeriksaan ANC)</span>
+                    </label>
+                    <div id="addKehamilanFields" class="{{ old('tambah_kehamilan') ? '' : 'hidden' }} grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Status Gravida</label>
+                            <input type="text" name="gravida" value="{{ old('gravida', 'G1P0A0') }}" placeholder="Contoh: G1P0A0"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">HPHT</label>
+                            <input type="date" name="hpht" value="{{ old('hpht') }}" max="{{ date('Y-m-d') }}"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional: Data Anak Awal -->
+                <div class="bg-sky-50/40 rounded-2xl p-4 border border-sky-200/70 space-y-3">
+                    <label class="inline-flex items-center gap-2 font-extrabold text-sky-900 cursor-pointer">
+                        <input type="checkbox" id="toggleTambahAnak" name="tambah_anak" value="1"
+                               {{ old('tambah_anak') ? 'checked' : '' }}
+                               onchange="document.getElementById('addAnakFields').classList.toggle('hidden', !this.checked)"
+                               class="rounded border-sky-300 text-sky-600 focus:ring-sky-500">
+                        <span>Tambahkan Data Anak Awal (agar bisa langsung dicatat pengukuran balita)</span>
+                    </label>
+                    <div id="addAnakFields" class="{{ old('tambah_anak') ? '' : 'hidden' }} grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Nama Anak</label>
+                            <input type="text" name="anak_nama" value="{{ old('anak_nama') }}" placeholder="Nama anak"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+                            <select name="anak_jenis_kelamin" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800">
+                                <option value="">-- Pilih --</option>
+                                <option value="Laki-laki" {{ old('anak_jenis_kelamin') === 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                                <option value="Perempuan" {{ old('anak_jenis_kelamin') === 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Tanggal Lahir Anak</label>
+                            <input type="date" name="anak_tanggal_lahir" value="{{ old('anak_tanggal_lahir') }}" max="{{ date('Y-m-d') }}"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeAddPenggunaModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                        Simpan Data Pengguna
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openAddPenggunaModal() {
+            const m = document.getElementById('addPenggunaModalBackdrop');
+            if (!m) return;
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeAddPenggunaModal() {
+            const m = document.getElementById('addPenggunaModalBackdrop');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        @if ($errors->any() && old('_form_type') === 'admin_add_pengguna')
+            document.addEventListener('DOMContentLoaded', openAddPenggunaModal);
+        @endif
+    </script>
 
     <script>
         const penggunaDetails = @json($penggunaDetails);

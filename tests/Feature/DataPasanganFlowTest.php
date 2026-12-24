@@ -15,11 +15,15 @@ class DataPasanganFlowTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'user']);
 
-        // 1. Halaman index tampil bersih
+        // 1. Halaman index tampil bersih & status pasangan otomatis Suami tanpa dropdown pilihan
         $this->actingAs($user)
             ->get(route('pasangan.index'))
             ->assertStatus(200)
-            ->assertSee('Lengkapi Data Pasangan');
+            ->assertSee('Lengkapi Data Pasangan')
+            ->assertSee('name="status_pasangan" value="suami"', false)
+            ->assertSee('value="Suami"', false)
+            ->assertDontSee('<select id="pasangan_status"', false)
+            ->assertDontSee('Calon Istri');
 
         // 2. Simpan data pasangan valid (format dari modal DataPasangan/index.blade.php)
         $response = $this->actingAs($user)->post(route('pasangan.store'), [

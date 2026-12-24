@@ -418,6 +418,25 @@
                             <p id="email-live-msg" class="mt-0.5 text-[11px] font-medium hidden"></p>
                         </div>
 
+                        <!-- Field 2b: NIK (Opsional untuk sinkronisasi riwayat faskes) -->
+                        <div>
+                            <div class="flex items-center justify-between mb-0.5">
+                                <label for="register_nik" class="text-xs font-bold text-slate-700">
+                                    NIK <span class="text-slate-400 font-normal">(Opsional)</span>
+                                </label>
+                                <span class="text-[11px] text-slate-400 font-medium">Isi jika pernah didaftarkan Faskes</span>
+                            </div>
+                            <input
+                                type="text"
+                                id="register_nik"
+                                name="nik"
+                                maxlength="20"
+                                value="{{ old('nik') }}"
+                                placeholder="16 digit NIK (untuk menghubungkan riwayat pemeriksaan)"
+                                class="w-full px-3.5 py-2 sm:py-2.5 rounded-xl bg-white border @error('nik') border-rose-400 bg-rose-50/20 @else border-slate-300 hover:border-slate-400 @enderror text-xs sm:text-sm font-mono text-slate-800 placeholder-slate-400 shadow-2xs focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/15 transition-all"
+                            />
+                        </div>
+
                         <!-- Field 3: Password -->
                         <div>
                             <div class="flex items-center justify-between mb-0.5">

@@ -27,6 +27,8 @@ class User extends Authenticatable
         'nip_str',
         'phone',
         'status',
+        'is_registered',
+        'registered_at',
         'jabatan',
         'no_telepon',
         'alamat',
@@ -65,6 +67,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'tanggal_lahir' => 'date',
             'verified_at' => 'datetime',
+            'is_registered' => 'boolean',
+            'registered_at' => 'datetime',
         ];
     }
 

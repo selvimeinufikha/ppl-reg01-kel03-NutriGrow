@@ -6,6 +6,7 @@ use App\Models\AdminActivityLog;
 use App\Models\Anak;
 use App\Models\Kehamilan;
 use App\Models\User;
+use App\Services\PregnancyCalculatorService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -262,7 +263,9 @@ class AdminPenggunaController extends Controller
     }
 
     /**
-     * Simpan akun pengguna baru secara manual oleh Admin / Tenaga Kesehatan.
+     * Simpan data pengguna / pasien baru oleh Admin / Tenaga Kesehatan.
+     * Mendukung pencatatan pasien sebelum pasien mendaftar aplikasi (password/email opsional),
+     * beserta opsi data kehamilan dan anak awal agar pemeriksaan bisa langsung dicatat.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -272,8 +275,8 @@ class AdminPenggunaController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8'],
+            'email' => ['nullable', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['nullable', 'string', 'min:8'],
             'no_telepon' => ['nullable', 'string', 'max:25'],
             'nik' => ['nullable', 'string', 'max:20', 'unique:users,nik'],
             'no_kia' => ['nullable', 'string', 'max:30'],
@@ -283,42 +286,170 @@ class AdminPenggunaController extends Controller
             'kota' => ['nullable', 'string', 'max:100'],
             'kecamatan' => ['nullable', 'string', 'max:100'],
             'kelurahan' => ['nullable', 'string', 'max:100'],
+            'tambah_kehamilan' => ['nullable', 'boolean'],
+            'gravida' => ['nullable', 'string', 'max:20'],
+            'hpht' => ['nullable', 'date', 'before_or_equal:today'],
+            'tambah_anak' => ['nullable', 'boolean'],
+            'anak_nama' => ['nullable', 'required_if:tambah_anak,1', 'string', 'max:255'],
+            'anak_jenis_kelamin' => ['nullable', 'required_if:tambah_anak,1', 'in:Laki-laki,Perempuan'],
+            'anak_tanggal_lahir' => ['nullable', 'required_if:tambah_anak,1', 'date', 'before_or_equal:today'],
+            'anak_nik' => ['nullable', 'string', 'max:20'],
         ], [
             'name.required' => 'Nama lengkap pengguna wajib diisi.',
             'name.min' => 'Nama lengkap minimal 3 karakter.',
-            'email.required' => 'Alamat email pengguna wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
             'email.unique' => 'Alamat email sudah terdaftar di sistem.',
-            'password.required' => 'Kata sandi awal wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'nik.unique' => 'NIK sudah terdaftar pada akun lain.',
+            'hpht.before_or_equal' => 'Tanggal HPHT tidak boleh melebihi hari ini.',
+            'anak_nama.required_if' => 'Nama anak wajib diisi jika menambahkan data anak.',
+            'anak_jenis_kelamin.required_if' => 'Jenis kelamin anak wajib dipilih.',
+            'anak_tanggal_lahir.required_if' => 'Tanggal lahir anak wajib diisi.',
         ]);
 
         $hasNik = !empty($validated['nik']);
+        $hasEmail = !empty($validated['email']);
+        $hasPassword = !empty($validated['password']);
+        $adminFaskes = Auth::user()->faskes_name ?: 'Puskesmas Gambir';
 
-        User::create([
-            'name' => trim($validated['name']),
-            'email' => strtolower(trim($validated['email'])),
-            'password' => Hash::make($validated['password']),
-            'role' => 'user',
-            'status' => 'active',
-            'verified_at' => $hasNik ? Carbon::now() : null,
-            'verified_by' => $hasNik ? Auth::id() : null,
-            'faskes_name' => Auth::user()->faskes_name ?: 'Puskesmas Gambir',
-            'no_telepon' => $validated['no_telepon'] ?? null,
-            'phone' => $validated['no_telepon'] ?? null,
-            'nik' => $hasNik ? trim($validated['nik']) : null,
-            'no_kia' => !empty($validated['no_kia']) ? trim($validated['no_kia']) : null,
-            'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
-            'golongan_darah' => $validated['golongan_darah'] ?? null,
-            'alamat' => $validated['alamat'] ?? null,
-            'kota' => $validated['kota'] ?? null,
-            'kecamatan' => $validated['kecamatan'] ?? null,
-            'kelurahan' => $validated['kelurahan'] ?? null,
+        $createdUser = DB::transaction(function () use ($validated, $hasNik, $hasEmail, $hasPassword, $adminFaskes, $request) {
+            $newUser = User::create([
+                'name' => trim($validated['name']),
+                'email' => $hasEmail ? strtolower(trim($validated['email'])) : null,
+                'password' => $hasPassword ? Hash::make($validated['password']) : null,
+                'role' => 'user',
+                'status' => 'active',
+                'is_registered' => $hasPassword,
+                'registered_at' => $hasPassword ? Carbon::now() : null,
+                'verified_at' => ($hasNik || $request->boolean('auto_verify', true)) ? Carbon::now() : null,
+                'verified_by' => ($hasNik || $request->boolean('auto_verify', true)) ? Auth::id() : null,
+                'faskes_name' => $adminFaskes,
+                'no_telepon' => $validated['no_telepon'] ?? null,
+                'phone' => $validated['no_telepon'] ?? null,
+                'nik' => $hasNik ? trim($validated['nik']) : null,
+                'no_kia' => !empty($validated['no_kia']) ? trim($validated['no_kia']) : null,
+                'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
+                'golongan_darah' => $validated['golongan_darah'] ?? null,
+                'alamat' => $validated['alamat'] ?? null,
+                'kota' => $validated['kota'] ?? null,
+                'kecamatan' => $validated['kecamatan'] ?? null,
+                'kelurahan' => $validated['kelurahan'] ?? null,
+            ]);
+
+            if ($request->boolean('tambah_kehamilan') || !empty($validated['hpht'])) {
+                $hpht = $validated['hpht'] ?? Carbon::now()->subWeeks(12)->format('Y-m-d');
+                Kehamilan::create([
+                    'user_id' => $newUser->id,
+                    'kehamilan_ke' => 1,
+                    'gravida' => !empty($validated['gravida']) ? trim($validated['gravida']) : 'G1P0A0',
+                    'hpht' => $hpht,
+                    'hpl' => PregnancyCalculatorService::hitungHpl($hpht)->format('Y-m-d'),
+                    'status' => 'berlangsung',
+                ]);
+            }
+
+            if ($request->boolean('tambah_anak') && !empty($validated['anak_nama'])) {
+                Anak::create([
+                    'user_id' => $newUser->id,
+                    'nama' => trim($validated['anak_nama']),
+                    'jenis_kelamin' => $validated['anak_jenis_kelamin'],
+                    'tanggal_lahir' => $validated['anak_tanggal_lahir'],
+                    'nik' => !empty($validated['anak_nik']) ? trim($validated['anak_nik']) : null,
+                ]);
+            }
+
+            return $newUser;
+        });
+
+        $this->recordActivitySafely(
+            'TAMBAH_PENGGUNA',
+            "Menambahkan data pengguna {$createdUser->name}" . ($hasPassword ? ' (akun aktif).' : ' (pra-daftar faskes, belum aktivasi akun).'),
+            $createdUser
+        );
+
+        $redirectTo = $request->input('redirect_to') === 'show'
+            ? route('admin.pengguna.show', $createdUser->id)
+            : route('admin.pengguna.index');
+
+        return redirect($redirectTo)
+            ->with('success', 'Data pengguna (' . $createdUser->name . ') berhasil ditambahkan. Data pemeriksaan dapat langsung dicatat dan akan terhubung otomatis saat pengguna mendaftar.');
+    }
+
+    /**
+     * Tambahkan data kehamilan baru untuk pengguna dari halaman detail admin/nakes.
+     */
+    public function storeKehamilan(Request $request, int $id): RedirectResponse
+    {
+        if ($redirect = $this->ensureStaffOrAdmin()) {
+            return $redirect;
+        }
+
+        $target = $this->basePenggunaQuery()->findOrFail($id);
+
+        $validated = $request->validate([
+            'gravida' => ['nullable', 'string', 'max:20'],
+            'hpht' => ['required', 'date', 'before_or_equal:today'],
+            'berat_badan_pra_hamil' => ['nullable', 'numeric', 'min:30', 'max:180'],
+            'lila_pra_hamil' => ['nullable', 'numeric', 'min:12', 'max:50'],
+        ], [
+            'hpht.required' => 'Tanggal HPHT wajib diisi.',
+            'hpht.before_or_equal' => 'Tanggal HPHT tidak boleh melebihi hari ini.',
         ]);
 
-        return redirect()->route('admin.pengguna.index')
-            ->with('success', 'Akun pengguna baru (' . trim($validated['name']) . ') berhasil ditambahkan.');
+        $ke = (int) Kehamilan::where('user_id', $target->id)->max('kehamilan_ke') + 1;
+
+        Kehamilan::create([
+            'user_id' => $target->id,
+            'kehamilan_ke' => $ke,
+            'gravida' => !empty($validated['gravida']) ? trim($validated['gravida']) : "G{$ke}P" . max(0, $ke - 1) . 'A0',
+            'hpht' => $validated['hpht'],
+            'hpl' => PregnancyCalculatorService::hitungHpl($validated['hpht'])->format('Y-m-d'),
+            'berat_badan_pra_hamil' => $validated['berat_badan_pra_hamil'] ?? null,
+            'lila_pra_hamil' => $validated['lila_pra_hamil'] ?? null,
+            'status' => 'berlangsung',
+        ]);
+
+        return redirect()->route('admin.pengguna.show', $target->id)
+            ->with('success', "Data kehamilan untuk {$target->name} berhasil ditambahkan dan siap dicatat pemeriksaannya.");
+    }
+
+    /**
+     * Tambahkan data anak baru untuk pengguna dari halaman detail admin/nakes.
+     */
+    public function storeAnak(Request $request, int $id): RedirectResponse
+    {
+        if ($redirect = $this->ensureStaffOrAdmin()) {
+            return $redirect;
+        }
+
+        $target = $this->basePenggunaQuery()->findOrFail($id);
+
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
+            'tanggal_lahir' => ['required', 'date', 'before_or_equal:today'],
+            'nik' => ['nullable', 'string', 'max:20'],
+            'berat_lahir' => ['nullable', 'numeric', 'min:0.5', 'max:8'],
+            'panjang_lahir' => ['nullable', 'numeric', 'min:20', 'max:70'],
+        ], [
+            'nama.required' => 'Nama anak wajib diisi.',
+            'jenis_kelamin.required' => 'Jenis kelamin anak wajib dipilih.',
+            'tanggal_lahir.required' => 'Tanggal lahir anak wajib diisi.',
+            'tanggal_lahir.before_or_equal' => 'Tanggal lahir anak tidak boleh melebihi hari ini.',
+        ]);
+
+        Anak::create([
+            'user_id' => $target->id,
+            'nama' => trim($validated['nama']),
+            'jenis_kelamin' => $validated['jenis_kelamin'],
+            'tanggal_lahir' => $validated['tanggal_lahir'],
+            'nik' => !empty($validated['nik']) ? trim($validated['nik']) : null,
+            'berat_lahir' => $validated['berat_lahir'] ?? null,
+            'panjang_lahir' => $validated['panjang_lahir'] ?? null,
+        ]);
+
+        return redirect()->route('admin.pengguna.show', $target->id)
+            ->with('success', "Data anak {$validated['nama']} berhasil ditambahkan untuk {$target->name}.");
     }
 
     /**
@@ -658,7 +789,8 @@ class AdminPenggunaController extends Controller
         return [
             'id' => $item->id,
             'name' => $item->name,
-            'email' => $item->email,
+            'email' => $item->email ?: 'Belum ada email',
+            'is_registered' => (bool) ($item->is_registered ?? true),
             'inisial' => $item->inisial,
             'kategori_label' => $kategoriLabel,
             'faskes_name' => $item->faskes_name ?: $defaultFaskes,

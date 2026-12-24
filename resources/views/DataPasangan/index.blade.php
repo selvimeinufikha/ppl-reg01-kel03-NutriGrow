@@ -842,14 +842,9 @@
                             <label for="pasangan_status" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 Status Pasangan
                             </label>
-                            @php $oldStatusPasangan = old('_form_type') === 'pasangan' ? old('status_pasangan', 'suami') : 'suami'; @endphp
-                            <select id="pasangan_status" name="status_pasangan"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-brand-500">
-                                <option value="suami" {{ $oldStatusPasangan === 'suami' ? 'selected' : '' }}>Suami</option>
-                                <option value="calon_suami" {{ $oldStatusPasangan === 'calon_suami' ? 'selected' : '' }}>Calon Suami</option>
-                                <option value="istri" {{ $oldStatusPasangan === 'istri' ? 'selected' : '' }}>Istri</option>
-                                <option value="calon_istri" {{ $oldStatusPasangan === 'calon_istri' ? 'selected' : '' }}>Calon Istri</option>
-                            </select>
+                            <input type="hidden" id="pasangan_status" name="status_pasangan" value="suami">
+                            <input type="text" value="Suami" readonly
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700 cursor-default focus:outline-none">
                         </div>
 
                         <div>

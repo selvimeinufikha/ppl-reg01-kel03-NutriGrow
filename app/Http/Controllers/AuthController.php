@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\NotifikasiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
@@ -26,13 +28,15 @@ class AuthController extends Controller
 
     /**
      * Proses pendaftaran akun baru & simpan ke database.
+     * Jika pasien sudah pernah dicatat oleh Tenaga Kesehatan sebelum mendaftar (cocok Email atau NIK),
+     * klaim akun pra-daftar tersebut agar seluruh riwayat pemeriksaan otomatis terhubung.
      */
     public function register(Request $request)
     {
-        // Validasi input sesuai ketentuan & keamanan
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'min:3'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'nik' => ['nullable', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'terms' => ['accepted'],
         ], [
@@ -40,29 +44,83 @@ class AuthController extends Controller
             'name.min' => 'Nama lengkap minimal 3 karakter.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
-            'email.unique' => 'Email ini sudah terdaftar di sistem. Gunakan email lain atau masuk ke akun Anda.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi harus minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'terms.accepted' => 'Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi NutriGrow.',
         ]);
 
-        // Simpan data pengguna ke database
-        $user = User::create([
-            'name' => trim($validated['name']),
-            'email' => strtolower(trim($validated['email'])),
-            'password' => $validated['password'], // Otomatis di-hash oleh model User
-            'role' => 'user',
-            'status' => 'active',
-        ]);
+        $email = strtolower(trim($validated['email']));
+        $nik = trim((string) ($validated['nik'] ?? ''));
+
+        $existingByEmail = User::where('email', $email)->first();
+        if ($existingByEmail && ($existingByEmail->is_registered ?? true)) {
+            return back()->withErrors([
+                'email' => 'Email ini sudah terdaftar di sistem. Gunakan email lain atau masuk ke akun Anda.',
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        $existingByNik = $nik !== '' ? User::where('nik', $nik)->first() : null;
+        if ($existingByNik && ($existingByNik->is_registered ?? true)) {
+            return back()->withErrors([
+                'nik' => 'NIK ini sudah terdaftar pada akun aktif lain.',
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        if ($existingByEmail && $existingByNik && $existingByEmail->id !== $existingByNik->id) {
+            return back()->withErrors([
+                'nik' => 'Email dan NIK merujuk ke data pasien yang berbeda. Silakan periksa kembali atau hubungi Posyandu/Faskes.',
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        $unclaimedPatient = $existingByEmail ?: $existingByNik;
+        $claimedFromFaskes = false;
+
+        if ($unclaimedPatient && !($unclaimedPatient->is_registered ?? true) && in_array($unclaimedPatient->role, ['user', null], true)) {
+            $unclaimedPatient->update([
+                'name' => trim($validated['name']) ?: $unclaimedPatient->name,
+                'email' => $email,
+                'password' => Hash::make($validated['password']),
+                'nik' => $nik !== '' ? $nik : $unclaimedPatient->nik,
+                'role' => 'user',
+                'status' => 'active',
+                'is_registered' => true,
+                'registered_at' => now(),
+            ]);
+
+            $user = $unclaimedPatient->fresh();
+            $claimedFromFaskes = true;
+
+            try {
+                if (Schema::hasTable('notifikasis')) {
+                    NotifikasiService::sinkronkanNotifikasiJadwalKontrolUntukUser((int) $user->id);
+                    NotifikasiService::sinkronkanNotifikasiRisikoStuntingUntukUser((int) $user->id);
+                }
+            } catch (\Throwable $e) {
+                // Abaikan jika sinkronisasi notifikasi belum tersedia
+            }
+        } else {
+            $user = User::create([
+                'name' => trim($validated['name']),
+                'email' => $email,
+                'nik' => $nik !== '' ? $nik : null,
+                'password' => Hash::make($validated['password']),
+                'role' => 'user',
+                'status' => 'active',
+                'is_registered' => true,
+                'registered_at' => now(),
+            ]);
+        }
 
         // Login otomatis setelah berhasil mendaftar
         Auth::login($user);
 
-        // Flash message sukses
-        session()->flash('success_register', 'Selamat datang di NutriGrow, ' . $user->name . '! Akun Anda berhasil dibuat dan tersimpan aman di database.');
+        $flashMessage = $claimedFromFaskes
+            ? 'Selamat datang di NutriGrow, ' . $user->name . '! Akun Anda berhasil didaftarkan dan riwayat pemeriksaan dari Faskes sudah otomatis terhubung.'
+            : 'Selamat datang di NutriGrow, ' . $user->name . '! Akun Anda berhasil dibuat dan tersimpan aman di database.';
 
-        // Arahkan ke dashboard pengguna jika ada, atau kembali dengan pesan sukses
+        session()->flash('success_register', $flashMessage);
+
         if (view()->exists('DashboardPengguna.index')) {
             return redirect()->route('dashboard.pengguna');
         }
@@ -99,16 +157,20 @@ class AuthController extends Controller
             ]);
         }
 
-        $exists = User::where('email', $email)->exists();
+        $matched = User::where('email', $email)->first();
+        $existsRegistered = $matched && ($matched->is_registered ?? true);
+        $isPreRegistered = $matched && !($matched->is_registered ?? true);
 
         return response()->json([
             'status' => 'ok',
             'email' => $email,
-            'exists' => $exists,
-            'available' => !$exists,
-            'message' => $exists
+            'exists' => $existsRegistered,
+            'available' => !$existsRegistered,
+            'message' => $existsRegistered
                 ? 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk ke akun Anda.'
-                : 'Email tersedia dan dapat digunakan.',
+                : ($isPreRegistered
+                    ? 'Email tercatat pada data pasien faskes dan siap dihubungkan ke akun baru Anda.'
+                    : 'Email tersedia dan dapat digunakan.'),
         ]);
     }
 
@@ -139,6 +201,13 @@ class AuthController extends Controller
         ]);
 
         $remember = $request->boolean('remember');
+
+        $preRegCheck = User::where('email', strtolower(trim($credentials['email'])))->first();
+        if ($preRegCheck && !($preRegCheck->is_registered ?? true)) {
+            return back()->withErrors([
+                'login_error' => 'Data Anda telah dicatat oleh Posyandu/Faskes namun belum memiliki akun aktif. Silakan daftar terlebih dahulu melalui menu Daftar Akun.',
+            ])->withInput($request->only('email'));
+        }
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
